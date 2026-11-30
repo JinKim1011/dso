@@ -4,6 +4,7 @@ import { AccountMenu } from "@/_shared/shell/footer/account-menu";
 import { useTheme, type ThemeMode } from "@/_shared/theme/use-theme";
 import { LaptopIcon, MoonIcon, SunIcon } from "@radix-ui/react-icons";
 import { SegmentedControl, Toaster } from "@repo/ui";
+import type { ProjectMemberRole } from "@repo/contracts/validation/enum";
 import { useEffect, useState } from "react";
 
 const themeOptions = [
@@ -14,9 +15,10 @@ const themeOptions = [
 
 type FooterProps = {
   email: string;
+  projectRole: ProjectMemberRole;
 };
 
-export function Footer({ email }: FooterProps) {
+export function Footer({ email, projectRole }: FooterProps) {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -35,7 +37,7 @@ export function Footer({ email }: FooterProps) {
       <Toaster />
       <div className="px-mini py-mini text-content-primary flex h-10 w-full items-center justify-between">
         <div className="-ml-mini">
-          <AccountMenu email={email} />
+          <AccountMenu email={email} projectRole={projectRole} />
         </div>
 
         {mounted ? (
