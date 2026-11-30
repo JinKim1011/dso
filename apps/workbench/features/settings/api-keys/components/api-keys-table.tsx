@@ -1,4 +1,5 @@
 import { ApiKeyMaskedKey } from "@/features/settings/api-keys/components/api-key-masked-key";
+import { ApiKeyRevokeButton } from "@/features/settings/api-keys/components/api-key-revoke-button";
 import { ApiKeyStatus } from "@/features/settings/api-keys/components/api-key-status";
 import type { ApiKeyViewModel } from "@/features/settings/api-keys/types/api-key-view-model";
 import {
@@ -27,9 +28,9 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
       >
         <TableHeader>
           <TableRow>
-            <TableHeaderCell className="w-[30%]">Name</TableHeaderCell>
+            <TableHeaderCell className="w-[25%]">Name</TableHeaderCell>
             <TableHeaderCell className="w-[50%] text-center">Key</TableHeaderCell>
-            <TableHeaderCell className="w-[40%]">Status</TableHeaderCell>
+            <TableHeaderCell className="w-[25%]">Status</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
