@@ -31,6 +31,8 @@ import { insertAuditEvent } from "@repo/db/repositories/audit-events";
 import { withTransaction } from "@repo/db/transaction";
 import { Pool } from "pg";
 
+const API_KEY_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
+
 export async function createApiKey(
   database: Pool,
   context: AuthorizationContext,
@@ -52,6 +54,7 @@ export async function createApiKey(
     const secret = generateOpaqueApiKeySecret();
     const keyIdentifier = generateKeyIdentifier();
     const keyHash = hashApiKey(secret);
+    const createdAt = new Date();
 
     const apiKey = await insertApiKey(client, {
       id: crypto.randomUUID(),
@@ -59,9 +62,9 @@ export async function createApiKey(
       name: request.name,
       keyIdentifier,
       keyHash,
-      scope: request.scope,
-      createdAt: new Date().toISOString(),
-      expiresAt: request.expiresAt,
+      scope: "release:read",
+      createdAt: createdAt.toISOString(),
+      expiresAt: new Date(createdAt.getTime() + API_KEY_LIFETIME_MS).toISOString(),
       revokedAt: null,
     });
 
