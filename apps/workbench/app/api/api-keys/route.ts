@@ -13,6 +13,7 @@ import {
 } from "@repo/contracts/validation/operations/api-keys";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function failure(status: number, code: string, message: string): Response {
   return Response.json(
