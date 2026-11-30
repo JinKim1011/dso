@@ -26,7 +26,6 @@ vi.mock("@repo/application/services/api-keys", () => ({
 const origin = "http://localhost:3000";
 const projectId = "00000000-0000-4000-8000-000000000001";
 const sessionId = "00000000-0000-4000-8000-000000000002";
-const futureExpiration = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 const context = {
   sessionId,
   userId: "00000000-0000-4000-8000-000000000003",
@@ -34,8 +33,6 @@ const context = {
 const payload = {
   projectId,
   name: "Release Reader",
-  expiresAt: futureExpiration,
-  scope: "release:read" as const,
 };
 const created = {
   apiKey: {
@@ -44,7 +41,7 @@ const created = {
     name: payload.name,
     keyIdentifier: "0011223344556677",
     scope: "release:read" as const,
-    expiresAt: payload.expiresAt,
+    expiresAt: "2027-11-30T00:00:00.000Z",
   },
   credential: "dso_0011223344556677_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
 };
@@ -243,16 +240,12 @@ describe("POST /api/api-keys", () => {
     expect(createApiKey).not.toHaveBeenCalled();
   });
 
-  it("rejects malformed, unknown-field, invalid-scope, and expired requests", async () => {
+  it("rejects malformed and unknown-field requests", async () => {
     const invalidBodies = [
       "{",
       JSON.stringify({ ...payload, extra: true }),
-      JSON.stringify({ ...payload, scope: "write" }),
-      JSON.stringify({ ...payload, expiresAt: "2020-01-01T00:00:00.000Z" }),
-      JSON.stringify({
-        ...payload,
-        expiresAt: new Date(Date.now() + 366 * 24 * 60 * 60 * 1000).toISOString(),
-      }),
+      JSON.stringify({ ...payload, expiresAt: "2099-01-01T00:00:00.000Z" }),
+      JSON.stringify({ ...payload, scope: "release:write" }),
     ];
 
     for (const body of invalidBodies) {
