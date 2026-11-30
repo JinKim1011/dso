@@ -2,9 +2,9 @@ import type { ApiKeyStatus as ApiKeyStatusValue } from "@/features/settings/api-
 import { Text } from "@repo/ui";
 
 const statusClass: Record<ApiKeyStatusValue, string> = {
-  active: "text-content-success",
-  expired: "text-content-tertiary",
-  revoked: "text-content-error",
+  active: "text-content-secondary",
+  expired: "text-content-quaternary",
+  revoked: "text-content-quaternary",
 };
 
 export function ApiKeyStatus({
@@ -15,7 +15,7 @@ export function ApiKeyStatus({
   children: string;
 }) {
   return (
-    <Text as="span" variant="meta-xxs" className={statusClass[status]}>
+    <Text as="span" variant="meta-xs" className={statusClass[status]}>
       {children}
     </Text>
   );
