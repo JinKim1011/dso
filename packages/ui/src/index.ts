@@ -7,6 +7,9 @@ export { SegmentedControl } from "./components/SegmentedControl";
 export { Text } from "./components/Text";
 export { Tooltip } from "./components/Tooltip";
 
+// popover
+export { Popover } from "./components/popover/popover";
+
 // navigation
 export { NavigationItem } from "./components/navigation/navigation-item";
 export type {
