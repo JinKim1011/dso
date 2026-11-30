@@ -76,6 +76,26 @@ export type CreateApiKeyResponse = {
   credential: string;
 };
 
+export type ListApiKeysRequest = {
+  projectId: string;
+};
+
+export type ApiKeyListItem = {
+  id: string;
+  projectId: string;
+  name: string;
+  keyIdentifier: string;
+  scope: ApiKeyScope;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+};
+
+export type ListApiKeysResponse = {
+  ok: true;
+  apiKeys: ApiKeyListItem[];
+};
+
 export type RevokeApiKeyRequest = {
   projectId: string;
   apiKeyId: string;
