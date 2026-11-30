@@ -1,15 +1,17 @@
 "use client";
 
 import { CaretSortIcon, ExitIcon } from "@radix-ui/react-icons";
+import type { ProjectMemberRole } from "@repo/contracts/validation/enum";
 import { DropdownMenu, Toaster, type MenuItem } from "@repo/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type AccountMenuProps = {
   email: string;
+  projectRole: ProjectMemberRole;
 };
 
-export function AccountMenu({ email }: AccountMenuProps) {
+export function AccountMenu({ email, projectRole }: AccountMenuProps) {
   const [loggingOut, setLoggingOut] = useState(false);
   const router = useRouter();
 
@@ -36,17 +38,26 @@ export function AccountMenu({ email }: AccountMenuProps) {
     }
   };
 
-  const menuItems: MenuItem[] = [
-    {
+  const menuItems: MenuItem[] = [];
+
+  if (projectRole === "admin") {
+    menuItems.push({
       type: "action",
-      id: "logout",
-      label: loggingOut ? "Logging out..." : "Log out",
-      onSelect: handleLogout,
-      disabled: loggingOut,
-      closeOnSelect: false,
-      rightIcon: ExitIcon,
-    },
-  ];
+      id: "settings",
+      label: "Settings",
+      onSelect: () => router.push("/settings/api-keys"),
+    });
+  }
+
+  menuItems.push({
+    type: "action",
+    id: "logout",
+    label: loggingOut ? "Logging out..." : "Log out",
+    onSelect: handleLogout,
+    disabled: loggingOut,
+    closeOnSelect: false,
+    rightIcon: ExitIcon,
+  });
 
   return (
     <DropdownMenu
