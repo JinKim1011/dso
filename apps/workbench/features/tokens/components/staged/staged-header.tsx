@@ -25,7 +25,7 @@ export function StagedHeader({ onBack }: StagedHeaderProps) {
   };
 
   const wrapperClasses =
-    "pr-mini py-mini text-content-primary flex h-10 w-full items-center justify-between";
+    "px-mini py-mini text-content-primary flex h-10 w-full items-center justify-between";
   const overrideLinkButtonBGClass =
     "bg-transparent hover:bg-transparent active:bg-transparent";
   const overrideLinkButtonTextClass =
@@ -36,7 +36,7 @@ export function StagedHeader({ onBack }: StagedHeaderProps) {
       <div className="gap-mini inline-flex">
         <Button
           size="sm"
-          label="BACK"
+          label="CHANGES"
           variant="void"
           leftIcon={ChevronLeftIcon}
           onClick={onBack}
