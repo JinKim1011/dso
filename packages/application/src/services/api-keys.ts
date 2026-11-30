@@ -17,10 +17,16 @@ import { AuthorizationContext } from "@repo/application/types";
 import type {
   CreateApiKeyRequest,
   CreateApiKeyResponse,
+  ListApiKeysRequest,
+  ListApiKeysResponse,
   RevokeApiKeyRequest,
 } from "@repo/contracts/operation";
 import { ApiKey } from "@repo/contracts/type";
-import { insertApiKey, revokeStoredApiKey } from "@repo/db/repositories/api-keys";
+import {
+  findApiKeysByProject,
+  insertApiKey,
+  revokeStoredApiKey,
+} from "@repo/db/repositories/api-keys";
 import { insertAuditEvent } from "@repo/db/repositories/audit-events";
 import { withTransaction } from "@repo/db/transaction";
 import { Pool } from "pg";
@@ -128,4 +134,23 @@ export async function revokeApiKey(
 
     return revoked;
   });
+}
+
+export async function listApiKeys(
+  database: Pool,
+  context: AuthorizationContext,
+  request: ListApiKeysRequest,
+): Promise<ListApiKeysResponse> {
+  const membership = await requireProjectAccess(
+    database,
+    context.userId,
+    request.projectId,
+  );
+
+  requiredProjectRole(membership, request.projectId, "admin");
+
+  return {
+    ok: true,
+    apiKeys: await findApiKeysByProject(database, request.projectId),
+  };
 }
