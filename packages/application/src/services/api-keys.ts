@@ -1,4 +1,5 @@
 import {
+  ApiKeyNameConflictError,
   ProjectAccessDeniedError,
   ResourceNotFoundError,
 } from "@repo/application/errors";
@@ -49,6 +50,7 @@ export async function createApiKey(
     const apiKey = await insertApiKey(client, {
       id: crypto.randomUUID(),
       projectId: request.projectId,
+      name: request.name,
       keyIdentifier,
       keyHash,
       scope: request.scope,
@@ -56,6 +58,10 @@ export async function createApiKey(
       expiresAt: request.expiresAt,
       revokedAt: null,
     });
+
+    if (!apiKey) {
+      throw new ApiKeyNameConflictError();
+    }
 
     await insertAuditEvent(client, {
       id: crypto.randomUUID(),
@@ -71,6 +77,7 @@ export async function createApiKey(
       apiKey: {
         id: apiKey.id,
         projectId: apiKey.projectId,
+        name: apiKey.name,
         keyIdentifier: apiKey.keyIdentifier,
         scope: apiKey.scope,
         expiresAt: apiKey.expiresAt,
