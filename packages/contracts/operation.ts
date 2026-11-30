@@ -59,6 +59,7 @@ export type PublishReleaseRequest = {
 
 export type CreateApiKeyRequest = {
   projectId: string;
+  name: string;
   expiresAt: string;
   scope: ApiKeyScope;
 };
@@ -67,6 +68,7 @@ export type CreateApiKeyResponse = {
   apiKey: {
     id: string;
     projectId: string;
+    name: string;
     keyIdentifier: string;
     scope: ApiKeyScope;
     expiresAt: string;
