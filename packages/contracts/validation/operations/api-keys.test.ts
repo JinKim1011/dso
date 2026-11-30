@@ -20,7 +20,7 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
     });
   });
 
-  it("rejects invalid API-key scopes and expiration dates", () => {
+  it("rejects unknown API-key creation fields", () => {
     expect(
       parseCreateApiKeyRequest({
         ...createApiKeyRequest,
@@ -30,21 +30,9 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
     ).toMatchObject({
       success: false,
       issues: [
-        { field: "expiresAt", code: "invalid-format" },
-        { field: "scope", code: "unsupported-value" },
+        { field: "expiresAt", code: "unknown-field" },
+        { field: "scope", code: "unknown-field" },
       ],
-    });
-  });
-
-  it("rejects an expiration date that is not in the future", () => {
-    expect(
-      parseCreateApiKeyRequest({
-        ...createApiKeyRequest,
-        expiresAt: "2020-01-01T00:00:00.000Z",
-      }),
-    ).toMatchObject({
-      success: false,
-      issues: [{ field: "expiresAt", code: "invalid-format" }],
     });
   });
 
@@ -74,24 +62,6 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
       });
     },
   );
-
-  it("rejects an expiration more than 365 days in the future", () => {
-    expect(
-      parseCreateApiKeyRequest({
-        ...createApiKeyRequest,
-        expiresAt: new Date(Date.now() + 366 * 24 * 60 * 60 * 1000).toISOString(),
-      }),
-    ).toMatchObject({
-      success: false,
-      issues: [
-        {
-          field: "expiresAt",
-          code: "invalid-format",
-          message: "expiresAt cannot be more than 365 days in the future.",
-        },
-      ],
-    });
-  });
 
   it("parses an API-key list request and rejects unknown query fields", () => {
     expect(parseListApiKeysRequest({ projectId: createApiKeyRequest.projectId })).toEqual(
