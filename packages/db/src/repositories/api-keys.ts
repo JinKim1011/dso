@@ -7,6 +7,7 @@ type Queryable = Pick<Pool, "query"> | Pick<PoolClient, "query">;
 type ApiKeyRow = QueryResultRow & {
   id: string;
   project_id: string;
+  name: string;
   key_identifier: string;
   key_hash: string;
   scope: ApiKeyScope;
@@ -19,6 +20,7 @@ function mapApiKeyRow(row: ApiKeyRow): ApiKey {
   return {
     id: row.id,
     projectId: row.project_id,
+    name: row.name,
     keyIdentifier: row.key_identifier,
     keyHash: row.key_hash,
     scope: row.scope,
@@ -31,13 +33,14 @@ function mapApiKeyRow(row: ApiKeyRow): ApiKey {
 export async function insertApiKey(database: Queryable, apiKey: ApiKey): Promise<ApiKey> {
   const result = await database.query<ApiKeyRow>(
     `
-      INSERT INTO api_keys (id, project_id, key_identifier, key_hash, scope, created_at, expires_at, revoked_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      RETURNING id, project_id, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
+      INSERT INTO api_keys (id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
     `,
     [
       apiKey.id,
       apiKey.projectId,
+      apiKey.name,
       apiKey.keyIdentifier,
       apiKey.keyHash,
       apiKey.scope,
@@ -56,7 +59,7 @@ export async function findActiveApiKeyByIdentifier(
 ): Promise<ApiKey | null> {
   const result = await database.query<ApiKeyRow>(
     `
-      SELECT id, project_id, key_identifier, key_hash, scope,
+      SELECT id, project_id, name, key_identifier, key_hash, scope,
              created_at, expires_at, revoked_at
       FROM api_keys
       WHERE key_identifier = $1
@@ -77,7 +80,7 @@ export async function findApiKeyById(
 ): Promise<ApiKey | null> {
   const result = await database.query<ApiKeyRow>(
     `
-      SELECT id, project_id, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
+      SELECT id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
       FROM api_keys
       WHERE id = $1
     `,
@@ -102,7 +105,7 @@ export async function revokeStoredApiKey(
       WHERE id = $2
         AND project_id = $3
         AND revoked_at IS NULL
-      RETURNING id, project_id, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
+      RETURNING id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
     `,
     [revokedAt, apiKeyId, projectId],
   );
