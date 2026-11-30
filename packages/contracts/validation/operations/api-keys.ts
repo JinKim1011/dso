@@ -54,8 +54,7 @@ export function parseCreateApiKeyRequest(
     issues.push({
       field: "name",
       code: "invalid-format",
-      message:
-        "name may contain only letters, numbers, spaces, hyphens, and underscores.",
+      message: "Only letters, numbers, spaces, hyphens, and underscores.",
     });
   }
 
