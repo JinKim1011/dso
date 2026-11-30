@@ -1,7 +1,11 @@
 import { seedProject } from "@repo/application/fixtures";
 import { hashApiKey } from "@repo/application/security/api-keys";
 import { parseApiKeyCredential } from "@repo/application/security/api-key-credentials";
-import { createApiKey, revokeApiKey } from "@repo/application/services/api-keys";
+import {
+  createApiKey,
+  listApiKeys,
+  revokeApiKey,
+} from "@repo/application/services/api-keys";
 import {
   findActiveApiKeyByIdentifier,
   findApiKeyById,
@@ -9,6 +13,75 @@ import {
 import { insertProjectMember } from "@repo/db/repositories/memberships";
 import { getTestDatabase } from "@repo/db/test/setup";
 import { describe, expect, it } from "vitest";
+
+describe("List API keys service integration", () => {
+  it("returns all project key metadata without credential material", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "admin");
+    const other = await seedProject(database, "admin");
+
+    const active = await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Active Reader",
+      expiresAt: "2027-01-01T00:00:00.000Z",
+      scope: "release:read",
+    });
+    const revoked = await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Revoked Reader",
+      expiresAt: "2027-01-01T00:00:00.000Z",
+      scope: "release:read",
+    });
+    await createApiKey(database, other.context, {
+      projectId: other.project.id,
+      name: "Other Project Reader",
+      expiresAt: "2027-01-01T00:00:00.000Z",
+      scope: "release:read",
+    });
+    await revokeApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      apiKeyId: revoked.apiKey.id,
+    });
+
+    const result = await listApiKeys(database, fixture.context, {
+      projectId: fixture.project.id,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.apiKeys).toHaveLength(2);
+    expect(result.apiKeys.map(({ id }) => id).sort()).toEqual(
+      [active.apiKey.id, revoked.apiKey.id].sort(),
+    );
+    expect(result.apiKeys).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: active.apiKey.id,
+          name: "Active Reader",
+          revokedAt: null,
+        }),
+        expect.objectContaining({
+          id: revoked.apiKey.id,
+          name: "Revoked Reader",
+          revokedAt: expect.any(String),
+        }),
+      ]),
+    );
+    expect(JSON.stringify(result)).not.toMatch(/keyHash|credential|secret/i);
+  });
+
+  it.each(["editor", "publisher"] as const)(
+    "rejects a %s listing API keys",
+    async (role) => {
+      const fixture = await seedProject(getTestDatabase(), role);
+
+      await expect(
+        listApiKeys(getTestDatabase(), fixture.context, {
+          projectId: fixture.project.id,
+        }),
+      ).rejects.toMatchObject({ code: "project-access-denied" });
+    },
+  );
+});
 
 describe("Create API keys service integration", () => {
   it("returns the combined credential only during creation", async () => {
