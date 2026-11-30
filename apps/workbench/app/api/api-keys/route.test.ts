@@ -1,6 +1,9 @@
 import { getDatabasePool } from "@/server/database";
 import { RateLimitUnavailableError, checkRateLimit } from "@/server/rate-limit";
-import { ProjectAccessDeniedError } from "@repo/application/errors";
+import {
+  ApiKeyNameConflictError,
+  ProjectAccessDeniedError,
+} from "@repo/application/errors";
 import { authenticateSession } from "@repo/application/services/authentication";
 import { createApiKey } from "@repo/application/services/api-keys";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
@@ -20,19 +23,22 @@ vi.mock("@repo/application/services/api-keys", () => ({ createApiKey: vi.fn() })
 const origin = "http://localhost:3000";
 const projectId = "00000000-0000-4000-8000-000000000001";
 const sessionId = "00000000-0000-4000-8000-000000000002";
+const futureExpiration = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 const context = {
   sessionId,
   userId: "00000000-0000-4000-8000-000000000003",
 };
 const payload = {
   projectId,
-  expiresAt: "2099-01-01T00:00:00.000Z",
+  name: "Release Reader",
+  expiresAt: futureExpiration,
   scope: "release:read" as const,
 };
 const created = {
   apiKey: {
     id: "00000000-0000-4000-8000-000000000004",
     projectId,
+    name: payload.name,
     keyIdentifier: "0011223344556677",
     scope: "release:read" as const,
     expiresAt: payload.expiresAt,
@@ -157,6 +163,10 @@ describe("POST /api/api-keys", () => {
       JSON.stringify({ ...payload, extra: true }),
       JSON.stringify({ ...payload, scope: "write" }),
       JSON.stringify({ ...payload, expiresAt: "2020-01-01T00:00:00.000Z" }),
+      JSON.stringify({
+        ...payload,
+        expiresAt: new Date(Date.now() + 366 * 24 * 60 * 60 * 1000).toISOString(),
+      }),
     ];
 
     for (const body of invalidBodies) {
@@ -181,6 +191,17 @@ describe("POST /api/api-keys", () => {
     expect(result.status).toBe(403);
     expect(await result.json()).toMatchObject({
       error: { code: "project-access-denied" },
+    });
+  });
+
+  it("maps duplicate API-key names to 409", async () => {
+    vi.mocked(createApiKey).mockRejectedValue(new ApiKeyNameConflictError());
+
+    const result = await POST(request());
+
+    expect(result.status).toBe(409);
+    expect(await result.json()).toMatchObject({
+      error: { code: "api-key-name-conflict" },
     });
   });
 
