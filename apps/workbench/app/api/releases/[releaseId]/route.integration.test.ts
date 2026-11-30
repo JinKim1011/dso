@@ -105,6 +105,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const sessionId = await createSession(fixture.user.id);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Release Reader",
         expiresAt: futureExpiration,
         scope: "release:read",
       });
@@ -141,6 +142,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const { release } = await publishRelease(fixture);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Invalid Credential Reader",
         expiresAt: futureExpiration,
         scope: "release:read",
       });
@@ -168,6 +170,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const otherSessionId = await createSession(other.user.id);
       const created = await createApiKey(database, other.context, {
         projectId: other.project.id,
+        name: "Other Project Reader",
         expiresAt: futureExpiration,
         scope: "release:read",
       });
@@ -190,6 +193,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const fixture = await seedProject(database, "admin");
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Draft Release Reader",
         expiresAt: futureExpiration,
         scope: "release:read",
       });
@@ -216,6 +220,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const { release } = await publishRelease(fixture);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Safe Response Reader",
         expiresAt: futureExpiration,
         scope: "release:read",
       });
