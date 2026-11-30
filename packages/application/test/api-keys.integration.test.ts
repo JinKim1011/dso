@@ -23,20 +23,14 @@ describe("List API keys service integration", () => {
     const active = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Active Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
     const revoked = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Revoked Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
     await createApiKey(database, other.context, {
       projectId: other.project.id,
       name: "Other Project Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
     await revokeApiKey(database, fixture.context, {
       projectId: fixture.project.id,
@@ -92,8 +86,6 @@ describe("Create API keys service integration", () => {
     const response = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     const parsed = parseApiKeyCredential(response.credential);
@@ -105,6 +97,13 @@ describe("Create API keys service integration", () => {
     expect(parsed.value.keyIdentifier).toBe(response.apiKey.keyIdentifier);
     expect(response.apiKey.name).toBe("Release Reader");
     expect(response).not.toHaveProperty("secret");
+    expect(response.apiKey.scope).toBe("release:read");
+    expect(Date.parse(response.apiKey.expiresAt) - Date.now()).toBeGreaterThan(
+      364 * 24 * 60 * 60 * 1000,
+    );
+    expect(Date.parse(response.apiKey.expiresAt) - Date.now()).toBeLessThanOrEqual(
+      365 * 24 * 60 * 60 * 1000,
+    );
 
     const stored = await findActiveApiKeyByIdentifier(
       database,
@@ -126,16 +125,12 @@ describe("Create API keys service integration", () => {
     await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await expect(
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "release reader",
-        expiresAt: "2027-01-01T00:00:00.000Z",
-        scope: "release:read",
       }),
     ).rejects.toMatchObject({ code: "api-key-name-conflict" });
   });
@@ -149,8 +144,6 @@ describe("Create API keys service integration", () => {
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Release Reader",
-        expiresAt: "2027-01-01T00:00:00.000Z",
-        scope: "release:read",
       }),
     ).rejects.toMatchObject({ code: "project-access-denied" });
   });
@@ -162,8 +155,6 @@ describe("Create API keys service integration", () => {
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     const result = await database.query(
@@ -214,8 +205,6 @@ describe("Create API keys service integration", () => {
         createApiKey(database, fixture.context, {
           projectId: fixture.project.id,
           name: "Release Reader",
-          expiresAt: "2027-01-01T00:00:00.000Z",
-          scope: "release:read",
         }),
       ).rejects.toThrow("forced API-key audit failure");
 
@@ -244,8 +233,6 @@ describe("Create API keys service integration", () => {
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Release Reader",
-        expiresAt: "2027-01-01T00:00:00.000Z",
-        scope: "release:read",
       }),
     ).rejects.toMatchObject({
       code: "project-access-denied",
@@ -261,8 +248,6 @@ describe("Create API keys service integration", () => {
     const created = await createApiKey(database, owner.context, {
       projectId: owner.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await expect(
@@ -296,8 +281,6 @@ describe("Revoke API keys service integration", () => {
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     const revoked = await revokeApiKey(database, fixture.context, {
@@ -341,8 +324,6 @@ describe("Revoke API keys service integration", () => {
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await expect(
@@ -363,8 +344,6 @@ describe("Revoke API keys service integration", () => {
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await revokeApiKey(database, fixture.context, {
@@ -385,8 +364,6 @@ describe("Revoke API keys service integration", () => {
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await revokeApiKey(database, fixture.context, {
@@ -423,8 +400,6 @@ describe("Revoke API keys service integration", () => {
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     await insertProjectMember(database, {
@@ -452,8 +427,6 @@ describe("Revoke API keys service integration", () => {
     const result = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
       name: "Release Reader",
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
     });
 
     const stored = await findApiKeyById(database, result.apiKey.id);
