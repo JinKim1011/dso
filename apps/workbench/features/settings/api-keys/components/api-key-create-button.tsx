@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiKeyCreatePopover } from "@/features/settings/api-keys/components/api-key-create-popover";
-import { ChevronDownIcon, ChevronUpIcon } from "@radix-ui/react-icons";
+import { Cross2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { Button } from "@repo/ui";
 import { useState } from "react";
 
@@ -24,7 +24,7 @@ export function ApiKeyCreateButton({ projectId, onCreated }: ApiKeyCreateButtonP
           size="md"
           variant="outlined"
           label="CREATE API KEY"
-          rightIcon={open ? ChevronUpIcon : ChevronDownIcon}
+          rightIcon={open ? Cross2Icon : PlusIcon}
         />
       }
     />
