@@ -30,11 +30,15 @@ function mapApiKeyRow(row: ApiKeyRow): ApiKey {
   };
 }
 
-export async function insertApiKey(database: Queryable, apiKey: ApiKey): Promise<ApiKey> {
+export async function insertApiKey(
+  database: Queryable,
+  apiKey: ApiKey,
+): Promise<ApiKey | null> {
   const result = await database.query<ApiKeyRow>(
     `
       INSERT INTO api_keys (id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      ON CONFLICT (project_id, lower(trim(name))) DO NOTHING
       RETURNING id, project_id, name, key_identifier, key_hash, scope, created_at, expires_at, revoked_at
     `,
     [
@@ -50,7 +54,9 @@ export async function insertApiKey(database: Queryable, apiKey: ApiKey): Promise
     ],
   );
 
-  return mapApiKeyRow(result.rows[0]!);
+  const row = result.rows[0];
+
+  return row ? mapApiKeyRow(row) : null;
 }
 
 export async function findActiveApiKeyByIdentifier(
