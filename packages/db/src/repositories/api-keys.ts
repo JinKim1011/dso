@@ -1,4 +1,5 @@
 import type { ApiKey } from "@repo/contracts/type";
+import type { ApiKeyListItem } from "@repo/contracts/operation";
 import type { ApiKeyScope } from "@repo/contracts/validation/enum";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
 
@@ -16,6 +17,8 @@ type ApiKeyRow = QueryResultRow & {
   revoked_at: Date | null;
 };
 
+type ApiKeyListRow = Omit<ApiKeyRow, "key_hash">;
+
 function mapApiKeyRow(row: ApiKeyRow): ApiKey {
   return {
     id: row.id,
@@ -23,6 +26,19 @@ function mapApiKeyRow(row: ApiKeyRow): ApiKey {
     name: row.name,
     keyIdentifier: row.key_identifier,
     keyHash: row.key_hash,
+    scope: row.scope,
+    createdAt: row.created_at.toISOString(),
+    expiresAt: row.expires_at.toISOString(),
+    revokedAt: row.revoked_at?.toISOString() ?? null,
+  };
+}
+
+function mapApiKeyListRow(row: ApiKeyListRow): ApiKeyListItem {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    name: row.name,
+    keyIdentifier: row.key_identifier,
     scope: row.scope,
     createdAt: row.created_at.toISOString(),
     expiresAt: row.expires_at.toISOString(),
@@ -96,6 +112,23 @@ export async function findApiKeyById(
   const row = result.rows[0];
 
   return row ? mapApiKeyRow(row) : null;
+}
+
+export async function findApiKeysByProject(
+  database: Queryable,
+  projectId: string,
+): Promise<ApiKeyListItem[]> {
+  const result = await database.query<ApiKeyListRow>(
+    `
+      SELECT id, project_id, name, key_identifier, scope, created_at, expires_at, revoked_at
+      FROM api_keys
+      WHERE project_id = $1
+      ORDER BY created_at DESC, id ASC
+    `,
+    [projectId],
+  );
+
+  return result.rows.map(mapApiKeyListRow);
 }
 
 export async function revokeStoredApiKey(
