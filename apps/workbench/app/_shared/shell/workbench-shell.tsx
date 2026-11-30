@@ -2,11 +2,13 @@ import { Footer } from "@/_shared/shell/footer/footer";
 import { Header } from "@/_shared/shell/header/header";
 import { ScreenLock } from "@/_shared/shell/screen-lock";
 import type { ReactNode } from "react";
+import type { ProjectMemberRole } from "@repo/contracts/validation/enum";
 import { Suspense } from "react";
 
 type WorkbenchShellProps = {
   children: ReactNode;
   email: string;
+  projectRole: ProjectMemberRole;
   currentProject: { id: string; name: string };
   projects: { id: string; name: string }[];
 };
@@ -18,6 +20,7 @@ function HeaderFallback() {
 export function WorkbenchShell({
   children,
   email,
+  projectRole,
   currentProject,
   projects,
 }: WorkbenchShellProps) {
@@ -30,7 +33,7 @@ export function WorkbenchShell({
 
         <main className="mx-mini flex-1 overflow-hidden">{children}</main>
 
-        <Footer email={email} />
+        <Footer email={email} projectRole={projectRole} />
       </div>
     </ScreenLock>
   );
