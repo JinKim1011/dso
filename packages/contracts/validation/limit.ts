@@ -4,6 +4,7 @@ export const CONTRACT_LIMITS = {
   projectSlug: 100,
   email: 320,
   password: 1_204,
+  apiKeyName: 64,
   releaseVersion: 100,
   tokenName: 200,
   tokenValue: 10_000,
