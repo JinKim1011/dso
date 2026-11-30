@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiKeyCreateButton } from "@/features/settings/api-keys/components/api-key-create-button";
 import { ApiKeysTable } from "@/features/settings/api-keys/components/api-keys-table";
 import { useApiKeys } from "@/features/settings/api-keys/hooks/use-api-keys";
 import { buildApiKeyViewModel } from "@/features/settings/api-keys/types/api-key-view-model";
@@ -8,7 +9,7 @@ import { Text } from "@repo/ui";
 import { useMemo } from "react";
 
 export function ApiKeysView({ projectId }: { projectId: string }) {
-  const { status, apiKeys, error } = useApiKeys(projectId);
+  const { status, apiKeys, error, refresh } = useApiKeys(projectId);
   const rows = useMemo(
     () => apiKeys.map((apiKey) => buildApiKeyViewModel(apiKey)),
     [apiKeys],
@@ -34,6 +35,8 @@ export function ApiKeysView({ projectId }: { projectId: string }) {
       ) : null}
 
       {rows.length > 0 ? <ApiKeysTable apiKeys={rows} /> : null}
+
+      <ApiKeyCreateButton projectId={projectId} onCreated={refresh} />
     </SettingsContentShell>
   );
 }
