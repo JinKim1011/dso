@@ -18,6 +18,7 @@ describe("Create API keys service integration", () => {
 
     const response = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -29,6 +30,7 @@ describe("Create API keys service integration", () => {
     }
 
     expect(parsed.value.keyIdentifier).toBe(response.apiKey.keyIdentifier);
+    expect(response.apiKey.name).toBe("Release Reader");
     expect(response).not.toHaveProperty("secret");
 
     const stored = await findActiveApiKeyByIdentifier(
@@ -41,6 +43,28 @@ describe("Create API keys service integration", () => {
       keyIdentifier: response.apiKey.keyIdentifier,
     });
     expect(stored?.keyHash).toBe(hashApiKey(parsed.value.secret));
+    expect(stored?.name).toBe("Release Reader");
+  });
+
+  it("rejects duplicate normalized names within a project", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "admin");
+
+    await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Release Reader",
+      expiresAt: "2027-01-01T00:00:00.000Z",
+      scope: "release:read",
+    });
+
+    await expect(
+      createApiKey(database, fixture.context, {
+        projectId: fixture.project.id,
+        name: "release reader",
+        expiresAt: "2027-01-01T00:00:00.000Z",
+        scope: "release:read",
+      }),
+    ).rejects.toMatchObject({ code: "api-key-name-conflict" });
   });
 
   it("rejects an editor from creating an API key", async () => {
@@ -51,6 +75,7 @@ describe("Create API keys service integration", () => {
     await expect(
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Release Reader",
         expiresAt: "2027-01-01T00:00:00.000Z",
         scope: "release:read",
       }),
@@ -63,6 +88,7 @@ describe("Create API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -114,6 +140,7 @@ describe("Create API keys service integration", () => {
       await expect(
         createApiKey(database, fixture.context, {
           projectId: fixture.project.id,
+          name: "Release Reader",
           expiresAt: "2027-01-01T00:00:00.000Z",
           scope: "release:read",
         }),
@@ -143,6 +170,7 @@ describe("Create API keys service integration", () => {
     await expect(
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
+        name: "Release Reader",
         expiresAt: "2027-01-01T00:00:00.000Z",
         scope: "release:read",
       }),
@@ -159,6 +187,7 @@ describe("Create API keys service integration", () => {
 
     const created = await createApiKey(database, owner.context, {
       projectId: owner.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -193,6 +222,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -237,6 +267,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -258,6 +289,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -279,6 +311,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -316,6 +349,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
@@ -344,6 +378,7 @@ describe("Revoke API keys service integration", () => {
 
     const result = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
+      name: "Release Reader",
       expiresAt: "2027-01-01T00:00:00.000Z",
       scope: "release:read",
     });
