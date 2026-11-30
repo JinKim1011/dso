@@ -34,7 +34,9 @@ export function ApiKeysView({ projectId }: { projectId: string }) {
         </Text>
       ) : null}
 
-      {rows.length > 0 ? <ApiKeysTable apiKeys={rows} /> : null}
+      {rows.length > 0 ? (
+        <ApiKeysTable projectId={projectId} apiKeys={rows} onRevoked={refresh} />
+      ) : null}
 
       <ApiKeyCreateButton projectId={projectId} onCreated={refresh} />
     </SettingsContentShell>
