@@ -26,7 +26,6 @@ vi.mock("@/server/config", () => ({
 }));
 
 const origin = "https://workbench.example.test";
-const futureExpiration = "2099-01-01T00:00:00.000Z";
 const signingKeyPair = generateKeyPairSync("ed25519");
 const signingKeyId = "release-key-integration";
 let database: Awaited<ReturnType<typeof setupDatabase>>;
@@ -106,8 +105,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Release Reader",
-        expiresAt: futureExpiration,
-        scope: "release:read",
       });
 
       const sessionResponse = await invoke(
@@ -143,8 +140,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Invalid Credential Reader",
-        expiresAt: futureExpiration,
-        scope: "release:read",
       });
       const invalid = `${created.credential.slice(0, -1)}${
         created.credential.endsWith("A") ? "B" : "A"
@@ -171,8 +166,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const created = await createApiKey(database, other.context, {
         projectId: other.project.id,
         name: "Other Project Reader",
-        expiresAt: futureExpiration,
-        scope: "release:read",
       });
 
       expect(
@@ -194,8 +187,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Draft Release Reader",
-        expiresAt: futureExpiration,
-        scope: "release:read",
       });
       const draft = await insertRelease(database, {
         id: crypto.randomUUID(),
@@ -221,8 +212,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
         name: "Safe Response Reader",
-        expiresAt: futureExpiration,
-        scope: "release:read",
       });
 
       const result = await invoke(
