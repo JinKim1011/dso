@@ -23,7 +23,7 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
     <div className="overflow-hidden">
       <Table
         aria-label="API keys"
-        className="mb-large w-full max-w-3xl"
+        className="mb-regularPlus w-full max-w-3xl"
         columnGap="microPlus"
       >
         <TableHeader>
