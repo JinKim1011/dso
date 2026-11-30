@@ -42,6 +42,7 @@ const futureApiKeyExpiration = new Date(
 
 export const createApiKeyRequest = {
   projectId: fixtureIds.project,
+  name: "CLI Release Reader",
   expiresAt: futureApiKeyExpiration,
   scope: "release:read",
 } satisfies CreateApiKeyRequest;
@@ -54,6 +55,7 @@ export const createApiKeyResponse = {
   apiKey: {
     id: fixtureIds.apiKey,
     projectId: fixtureIds.project,
+    name: createApiKeyRequest.name,
     keyIdentifier: apiKeyKeyIdentifier,
     scope: "release:read",
     expiresAt: createApiKeyRequest.expiresAt,
