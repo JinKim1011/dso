@@ -14,7 +14,11 @@ import {
 export function ApiKeysTable({ apiKeys }: { apiKeys: ApiKeyViewModel[] }) {
   return (
     <div className="overflow-hidden">
-      <Table aria-label="API keys" className="w-full max-w-3xl" columnGap="microPlus">
+      <Table
+        aria-label="API keys"
+        className="mb-large w-full max-w-3xl"
+        columnGap="microPlus"
+      >
         <TableHeader>
           <TableRow>
             <TableHeaderCell className="w-[30%]">Name</TableHeaderCell>
