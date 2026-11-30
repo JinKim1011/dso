@@ -11,7 +11,13 @@ import {
   Text,
 } from "@repo/ui";
 
-export function ApiKeysTable({ apiKeys }: { apiKeys: ApiKeyViewModel[] }) {
+type ApiKeysTableProps = {
+  projectId: string;
+  apiKeys: ApiKeyViewModel[];
+  onRevoked: () => Promise<void>;
+};
+
+export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProps) {
   return (
     <div className="overflow-hidden">
       <Table
@@ -45,7 +51,17 @@ export function ApiKeysTable({ apiKeys }: { apiKeys: ApiKeyViewModel[] }) {
               </TableCell>
 
               <TableCell>
-                <ApiKeyStatus status={apiKey.status}>{apiKey.statusText}</ApiKeyStatus>
+                <div className="gap-mini flex w-full items-center justify-between">
+                  <ApiKeyStatus status={apiKey.status}>{apiKey.statusText}</ApiKeyStatus>
+                  {apiKey.status === "active" ? (
+                    <ApiKeyRevokeButton
+                      projectId={projectId}
+                      apiKeyId={apiKey.id}
+                      apiKeyName={apiKey.name}
+                      onRevoked={onRevoked}
+                    />
+                  ) : null}
+                </div>
               </TableCell>
             </TableRow>
           ))}
