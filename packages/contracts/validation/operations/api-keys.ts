@@ -1,4 +1,8 @@
-import type { CreateApiKeyRequest, RevokeApiKeyRequest } from "@repo/contracts/operation";
+import type {
+  CreateApiKeyRequest,
+  ListApiKeysRequest,
+  RevokeApiKeyRequest,
+} from "@repo/contracts/operation";
 import { isSupportedApiKeyScope } from "@repo/contracts/validation/enum";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import {
@@ -20,6 +24,9 @@ const CREATE_API_KEY_FIELDS = [
 
 const API_KEY_NAME_PATTERN = /^[A-Za-z0-9 _-]+$/;
 const API_KEY_MAX_EXPIRATION_MS = 365 * 24 * 60 * 60 * 1000;
+const LIST_API_KEYS_FIELDS = [
+  "projectId",
+] as const satisfies readonly (keyof ListApiKeysRequest)[];
 
 const REVOKE_API_KEY_FIELDS = [
   "projectId",
@@ -130,6 +137,30 @@ export function parseRevokeApiKeyRequest(
       projectId: input.projectId as string,
       apiKeyId: input.apiKeyId as string,
     },
+  };
+}
+
+export function parseListApiKeysRequest(
+  input: unknown,
+): ValidationResult<ListApiKeysRequest> {
+  if (!isRecord(input)) {
+    return invalidRequestBody();
+  }
+
+  const issues = collectUnknownFields(input, LIST_API_KEYS_FIELDS);
+  const projectIssue = validateUuidField(input.projectId, "projectId");
+
+  if (projectIssue) {
+    issues.push(projectIssue);
+  }
+
+  if (issues.length > 0) {
+    return { success: false, issues };
+  }
+
+  return {
+    success: true,
+    value: { projectId: input.projectId as string },
   };
 }
 
