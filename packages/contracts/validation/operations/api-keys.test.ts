@@ -3,6 +3,7 @@ import {
   revokeApiKeyRequest,
 } from "@repo/contracts/fixtures/operation-contracts";
 import {
+  parseListApiKeysRequest,
   parseRevokeApiKeyBody,
   parseCreateApiKeyRequest,
   parseRevokeApiKeyRequest,
@@ -89,6 +90,25 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
           message: "expiresAt cannot be more than 365 days in the future.",
         },
       ],
+    });
+  });
+
+  it("parses an API-key list request and rejects unknown query fields", () => {
+    expect(parseListApiKeysRequest({ projectId: createApiKeyRequest.projectId })).toEqual(
+      {
+        success: true,
+        value: { projectId: createApiKeyRequest.projectId },
+      },
+    );
+
+    expect(
+      parseListApiKeysRequest({
+        projectId: createApiKeyRequest.projectId,
+        keyHash: "must-not-be-queried",
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: [{ field: "keyHash", code: "unknown-field" }],
     });
   });
 
