@@ -16,7 +16,7 @@ import {
 } from "vitest";
 import { GET as getRelease } from "../releases/[releaseId]/route";
 import { POST as revokeApiKeyRoute } from "./[apiKeyId]/revoke/route";
-import { POST } from "./route";
+import { GET, POST } from "./route";
 import { generateKeyPairSync } from "node:crypto";
 
 vi.mock("@/server/database", () => ({ getDatabasePool: vi.fn() }));
@@ -151,6 +151,39 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
       },
     );
+
+    it("lists all project API keys for an admin without secret material", async () => {
+      const fixture = await seedProject(database, "admin");
+      const other = await seedProject(database, "admin");
+      const sessionId = await createSession(fixture.user.id);
+      const otherSessionId = await createSession(other.user.id);
+
+      const created = await POST(request(fixture, sessionId));
+      expect(created.status).toBe(201);
+      expect((await POST(request(other, otherSessionId))).status).toBe(201);
+
+      const result = await GET(
+        new Request(`${origin}/api/api-keys?projectId=${fixture.project.id}`, {
+          headers: { cookie: `dso_session=${sessionId}` },
+        }),
+      );
+      const body = await result.json();
+
+      expect(result.status).toBe(200);
+      expect(result.headers.get("cache-control")).toBe("no-store");
+      expect(body).toMatchObject({
+        ok: true,
+        apiKeys: [
+          {
+            projectId: fixture.project.id,
+            name: "Integration Release Reader",
+            scope: "release:read",
+          },
+        ],
+      });
+      expect(body.apiKeys).toHaveLength(1);
+      expect(JSON.stringify(body)).not.toMatch(/keyHash|credential|secret/i);
+    });
 
     it("revokes an API key through HTTP and immediately blocks release access", async () => {
       const fixture = await seedProject(database, "admin");
