@@ -47,6 +47,51 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
     });
   });
 
+  it("trims and returns a valid API-key name", () => {
+    expect(
+      parseCreateApiKeyRequest({
+        ...createApiKeyRequest,
+        name: "  Release Reader  ",
+      }),
+    ).toMatchObject({
+      success: true,
+      value: { name: "Release Reader" },
+    });
+  });
+
+  it.each(["", "배포 키", "Release.Reader"])(
+    "rejects unsupported API-key name %s",
+    (name) => {
+      expect(
+        parseCreateApiKeyRequest({
+          ...createApiKeyRequest,
+          name,
+        }),
+      ).toMatchObject({
+        success: false,
+        issues: [expect.objectContaining({ field: "name" })],
+      });
+    },
+  );
+
+  it("rejects an expiration more than 365 days in the future", () => {
+    expect(
+      parseCreateApiKeyRequest({
+        ...createApiKeyRequest,
+        expiresAt: new Date(Date.now() + 366 * 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: [
+        {
+          field: "expiresAt",
+          code: "invalid-format",
+          message: "expiresAt cannot be more than 365 days in the future.",
+        },
+      ],
+    });
+  });
+
   it("parses only the project ID from a revoke route body", () => {
     expect(
       parseRevokeApiKeyBody({
