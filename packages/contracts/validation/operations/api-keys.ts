@@ -1,19 +1,25 @@
 import type { CreateApiKeyRequest, RevokeApiKeyRequest } from "@repo/contracts/operation";
 import { isSupportedApiKeyScope } from "@repo/contracts/validation/enum";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import {
   type ValidationResult,
   collectUnknownFields,
   invalidRequestBody,
   isRecord,
+  validateLimitedStringField,
   validateUuidField,
 } from "@repo/contracts/validation/operations/common";
 import { validateTimestamp } from "@repo/contracts/validation/timestamp";
 
 const CREATE_API_KEY_FIELDS = [
   "projectId",
+  "name",
   "expiresAt",
   "scope",
 ] as const satisfies readonly (keyof CreateApiKeyRequest)[];
+
+const API_KEY_NAME_PATTERN = /^[A-Za-z0-9 _-]+$/;
+const API_KEY_MAX_EXPIRATION_MS = 365 * 24 * 60 * 60 * 1000;
 
 const REVOKE_API_KEY_FIELDS = [
   "projectId",
@@ -37,6 +43,20 @@ export function parseCreateApiKeyRequest(
 
   if (projectIssue) {
     issues.push(projectIssue);
+  }
+
+  const name = typeof input.name === "string" ? input.name.trim() : input.name;
+  const nameIssue = validateLimitedStringField(name, "name", CONTRACT_LIMITS.apiKeyName);
+
+  if (nameIssue) {
+    issues.push(nameIssue);
+  } else if (typeof name === "string" && !API_KEY_NAME_PATTERN.test(name)) {
+    issues.push({
+      field: "name",
+      code: "invalid-format",
+      message:
+        "name may contain only letters, numbers, spaces, hyphens, and underscores.",
+    });
   }
 
   const dateIssue = validateTimestamp(input.expiresAt, "expiresAt");
@@ -69,6 +89,7 @@ export function parseCreateApiKeyRequest(
     success: true,
     value: {
       projectId: input.projectId as string,
+      name: name as string,
       expiresAt: input.expiresAt as string,
       scope: scope as CreateApiKeyRequest["scope"],
     },
