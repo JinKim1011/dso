@@ -1,6 +1,7 @@
 import { RequestBodyError } from "@/server/request-body";
 import { RateLimitUnavailableError } from "@/server/rate-limit";
 import {
+  ApiKeyNameConflictError,
   ApiKeyScopeDeniedError,
   AuthenticationRequiredError,
   DomainValidationError,
@@ -65,6 +66,10 @@ export function mapApiError(error: unknown): Response {
   }
 
   if (error instanceof PublishRequestConflictError) {
+    return failure(409, { code: error.code, message: error.message });
+  }
+
+  if (error instanceof ApiKeyNameConflictError) {
     return failure(409, { code: error.code, message: error.message });
   }
 
