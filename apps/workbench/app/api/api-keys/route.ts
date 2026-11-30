@@ -5,9 +5,12 @@ import { getDatabasePool } from "@/server/database";
 import { isApiKeyManagementEnabled } from "@/server/env";
 import { checkRateLimit, rateLimitResponse } from "@/server/rate-limit";
 import { readJsonBody } from "@/server/request-body";
-import { createApiKey } from "@repo/application/services/api-keys";
+import { createApiKey, listApiKeys } from "@repo/application/services/api-keys";
 import type { CreateApiKeyResponse } from "@repo/contracts/operation";
-import { parseCreateApiKeyRequest } from "@repo/contracts/validation/operations/api-keys";
+import {
+  parseCreateApiKeyRequest,
+  parseListApiKeysRequest,
+} from "@repo/contracts/validation/operations/api-keys";
 
 export const runtime = "nodejs";
 
@@ -16,6 +19,51 @@ function failure(status: number, code: string, message: string): Response {
     { ok: false, error: { code, message } },
     { status, headers: { "Cache-Control": "no-store" } },
   );
+}
+
+export async function GET(request: Request): Promise<Response> {
+  if (!isApiKeyManagementEnabled(process.env)) {
+    return failure(404, "not-found", "Not found.");
+  }
+
+  try {
+    const context = await getCurrentSession(request);
+    if (!context) {
+      return failure(401, "authentication-required", "Authentication is required.");
+    }
+
+    const url = new URL(request.url);
+    const projectIds = url.searchParams.getAll("projectId");
+    const parsed = parseListApiKeysRequest(Object.fromEntries(url.searchParams));
+
+    if (!parsed.success || projectIds.length > 1) {
+      return Response.json(
+        {
+          ok: false,
+          error: {
+            code: "invalid-request",
+            message: "The request is not valid.",
+            issues: parsed.success
+              ? [
+                  {
+                    field: "projectId",
+                    code: "duplicate-field",
+                    message: "projectId must be provided once.",
+                  },
+                ]
+              : parsed.issues,
+          },
+        },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    return Response.json(await listApiKeys(getDatabasePool(), context, parsed.value), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    return mapApiError(error);
+  }
 }
 
 export async function POST(request: Request): Promise<Response> {
