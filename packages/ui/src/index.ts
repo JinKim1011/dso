@@ -6,6 +6,18 @@ export { Text } from "./components/Text";
 export { Tooltip } from "./components/Tooltip";
 export { DropdownMenu } from "./components/menu/dropdown-menu";
 export type { MenuItem } from "./components/menu/menu-item";
+export { SideNavigation } from "./components/navigation/side-navigation";
+export { NavigationItem } from "./components/navigation/navigation-item";
+export type {
+  NavigationItemData,
+  NavigationItemIcon,
+  NavigationItemLinkProps,
+} from "./components/navigation/navigation-item";
+export type {
+  SideNavigationIcon,
+  SideNavigationGroup,
+  SideNavigationItem,
+} from "./components/navigation/side-navigation";
 
 // field
 export { Combobox } from "./components/combobox/Combobox";
