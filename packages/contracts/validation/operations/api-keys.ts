@@ -63,12 +63,21 @@ export function parseCreateApiKeyRequest(
 
   if (dateIssue) {
     issues.push(dateIssue);
-  } else if (Date.parse(input.expiresAt as string) <= Date.now()) {
-    issues.push({
-      field: "expiresAt",
-      code: "invalid-format",
-      message: "expiresAt must be in the future.",
-    });
+  } else {
+    const expirationDelta = Date.parse(input.expiresAt as string) - Date.now();
+    if (expirationDelta <= 0) {
+      issues.push({
+        field: "expiresAt",
+        code: "invalid-format",
+        message: "expiresAt must be in the future.",
+      });
+    } else if (expirationDelta > API_KEY_MAX_EXPIRATION_MS) {
+      issues.push({
+        field: "expiresAt",
+        code: "invalid-format",
+        message: "expiresAt cannot be more than 365 days in the future.",
+      });
+    }
   }
 
   const scope = input.scope;
