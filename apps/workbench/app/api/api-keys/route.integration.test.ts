@@ -55,8 +55,6 @@ function request(
     body: JSON.stringify({
       projectId: fixture.project.id,
       name: "Integration Release Reader",
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      scope: "release:read",
     }),
   });
 }
