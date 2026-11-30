@@ -15,6 +15,7 @@ async function createCredential(
 ) {
   return createApiKey(database, fixture.context, {
     projectId: fixture.project.id,
+    name: "Release Reader",
     expiresAt: FUTURE_EXPIRATION,
     scope: "release:read",
   });
