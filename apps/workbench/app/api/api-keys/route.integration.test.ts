@@ -54,7 +54,8 @@ function request(
     },
     body: JSON.stringify({
       projectId: fixture.project.id,
-      expiresAt: "2099-01-01T00:00:00.000Z",
+      name: "Integration Release Reader",
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       scope: "release:read",
     }),
   });
@@ -108,6 +109,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       expect(body).toMatchObject({
         apiKey: {
           projectId: fixture.project.id,
+          name: "Integration Release Reader",
           scope: "release:read",
         },
         credential: expect.stringMatching(/^dso_[0-9a-f]{16}_.{43}$/),
