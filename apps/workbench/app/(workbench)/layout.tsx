@@ -53,6 +53,7 @@ export default async function WorkbenchLayout({
     >
       <WorkbenchShell
         email={user.email}
+        projectRole={workbenchProject.role}
         currentProject={{
           id: workbenchProject.project.id,
           name: workbenchProject.project.name,
