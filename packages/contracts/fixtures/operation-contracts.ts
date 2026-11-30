@@ -36,15 +36,9 @@ export const publishRequest = {
   releaseId: fixtureIds.release,
 } satisfies PublishReleaseRequest;
 
-const futureApiKeyExpiration = new Date(
-  Date.now() + 365 * 24 * 60 * 60 * 1000,
-).toISOString();
-
 export const createApiKeyRequest = {
   projectId: fixtureIds.project,
   name: "CLI Release Reader",
-  expiresAt: futureApiKeyExpiration,
-  scope: "release:read",
 } satisfies CreateApiKeyRequest;
 
 export const apiKeyKeyIdentifier = "0011223344556677";
@@ -58,7 +52,7 @@ export const createApiKeyResponse = {
     name: createApiKeyRequest.name,
     keyIdentifier: apiKeyKeyIdentifier,
     scope: "release:read",
-    expiresAt: createApiKeyRequest.expiresAt,
+    expiresAt: "2027-11-29T00:00:00.000Z",
   },
   credential: apiKeyCredential,
 } satisfies CreateApiKeyResponse;
