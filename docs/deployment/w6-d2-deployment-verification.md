@@ -149,6 +149,7 @@ Build and runtime logs were scanned for connection strings, private-key markers,
 
 ## Deferred or Open
 
+- API-key create/revoke UI smoke test is complete only after separate local-to-Production signing verification.
 - Create a separate Neon Preview branch and Preview database variables.
 - Keep seed execution on an explicit operator workflow separate from `db:migrate`; do not expose `DIRECT_DATABASE_URL` to Vercel runtime.
 - Decide whether changed seed data requires a controlled reset/reseed.
