@@ -60,7 +60,7 @@ export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNo
         <Button
           variant="void"
           size="lg"
-          aria-label="add"
+          aria-label="add-child-token"
           iconOnly={true}
           leftIcon={PlusCircledIcon}
           disabled={true}
