@@ -20,10 +20,10 @@ export function ApiKeyCreateForm({
 }: ApiKeyCreateFormProps) {
   return (
     <form className="gap-mini flex flex-col" onSubmit={onSubmit}>
-      <Text as="label" variant="input-label-sm">
-        API KEY NAME
-      </Text>
-      <label className="gap-micro flex flex-col">
+      <label className="gap-mini flex flex-col">
+        <Text as="span" variant="input-label-xs" className="font-sans">
+          API Key name
+        </Text>
         <Input
           placeholder="e.g. production-api-key"
           autoFocus
