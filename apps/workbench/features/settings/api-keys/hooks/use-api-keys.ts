@@ -58,6 +58,10 @@ export function useApiKeys(projectId: string) {
 
   useEffect(() => {
     void refresh();
+
+    return () => {
+      refreshSequence.current += 1;
+    };
   }, [refresh]);
 
   return { ...state, refresh };
