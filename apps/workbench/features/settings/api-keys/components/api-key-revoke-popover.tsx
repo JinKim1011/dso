@@ -53,28 +53,31 @@ export function ApiKeyRevokePopover({
       dismissible={!revoking}
       trigger={trigger}
       placement="bottom-end"
-      contentClassName="px-small pt-smallPlus pb-miniPlus w-2xs"
+      contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs"
     >
-      <section className="gap-small flex flex-col">
-        <header className="gap-micro flex flex-col">
-          <Text as="h2" variant="label-sm">
+      <section className="gap-miniPlus flex flex-col">
+        <header className="flex items-center justify-between">
+          <Text as="h2" variant="label-xs">
             Revoke this key?
           </Text>
-          <Text variant="body-sm" className="text-content-tertiary">
-            Any integration using this API key will stop authenticating immediately. This
-            action cannot be undone.
-          </Text>
-        </header>
-        <div className="gap-mini flex justify-end">
           <Button
-            size="md"
+            size="sm"
             variant="void"
-            label="Cancel"
+            label="CLOSE"
             disabled={revoking}
             onClick={() => onOpenChange(false)}
+            className="-mr-micro"
           />
+        </header>
+
+        <Text variant="body-xs" className="text-content-secondary">
+          Any integration using this API key will stop authenticating immediately. This
+          action cannot be undone.
+        </Text>
+
+        <div className="flex justify-end">
           <Button
-            size="md"
+            size="sm"
             label={revoking ? "REVOKING..." : "REVOKE"}
             disabled={revoking}
             overrideBgClass="bg-surface-error hover:bg-surface-error active:bg-surface-error"
