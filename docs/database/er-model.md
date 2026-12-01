@@ -95,6 +95,7 @@ erDiagram
     API_KEYS {
         uuid id PK
         uuid project_id FK
+        text name
         text key_identifier UK
         text key_hash
         text scope
@@ -165,6 +166,10 @@ erDiagram
 - The composite primary key `(project_id, user_id, request_id)` scopes retry identity to both the project and submitting user.
 - A user has zero or many sessions and project memberships.
 - A project membership identifies the user's role for one project.
+- API-key names are project-scoped and unique after trimming and case-folding.
+- API-key names contain 1-64 ASCII letters, numbers, spaces, hyphens, or underscores.
+- API-key secrets are not stored; `key_hash` is the persisted secret representation.
+- API-key scope is `release:read` for the MVP.
 - A token type has zero or one parent and zero or many child token types.
 - A token type classifies zero or many tokens.
 - `TOKEN_REFERENCES.referencing_token_id` identifies the source token.

@@ -29,6 +29,7 @@ Evidence:
 - Workbench release reads and writes verify project membership.
 - Publishing is restricted to publisher and administrator roles.
 - API-key creation and revocation are restricted to administrators.
+- API-key create/revoke have a browser settings UI for project administrators.
 - Release downloads verify API-key project scope and the `release:read` scope.
 - Session and API-key access to inaccessible releases is mapped to not-found behavior.
 
@@ -37,6 +38,9 @@ Evidence:
 - [`authorization.ts`](../../packages/application/src/services/authorization.ts)
 - [`download-release.ts`](../../packages/application/src/services/download-release.ts)
 - [`published-releases.ts`](../../packages/application/src/services/published-releases.ts)
+- [`api-keys-view.tsx`](../../apps/workbench/features/settings/api-keys/views/api-keys-view.tsx)
+- [`use-create-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-create-api-key.ts)
+- [`use-revoke-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-revoke-api-key.ts)
 - Workbench and application authorization tests
 
 ## Browser request security
@@ -53,6 +57,26 @@ Evidence:
   - production HSTS
   - report-only Content Security Policy
 
+  ## Rate limiting
+  - Login attempts use a shared Upstash sliding-window limiter keyed by hashed IP and normalized email.
+  - Publishing uses a project/user sliding-window limiter.
+  - API-key creation and revocation use project/user sliding-window limiters.
+  - Release downloads use project/key identifiers for API-key access and user/release identifiers for session access.
+  - Rejected requests return `429` with `Retry-After`.
+  - Redis or limiter timeout fails closed with a generic `503` and correlation ID.
+
+  Evidence:
+
+  - [`rate-limit.ts`](../../apps/workbench/src/server/rate-limit.ts)
+  - [`login route`](../../apps/workbench/app/api/auth/login/route.ts)
+  - [`publish route`](../../apps/workbench/app/api/releases/publish/route.ts)
+  - [`API-key create route`](../../apps/workbench/app/api/api-keys/route.ts)
+  - [`API-key revoke route`](../../apps/workbench/app/api/api-keys/[apiKeyId]/revoke/route.ts)
+  - [`release download route`](../../apps/workbench/app/api/releases/[releaseId]/route.ts)
+  - Route and limiter unit tests
+
+  The limiter implementation is verified in code and tests. Production Upstash availability, thresholds, and monitoring remain deployment evidence.
+
 Evidence:
 
 - [`csrf.ts`](../../apps/workbench/src/server/csrf.ts)
@@ -65,6 +89,8 @@ Evidence:
 - Schema constraints enforce project ownership, valid states, uniqueness, relationships, and audit scope.
 - Token and reference writes use a project lock in a `READ COMMITTED` transaction.
 - Staged changes, release creation, snapshot creation, publication, and audit writes roll back together on failure.
+- Publish replay is protected by `publish_requests`; identical request IDs replay the stored result, and conflicting payload hashes are rejected.
+- The submitter, project, request ID, payload hash, release ID, and response are stored atomically with publication.
 - The CLI has no PostgreSQL dependency and receives release data only through the API.
 - Database errors are mapped to generic API responses without exposing SQL, credentials, or stack traces.
 
@@ -74,6 +100,8 @@ Evidence:
 - [`database/migrations/`](../../database/migrations)
 - [`constraints.integration.test.ts`](../../packages/db/test/constraints.integration.test.ts)
 - [`publishing.integration.test.ts`](../../packages/application/test/publishing.integration.test.ts)
+- [`publish-requests.ts`](../../packages/application/src/services/publish-requests.ts)
+- [`009_add_publish_idempotency.sql`](../../database/migrations/009_add_publish_idempotency.sql)
 
 ## API keys
 
@@ -82,16 +110,22 @@ Evidence:
 - Keys are project-scoped and support `release:read`.
 - Active-key checks reject expired or revoked credentials.
 - Wrong-project and wrong-scope access is rejected.
+- API-key creation and revocation are available through the authenticated settings UI for project administrators.
 
 Evidence:
 
 - [`api-key-credentials.ts`](../../packages/application/src/security/api-key-credentials.ts)
 - [`api-keys.ts`](../../packages/db/src/repositories/api-keys.ts)
 - [`api-keys.integration.test.ts`](../../packages/application/test/api-keys.integration.test.ts)
+- [`api-keys-view.tsx`](../../apps/workbench/features/settings/api-keys/views/api-keys-view.tsx)
+- [`use-create-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-create-api-key.ts)
+- [`use-revoke-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-revoke-api-key.ts)
 
 ## Published-release integrity
 
 - The Workbench signs the canonical unsigned release response with Ed25519.
+- The signing private key is loaded from `DSO_RELEASE_SIGNING_PRIVATE_KEY` and the public trust file contains the matching key ID.
+- Production smoke testing verified `dso pull` and `dso generate` with the deployed signing pair.
 - The envelope includes `algorithm`, `keyId`, and signature `value`.
 - The CLI verifies the signature against an independently distributed local trust file.
 - Unknown keys, modified payloads, malformed envelopes, and unsupported values are rejected.
@@ -105,6 +139,9 @@ Evidence:
 - [`verify.ts`](../../packages/release-protocol/src/verify.ts)
 - [`read-response.ts`](../../apps/cli/src/api/read-response.ts)
 - [`release-client.ts`](../../apps/cli/src/api/release-client.ts)
+- [`release-signing-config.ts`](../../apps/workbench/src/server/release-signing-config.ts)
+- [`generate-release-signing-key.ts`](../../scripts/generate-release-signing-key.ts)
+- [`verify-release-signing-environment.ts`](../../scripts/verify-release-signing-environment.ts)
 
 ## CLI and local-file safety
 
@@ -148,4 +185,4 @@ Evidence:
 
 ## Not included as implemented
 
-This inventory intentionally excludes controls that require deployment or operational evidence, including production network isolation, deployed TLS, rate limiting, enforced CSP, secret scanning, vulnerability scanning, backups, monitoring, and incident response.
+This inventory distinguishes implemented application code from deployment evidence. It does not claim that enforced CSP, Vercel Firewall, production rate-limit monitoring, backups, incident response, or Preview database isolation are complete until verified in deployment.

@@ -16,6 +16,7 @@ The current release flow is:
 - Stage, save, and publish authorized token changes atomically.
 - Store and serve immutable, signed release snapshots.
 - Download project-scoped releases with expiring, revocable API keys.
+- Create and revoke project-scoped API keys in Workbench Settings.
 - Re-verify cached releases offline and generate deterministic `tokens.json` and `tokens.css` with the CLI.
 
 ## Repository
@@ -30,10 +31,13 @@ packages/
   application/   Authentication, authorization, and application services
   contracts/     Domain contracts and validation
   db/            PostgreSQL repositories, migrations, and seed helpers
+  eslint-config/ Shared ESLint configuration
   release-protocol/
                   Canonicalization, signing, parsing, and verification
   generator/      Pure token reference resolution and artifact rendering
   seed-data/     Development seed data
+  typescript-config/
+                  Shared TypeScript configuration
   ui/            Shared UI
 
 database/
@@ -85,6 +89,15 @@ npm run check-types
 npm run format
 ```
 
+Manage the database and release signing configuration:
+
+```bash
+npm run db:migrate
+npm run db:seed
+npm run signing:generate -- release-key-2026-11
+npm run signing:verify
+```
+
 Run package tests through the relevant workspace, for example:
 
 ```bash
@@ -98,8 +111,19 @@ npm --workspace workbench test
 
 Database integration tests require separate development and test databases. See [migration verification](./docs/database/migration-verification.md).
 
+Production feature enablement is explicit. Set the following environment variables when each corresponding capability is ready:
+
+```env
+DSO_WORKBENCH_AUTH_ENABLED=true
+DSO_PUBLISH_ENABLED=true
+DSO_API_KEY_MANAGEMENT_ENABLED=true
+```
+
+Production signing also requires `DSO_RELEASE_SIGNING_KEY_ID`, `DSO_RELEASE_SIGNING_PRIVATE_KEY`, and `DSO_WORKBENCH_ORIGIN`. Local development enables authentication, publishing, and API-key management by default.
+
 ## Documentation
 
+- [CLI usage](./apps/cli/README.md)
 - [Workbench local development](./docs/database/workbench-local-development.md)
 - [ER model](./docs/database/er-model.md)
 - [Migration verification](./docs/database/migration-verification.md)
@@ -109,4 +133,4 @@ Database integration tests require separate development and test databases. See 
 
 ## Status
 
-DSO is under active development. The core publish-to-CLI token flow is implemented, while production enablement, deployment configuration, and operational security controls remain in progress.
+DSO is under active development. The core Workbench, publishing, API-key, and CLI flows are implemented and verified in a deployed environment. Production enablement and operational hardening remain in progress.

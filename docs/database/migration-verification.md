@@ -10,7 +10,7 @@ Find relevant reads in:
 
 ## Latest verification
 
-- Updated: `2026-11-27`
+- Updated: `2026-12-01`
 - Database: `dso_test`
 - Starting state: empty database
 - PostgreSQL: `16.15`
@@ -19,13 +19,13 @@ Find relevant reads in:
 - Status: passed
 
 Migrations `001_create_base_schema.sql` through
-`009_add_publish_idempotency.sql` applied successfully to the empty database.
+`010_add_api_key_name.sql` applied successfully to the empty database.
 
 ## Verified result
 
 - 15 public tables, including `migration_history`
 - 23 foreign-key constraints
-- 36 indexes
+- 37 indexes
 - 46 database integration tests passed
 
 The suite covers migrations, constraints, repositories, seed data, transactions,
@@ -66,6 +66,15 @@ payload-hash conflict detection, atomic rollback, and stored-response reuse.
 
 Neon Production applied this migration on `2026-11-27`. Runtime DML privileges
 for `publish_requests` are present, while runtime schema `CREATE` remains denied.
+
+## API-key name migration verification
+
+The `010_add_api_key_name.sql` migration adds `name` to `api_keys`, backfills
+existing keys as `API Key <key_identifier>`, and makes the column `NOT NULL`.
+
+The migration adds 1-64 character and ASCII-format constraints and creates the
+`api_keys_project_normalized_name_unique` expression index for
+case-insensitive names within a project.
 
 ## Scope
 

@@ -49,8 +49,10 @@ Current state:
 - The publish route uses a 10-request/10-minute limit keyed by authenticated user and project after CSRF, session, and body validation.
 - API-key creation uses a 5-request/hour limit and revocation uses a 20-request/10-minute limit, both keyed by authenticated user and project.
 - Release download uses a 120-request/minute limit. API-key download is limited after credential verification by project and key identifier; session download is limited by user and release ID.
-- Production publish and API-key mutation routes remain disabled by default; they require separate explicit flags, `DSO_PUBLISH_ENABLED` and `DSO_API_KEY_MANAGEMENT_ENABLED`, and are still not enabled in Vercel.
-- Release download is available through its authenticated boundary but does not currently enforce request throttling.
+- Production publish and API-key mutation routes require `DSO_PUBLISH_ENABLED` or `DSO_API_KEY_MANAGEMENT_ENABLED` to be explicitly enabled. The API-key settings UI and mutation routes are implemented.
+- A local-to-Production smoke test created an API key through the settings UI and used it for signed CLI pull verification.
+- The same smoke test published a new release/snapshot and produced `tokens.json` and `tokens.css` with `dso generate`.
+- Release download is available through its authenticated boundary and now has a shared 120-request/minute application limiter. Production Upstash availability and monitoring still require deployment verification.
 
 Publish idempotency is implemented for new publication requests. The client sends a UUID request ID, the server hashes the normalized request payload, and `publish_requests` atomically stores the first successful response with the release. Sequential and concurrent replay return the same result; reusing the request ID with different changes returns `409 publish-request-conflict`.
 
@@ -59,7 +61,7 @@ Migration `009_add_publish_idempotency.sql` is verified locally and applied to N
 Recommended follow-up priority:
 
 1. Login, keyed by source address and normalized email.
-2. Publish and API-key create/revoke before enabling those routes in Production.
+2. Publish and API-key create/revoke for project/user abuse prevention.
 3. Release download, keyed by API-key identifier or project.
 
 ## Request and Error Handling
@@ -261,16 +263,16 @@ Completion criteria for this follow-up:
 - Project switching does not mix browser-local drafts or published releases.
 - No `DSO_WORKBENCH_PROJECT_ID` change or redeploy is needed to switch an individual user.
 
-| Item                                    | State                                          | Owner                    |
-| --------------------------------------- | ---------------------------------------------- | ------------------------ |
-| Enforced nonce-based CSP                | Deferred                                       | Workbench implementation |
-| CSP violation collection                | Deferred                                       | Security and operations  |
-| Endpoint rate-limit integration         | Login, publish, API-key, and download integrated; deployment pending | Workbench implementation |
-| Publish/API-key throttling              | Required before Production enablement          | Workbench implementation |
-| Release-download throttling             | Open                                           | API implementation       |
-| Development-tool dependency updates     | 8 moderate advisories accepted temporarily     | Maintainer               |
-| Quantitative pool concurrency/load test | Blocked by unavailable Neon metric             | Performance owner        |
-| Long-term backup policy                 | Open                                           | Project operator         |
+| Item                                    | State                                                       | Owner                    |
+| --------------------------------------- | ----------------------------------------------------------- | ------------------------ |
+| Enforced nonce-based CSP                | Deferred                                                    | Workbench implementation |
+| CSP violation collection                | Deferred                                                    | Security and operations  |
+| Endpoint rate-limit integration         | Implemented and smoke-tested; Production monitoring pending | Workbench implementation |
+| Publish/API-key throttling              | Implemented and Production flags verified                   | Workbench implementation |
+| Release-download throttling             | Implemented and signed pull smoke-tested                    | API implementation       |
+| Development-tool dependency updates     | 8 moderate advisories accepted temporarily                  | Maintainer               |
+| Quantitative pool concurrency/load test | Blocked by unavailable Neon metric                          | Performance owner        |
+| Long-term backup policy                 | Open                                                        | Project operator         |
 
 ## D3 Completion
 
@@ -284,10 +286,13 @@ Completed:
 - Required representative query plans
 - Indexed versus sequential-plan comparison
 - Pool and infrastructure decisions
+- Published-release and API-key settings UI smoke test
+- Signed CLI `dso pull` and `dso generate` smoke test
 
 Not yet completed:
 
 - Deploy and verify endpoint rate limits
+- Monitor Upstash and Vercel Firewall in Production
 - Enforced nonce-based CSP
 - CSP reporting endpoint
 - Quantitative concurrent connection-load test
