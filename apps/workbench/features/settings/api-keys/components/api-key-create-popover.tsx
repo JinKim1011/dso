@@ -64,12 +64,14 @@ export function ApiKeyCreatePopover({
     const result = await create(state.name.trim());
     if (!result) return;
 
-    await copyToClipboard(result.credential);
-
     setState({
       step: "success",
       credential: result.credential,
     });
+
+    onOpenChange(true);
+
+    await copyToClipboard(result.credential);
 
     await onCreated();
   };
