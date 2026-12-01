@@ -71,8 +71,7 @@ export function ApiKeyRevokePopover({
         </header>
 
         <Text variant="body-xs" className="text-content-secondary">
-          Any integration using this API key will stop authenticating immediately. This
-          action cannot be undone.
+          Any integration using this API key will stop authenticating.
         </Text>
 
         <div className="flex justify-end">
