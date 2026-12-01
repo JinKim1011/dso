@@ -20,6 +20,7 @@ import type { PublishStagedChangesRequest } from "@repo/contracts/operation";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { isRecord } from "@repo/contracts/validation/operations/common";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
+import { Toaster } from "@repo/ui";
 import {
   useCallback,
   useEffect,
@@ -268,6 +269,7 @@ export function useStagedActions({
         projectId,
         result,
       );
+
       setModels((current) =>
         reconcileSavedRows(
           current.baseModel,
@@ -277,6 +279,9 @@ export function useStagedActions({
           result,
         ),
       );
+
+      Toaster.toast.success("Staged changes pushed successfully");
+
       return response;
     } catch (error) {
       console.error("Push request or response failed.", error);
