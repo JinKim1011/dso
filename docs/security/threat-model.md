@@ -196,18 +196,30 @@ Component document paths remain persisted release data, but component Markdown g
 
 Passwords, API-key secrets, database credentials, session identifiers, authorization headers, and private signing keys must not appear in source control, API responses, generated files, or routine logs.
 
-## Verification gaps
+## Verification status
 
-The following require implementation completion or deployment evidence:
+Verified in code or tests:
 
-- Production login, mutation, API-key, and release-download rate limits
-- Quotas, timeouts, and monitoring for oversized requests, expensive validation, and database contention
-- Enforced Content Security Policy and CSP reporting
-- Deployed HTTPS and certificate verification
-- Production PostgreSQL network isolation and least-privilege roles
-- Dependency and secret scanning
-- Backup and restore procedures
-- Log-redaction verification in deployed operation
-- Security monitoring and incident-response procedures
+- Login, publish, API-key, and release-download rate-limit implementations
+- API-key settings UI for create/revoke with project and administrator authorization
+- Atomic publish idempotency with request hashing, replayed responses, and conflict detection
+- Ed25519 signing, independent CLI trust verification, signed cache reads, and deterministic generation
+- Browser CSRF, session, SQL injection, cross-project access, API-key, and secret-redaction protections
+- Migration `009_add_publish_idempotency.sql` and its current database schema result
+
+Verified through the controlled smoke test:
+
+- A published release and API key were created
+- `dso pull` verified the signed release and created a local cache
+- `dso generate` created `tokens.json` and `tokens.css`
+
+Remaining implementation or deployment evidence:
+
+- Vercel Firewall rules and Upstash monitoring/alerting
+- Production smoke verification for every endpoint under Redis and traffic limits
+- CSP nonce enforcement and CSP reporting
+- Preview database and environment isolation
+- Deployed HTTPS/certificate verification, PostgreSQL network isolation, and least-privilege roles
+- Backup/restore, log monitoring, secret scanning automation, and incident response
 
 Implemented controls and available code or test evidence are maintained in [implemented security measures](./implemented-security-measures.md).
