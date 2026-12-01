@@ -434,6 +434,7 @@ describe("staged save reconciliation", () => {
     async (outcome) => {
       const pending = deferred<Response>();
       vi.spyOn(globalThis, "fetch").mockReturnValue(pending.promise);
+      const successToast = vi.spyOn(Toaster.toast, "success");
 
       function Workbench() {
         const { updateRow, applyDraft, baseModel, canApply, saveError } =
@@ -478,6 +479,9 @@ describe("staged save reconciliation", () => {
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
       if (outcome === "success") {
         expect(screen.getByText("Base: sent")).toBeInTheDocument();
+        expect(successToast).toHaveBeenCalledWith(
+          "Staged changes pushed successfully",
+        );
       } else {
         expect(screen.getByRole("alert")).toHaveTextContent("Push failed");
       }
