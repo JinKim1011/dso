@@ -16,7 +16,7 @@ export function SettingsContentShell({
 }: SettingsContentShellProps) {
   return (
     <section className="p-small rounded-mini border-stroke-secondary bg-surface-secondary flex h-full w-full flex-col border">
-      <header className="mb-large flex items-start justify-between">
+      <header className="mb-regular flex items-start justify-between">
         <div className="gap-micro flex flex-col">
           <Text as="h1" variant="body-md">
             {title}
