@@ -205,7 +205,6 @@ Verified in code or tests:
 - Atomic publish idempotency with request hashing, replayed responses, and conflict detection
 - Ed25519 signing, independent CLI trust verification, signed cache reads, and deterministic generation
 - Browser CSRF, session, SQL injection, cross-project access, API-key, and secret-redaction protections
-- Migration `009_add_publish_idempotency.sql` and its current database schema result
 
 Verified through the controlled smoke test:
 
