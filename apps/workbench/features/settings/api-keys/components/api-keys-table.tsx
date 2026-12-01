@@ -23,14 +23,14 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
     <div className="overflow-hidden">
       <Table
         aria-label="API keys"
-        className="mb-regularPlus w-full max-w-3xl"
+        className="mb-regular w-full max-w-2xl"
         columnGap="microPlus"
       >
         <TableHeader>
           <TableRow>
-            <TableHeaderCell className="w-[25%]">Name</TableHeaderCell>
-            <TableHeaderCell className="w-[50%] text-center">Key</TableHeaderCell>
-            <TableHeaderCell className="w-[25%]">Status</TableHeaderCell>
+            <TableHeaderCell className="w-[10%]">Name</TableHeaderCell>
+            <TableHeaderCell className="w-[60%] text-center">Key</TableHeaderCell>
+            <TableHeaderCell className="w-[30%]">Status</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
