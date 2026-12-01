@@ -42,7 +42,7 @@ export function Header({ currentProject, projects }: HeaderProps) {
   }
 
   return path === STAGED_PATH ? (
-    <StagedHeader onBack={handleBack} />
+    <StagedHeader onBack={() => handleBack(DEFAULT_WORKBENCH_PATH)} />
   ) : (
     <TokensHeader
       stagedHref={stagedHref}
