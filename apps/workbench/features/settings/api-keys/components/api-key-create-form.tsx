@@ -32,6 +32,16 @@ export function ApiKeyCreateForm({
           value={name}
           disabled={submitting}
           onChange={(event) => onNameChange(event.target.value)}
+          rightAction={
+            <Button
+              type="submit"
+              variant="void"
+              size="sm"
+              label={submitting ? "CREATING..." : "CREATE"}
+              disabled={submitting || name.trim().length === 0}
+              overrideTextColorClass="text-content-accentStrong"
+            />
+          }
         />
       </label>
       {error ? (
