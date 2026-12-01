@@ -44,16 +44,19 @@ export function ApiKeyCreatedContent({
   };
 
   return (
-    <section className="gap-smallPlus flex flex-col">
-      <header className="gap-mini flex flex-col">
-        <Text as="h2" variant="label-sm">
+    <section className="gap-miniPlus flex flex-col">
+      <header className="flex items-center justify-between">
+        <Text as="h2" variant="label-xs">
           API Key created
         </Text>
-        <Text variant="body-xs" className="text-content-tertiary">
-          For security reasons, the key will only be shown once. Please copy and store it
-          a secure location.
-        </Text>
+        <Button size="sm" label="CLOSE" onClick={onClose} className="-mr-micro" />
       </header>
+
+      <Text as="h3" variant="body-xs" className="text-content-secondary mb-micro">
+        For security reasons, the key will only be shown once. Please copy and store it a
+        secure location.
+      </Text>
+
       <div className="gap-micro bg-surface-tertiary p-mini rounded-mini flex min-w-0 items-center">
         <code className="text-content-primary min-w-0 flex-1 truncate font-mono text-xs whitespace-nowrap">
           {credential}
@@ -68,9 +71,6 @@ export function ApiKeyCreatedContent({
             onClick={handleCopy}
           />
         </Tooltip>
-      </div>
-      <div className="gap-mini -mr-mini flex justify-end">
-        <Button size="md" label="CLOSE" onClick={onClose} />
       </div>
     </section>
   );
