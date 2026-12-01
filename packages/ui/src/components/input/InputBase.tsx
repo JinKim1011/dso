@@ -16,7 +16,7 @@ export interface InputBaseProps extends Omit<
 }
 
 const inputBaseVariant = cva(
-  "inline-flex items-center w-full p-mini gap-mini rounded-mini shadow-surface-lifted transition-colors duration-highlightFadeOut ease-outQuad",
+  "inline-flex items-center w-full p-mini gap-mini rounded-mini shadow-surface-lifted transition-colors duration-highlightFadeOut ease-outQuad font-sans",
   {
     variants: {
       disabled: {
