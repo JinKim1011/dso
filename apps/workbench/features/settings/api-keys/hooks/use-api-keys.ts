@@ -1,7 +1,7 @@
 "use client";
 
 import type { ListApiKeysResponse } from "@repo/contracts/operation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type ApiKeysState =
   | { status: "loading"; apiKeys: ListApiKeysResponse["apiKeys"]; error: null }
@@ -19,7 +19,11 @@ export function useApiKeys(projectId: string) {
     error: null,
   });
 
+  const refreshSequence = useRef(0);
+
   const refresh = useCallback(async () => {
+    const sequence = ++refreshSequence.current;
+
     setState((current) => ({
       status: "loading",
       apiKeys: current.apiKeys,
@@ -38,13 +42,17 @@ export function useApiKeys(projectId: string) {
 
       const result = (await response.json()) as ListApiKeysResponse;
 
-      setState({ status: "success", apiKeys: result.apiKeys, error: null });
+      if (sequence === refreshSequence.current) {
+        setState({ status: "success", apiKeys: result.apiKeys, error: null });
+      }
     } catch (error) {
-      setState((current) => ({
-        status: "error",
-        apiKeys: current.apiKeys,
-        error: error instanceof Error ? error.message : "Unable to load API keys.",
-      }));
+      if (sequence === refreshSequence.current) {
+        setState((current) => ({
+          status: "error",
+          apiKeys: current.apiKeys,
+          error: error instanceof Error ? error.message : "Unable to load API keys.",
+        }));
+      }
     }
   }, [projectId]);
 
