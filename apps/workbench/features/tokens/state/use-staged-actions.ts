@@ -95,6 +95,7 @@ export function useStagedActions({
   const updateRow = useCallback(
     (rowId: string, update: Partial<TokenValueViewModel>) => {
       if (outcomeUnknown) return;
+
       setSaveError(null);
 
       setModels((current) => ({
@@ -110,16 +111,19 @@ export function useStagedActions({
         },
       }));
     },
+
     [outcomeUnknown, setModels],
   );
 
   const discardRow = useCallback(
     (rowId: string) => {
       if (outcomeUnknown) return;
+
       setSaveError(null);
 
       setModels((current) => {
         const baseRow = findRowById(current.baseModel, rowId);
+
         return baseRow
           ? {
               ...current,
@@ -128,11 +132,13 @@ export function useStagedActions({
           : current;
       });
     },
+
     [outcomeUnknown, setModels],
   );
 
   const resetDraft = useCallback(() => {
     if (outcomeUnknown) return;
+
     setSaveError(null);
 
     setModels((current) => ({ ...current, draftModel: current.baseModel }));
@@ -147,13 +153,16 @@ export function useStagedActions({
       return new Response("A push is already in progress.", { status: 409 });
 
     const currentPending = pendingPublish.current;
+
     const rows = currentPending
       ? []
       : buildChangedRows(models.baseModel, models.draftModel);
 
     if (!currentPending && rows.length === 0) {
       const message = "No staged changes.";
+
       setSaveError(message);
+
       return new Response(message, { status: 400 });
     }
 
@@ -161,13 +170,18 @@ export function useStagedActions({
       projectId,
       changes: rows.map((row) => row.change),
     };
+
     const request = currentPending?.request ?? {
       requestId: crypto.randomUUID(),
       ...requestBase,
     };
+
     const requestBody = currentPending?.requestBaseBody ?? JSON.stringify(requestBase);
+
     const bodyToSend = currentPending?.requestBody ?? JSON.stringify(request);
+
     const submittedBaseModel = currentPending?.submittedBaseModel ?? models.baseModel;
+
     const submittedDraftModel = currentPending?.submittedDraftModel ?? models.draftModel;
 
     if (
@@ -176,7 +190,9 @@ export function useStagedActions({
     ) {
       const message =
         "The staged batch exceeds the push limit. Reduce the number or size of staged changes before pushing.";
+
       setSaveError(message);
+
       return new Response(message, { status: 413 });
     }
 
@@ -191,11 +207,14 @@ export function useStagedActions({
       });
     if (!persisted) {
       pendingPublish.current = null;
+
       setSaveError(
         "The push could not be saved for safe retry. Nothing was sent. Please try again.",
       );
+
       return new Response("The push could not be persisted.", { status: 503 });
     }
+
     pendingPublish.current = {
       request,
       requestBody: bodyToSend,
@@ -205,7 +224,9 @@ export function useStagedActions({
     };
 
     busy.current = true;
+
     setIsApplying(true);
+
     setSaveError(null);
 
     try {
@@ -214,16 +235,20 @@ export function useStagedActions({
         headers: { "Content-Type": "application/json", "X-DSO-CSRF": "1" },
         body: bodyToSend,
       });
+
       if (!response.ok) {
         let message = `Push failed (${response.status}). Your draft was preserved.`;
+
         try {
           const payload: unknown = await response.clone().json();
+
           if (
             isRecord(payload) &&
             isRecord(payload.error) &&
             typeof payload.error.message === "string"
           ) {
             message = `${payload.error.message} Your draft was preserved.`;
+
             if (Array.isArray(payload.error.issues)) {
               const details = payload.error.issues
                 .filter(isRecord)
@@ -237,6 +262,7 @@ export function useStagedActions({
                     .join(": "),
                 )
                 .filter(Boolean);
+
               if (details.length) message += ` ${details.join("; ")}`;
             }
           }
@@ -245,11 +271,15 @@ export function useStagedActions({
         }
         if (response.status === 408 || response.status >= 500) {
           setOutcomeUnknown(true);
+
           message += " The push outcome is unknown. Retry without changing the draft.";
         } else {
           clearPersistedPendingPublish(projectId);
+
           pendingPublish.current = null;
+
           setOutcomeUnknown(false);
+
           onPendingPublishResolved();
         }
         setSaveError(message);
@@ -257,11 +287,17 @@ export function useStagedActions({
       }
 
       const payload: unknown = await response.clone().json();
+
       const result = parsePublishedRows(payload, request, submittedBaseModel);
+
       pendingPublish.current = null;
+
       clearPersistedPendingPublish(projectId);
+
       setOutcomeUnknown(false);
+
       onPendingPublishResolved();
+
       reconcileSavedRows(
         submittedBaseModel,
         submittedDraftModel,
@@ -285,10 +321,13 @@ export function useStagedActions({
       return response;
     } catch (error) {
       console.error("Push request or response failed.", error);
+
       setOutcomeUnknown(true);
+
       setSaveError(
         "Push outcome is unknown. Your draft was preserved. Retry without changing it.",
       );
+
       return new Response("Push outcome is unknown.", { status: 503 });
     } finally {
       setIsApplying(false);
