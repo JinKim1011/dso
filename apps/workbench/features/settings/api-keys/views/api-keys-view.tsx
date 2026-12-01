@@ -21,12 +21,7 @@ export function ApiKeysView({ projectId }: { projectId: string }) {
       description="These keys allow you to authenticate API requests to project."
     >
       {status === "loading" && rows.length === 0 ? (
-        <TerminalLoading
-          prompt=""
-          width="0.35em"
-          height="0.8em"
-          className="text-body-sm text-content-quaternary pb-regular [--duration:1s]"
-        />
+        <TerminalLoading className="text-body-sm text-content-quaternary pb-regular" />
       ) : null}
 
       {status === "error" ? (
