@@ -1,5 +1,6 @@
 import type { ApiKeyStatus as ApiKeyStatusValue } from "@/features/settings/api-keys/types/api-key-view-model";
 import { Text } from "@repo/ui";
+import { cn } from "@repo/ui/lib/utils";
 
 const statusClass: Record<ApiKeyStatusValue, string> = {
   active: "text-content-secondary",
@@ -15,7 +16,7 @@ export function ApiKeyStatus({
   children: string;
 }) {
   return (
-    <Text as="span" variant="meta-xs" className={statusClass[status]}>
+    <Text as="span" variant="meta-xs" className={cn(statusClass[status], "font-sans")}>
       {children}
     </Text>
   );
