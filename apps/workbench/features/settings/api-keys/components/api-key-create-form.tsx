@@ -49,16 +49,6 @@ export function ApiKeyCreateForm({
           {error}
         </Text>
       ) : null}
-      <div className="mt-mini -mr-mini flex justify-end">
-        <Button
-          type="submit"
-          variant="void"
-          size="md"
-          label={submitting ? "CREATING..." : "CREATE KEY"}
-          disabled={submitting || name.trim().length === 0}
-          overrideTextColorClass="text-content-accentStrong hover:text-content-accent active:text-content-accentStrong"
-        />
-      </div>
     </form>
   );
 }
