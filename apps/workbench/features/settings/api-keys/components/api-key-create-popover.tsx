@@ -104,7 +104,7 @@ export function ApiKeyCreatePopover({
       dismissible={credential === null && !submitting}
       trigger={trigger}
       placement="bottom-start"
-      contentClassName="px-small pt-smallPlus pb-miniPlus w-2xs"
+      contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs"
     >
       {state.step === "success" ? (
         <ApiKeyCreatedContent
