@@ -41,6 +41,7 @@ export type TypographyVariant =
   | "control-xs"
   | "control-xxs"
   | "input-label-sm"
+  | "input-label-xs"
   | "input-helper-sm";
 
 export type TypographyRecipe = {
@@ -145,6 +146,11 @@ export const typographyRecipes: Record<TypographyVariant, TypographyRecipe> = {
     fontWeight: "semibold",
     lineHeight: "tight",
   },
+  "input-label-xs": {
+    fontSize: "mini",
+    fontWeight: "regular",
+    lineHeight: "tight",
+  },
   "input-helper-sm": {
     fontSize: "mini",
     fontWeight: "regular",
@@ -180,5 +186,6 @@ export const typographyStyles: Record<TypographyVariant, string> = {
   "control-xs": "text-mini font-regular leading-tight",
   "control-xxs": "text-micro font-regular leading-tight",
   "input-label-sm": "text-small font-semibold leading-tight",
+  "input-label-xs": "text-mini font-regular leading-tight",
   "input-helper-sm": "text-mini font-regular leading-normal",
 };
