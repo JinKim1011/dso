@@ -68,7 +68,7 @@ export function NavigationItem({
             <Icon aria-hidden className="size-4 shrink-0" />
           </div>
         )}
-        <Text variant="label-sm" as="span">
+        <Text variant="label-sm" as="span" className="font-sans">
           {item.label}
         </Text>
       </LinkComponent>
