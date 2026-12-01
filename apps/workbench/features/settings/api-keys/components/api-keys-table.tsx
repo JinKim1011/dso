@@ -28,8 +28,8 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
       >
         <TableHeader>
           <TableRow>
-            <TableHeaderCell className="w-[10%]">Name</TableHeaderCell>
-            <TableHeaderCell className="w-[60%] text-center">Key</TableHeaderCell>
+            <TableHeaderCell className="w-[30%]">Name</TableHeaderCell>
+            <TableHeaderCell className="w-[40%] text-center">Key</TableHeaderCell>
             <TableHeaderCell className="w-[30%]">Status</TableHeaderCell>
           </TableRow>
         </TableHeader>
@@ -40,7 +40,7 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
                 <Text
                   as="span"
                   variant="label-xs"
-                  className="text-content-secondary max-w-full min-w-0 truncate"
+                  className="text-content-secondary max-w-full min-w-0 truncate font-sans"
                   title={apiKey.name}
                 >
                   {apiKey.name}
