@@ -31,6 +31,7 @@ const context = {
 const revoked = {
   id: apiKeyId,
   projectId,
+  name: "Release Reader",
   keyIdentifier: "0011223344556677",
   keyHash: "must-not-be-returned",
   scope: "release:read" as const,
@@ -93,6 +94,7 @@ describe("POST /api/api-keys/:apiKeyId/revoke", () => {
       apiKey: {
         id: apiKeyId,
         projectId,
+        name: revoked.name,
         keyIdentifier: revoked.keyIdentifier,
         scope: "release:read",
         expiresAt: revoked.expiresAt,

@@ -101,6 +101,7 @@ export async function POST(
         apiKey: {
           id: revoked.id,
           projectId: revoked.projectId,
+          name: revoked.name,
           keyIdentifier: revoked.keyIdentifier,
           scope: revoked.scope,
           expiresAt: revoked.expiresAt,

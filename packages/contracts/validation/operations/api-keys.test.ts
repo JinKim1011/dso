@@ -3,6 +3,7 @@ import {
   revokeApiKeyRequest,
 } from "@repo/contracts/fixtures/operation-contracts";
 import {
+  parseListApiKeysRequest,
   parseRevokeApiKeyBody,
   parseCreateApiKeyRequest,
   parseRevokeApiKeyRequest,
@@ -19,7 +20,7 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
     });
   });
 
-  it("rejects invalid API-key scopes and expiration dates", () => {
+  it("rejects unknown API-key creation fields", () => {
     expect(
       parseCreateApiKeyRequest({
         ...createApiKeyRequest,
@@ -29,21 +30,55 @@ describe("RevokeApiKeyRequest and CreateApiKeyRequest operation parsers", () => 
     ).toMatchObject({
       success: false,
       issues: [
-        { field: "expiresAt", code: "invalid-format" },
-        { field: "scope", code: "unsupported-value" },
+        { field: "expiresAt", code: "unknown-field" },
+        { field: "scope", code: "unknown-field" },
       ],
     });
   });
 
-  it("rejects an expiration date that is not in the future", () => {
+  it("trims and returns a valid API-key name", () => {
     expect(
       parseCreateApiKeyRequest({
         ...createApiKeyRequest,
-        expiresAt: "2020-01-01T00:00:00.000Z",
+        name: "  Release Reader  ",
+      }),
+    ).toMatchObject({
+      success: true,
+      value: { name: "Release Reader" },
+    });
+  });
+
+  it.each(["", "배포 키", "Release.Reader"])(
+    "rejects unsupported API-key name %s",
+    (name) => {
+      expect(
+        parseCreateApiKeyRequest({
+          ...createApiKeyRequest,
+          name,
+        }),
+      ).toMatchObject({
+        success: false,
+        issues: [expect.objectContaining({ field: "name" })],
+      });
+    },
+  );
+
+  it("parses an API-key list request and rejects unknown query fields", () => {
+    expect(parseListApiKeysRequest({ projectId: createApiKeyRequest.projectId })).toEqual(
+      {
+        success: true,
+        value: { projectId: createApiKeyRequest.projectId },
+      },
+    );
+
+    expect(
+      parseListApiKeysRequest({
+        projectId: createApiKeyRequest.projectId,
+        keyHash: "must-not-be-queried",
       }),
     ).toMatchObject({
       success: false,
-      issues: [{ field: "expiresAt", code: "invalid-format" }],
+      issues: [{ field: "keyHash", code: "unknown-field" }],
     });
   });
 

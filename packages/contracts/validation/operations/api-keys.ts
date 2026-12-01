@@ -1,19 +1,25 @@
-import type { CreateApiKeyRequest, RevokeApiKeyRequest } from "@repo/contracts/operation";
-import { isSupportedApiKeyScope } from "@repo/contracts/validation/enum";
+import type {
+  CreateApiKeyRequest,
+  ListApiKeysRequest,
+  RevokeApiKeyRequest,
+} from "@repo/contracts/operation";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import {
   type ValidationResult,
   collectUnknownFields,
   invalidRequestBody,
   isRecord,
+  validateLimitedStringField,
   validateUuidField,
 } from "@repo/contracts/validation/operations/common";
-import { validateTimestamp } from "@repo/contracts/validation/timestamp";
-
 const CREATE_API_KEY_FIELDS = [
   "projectId",
-  "expiresAt",
-  "scope",
+  "name",
 ] as const satisfies readonly (keyof CreateApiKeyRequest)[];
+const API_KEY_NAME_PATTERN = /^[A-Za-z0-9 _-]+$/;
+const LIST_API_KEYS_FIELDS = [
+  "projectId",
+] as const satisfies readonly (keyof ListApiKeysRequest)[];
 
 const REVOKE_API_KEY_FIELDS = [
   "projectId",
@@ -39,25 +45,16 @@ export function parseCreateApiKeyRequest(
     issues.push(projectIssue);
   }
 
-  const dateIssue = validateTimestamp(input.expiresAt, "expiresAt");
+  const name = typeof input.name === "string" ? input.name.trim() : input.name;
+  const nameIssue = validateLimitedStringField(name, "name", CONTRACT_LIMITS.apiKeyName);
 
-  if (dateIssue) {
-    issues.push(dateIssue);
-  } else if (Date.parse(input.expiresAt as string) <= Date.now()) {
+  if (nameIssue) {
+    issues.push(nameIssue);
+  } else if (typeof name === "string" && !API_KEY_NAME_PATTERN.test(name)) {
     issues.push({
-      field: "expiresAt",
+      field: "name",
       code: "invalid-format",
-      message: "expiresAt must be in the future.",
-    });
-  }
-
-  const scope = input.scope;
-
-  if (!isSupportedApiKeyScope(scope)) {
-    issues.push({
-      field: "scope",
-      code: "unsupported-value",
-      message: "scope must be one of: release:read.",
+      message: "Only letters, numbers, spaces, hyphens, and underscores.",
     });
   }
 
@@ -69,8 +66,7 @@ export function parseCreateApiKeyRequest(
     success: true,
     value: {
       projectId: input.projectId as string,
-      expiresAt: input.expiresAt as string,
-      scope: scope as CreateApiKeyRequest["scope"],
+      name: name as string,
     },
   };
 }
@@ -100,6 +96,30 @@ export function parseRevokeApiKeyRequest(
       projectId: input.projectId as string,
       apiKeyId: input.apiKeyId as string,
     },
+  };
+}
+
+export function parseListApiKeysRequest(
+  input: unknown,
+): ValidationResult<ListApiKeysRequest> {
+  if (!isRecord(input)) {
+    return invalidRequestBody();
+  }
+
+  const issues = collectUnknownFields(input, LIST_API_KEYS_FIELDS);
+  const projectIssue = validateUuidField(input.projectId, "projectId");
+
+  if (projectIssue) {
+    issues.push(projectIssue);
+  }
+
+  if (issues.length > 0) {
+    return { success: false, issues };
+  }
+
+  return {
+    success: true,
+    value: { projectId: input.projectId as string },
   };
 }
 

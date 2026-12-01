@@ -26,7 +26,6 @@ vi.mock("@/server/config", () => ({
 }));
 
 const origin = "https://workbench.example.test";
-const futureExpiration = "2099-01-01T00:00:00.000Z";
 const signingKeyPair = generateKeyPairSync("ed25519");
 const signingKeyId = "release-key-integration";
 let database: Awaited<ReturnType<typeof setupDatabase>>;
@@ -105,8 +104,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const sessionId = await createSession(fixture.user.id);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: futureExpiration,
-        scope: "release:read",
+        name: "Release Reader",
       });
 
       const sessionResponse = await invoke(
@@ -141,8 +139,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const { release } = await publishRelease(fixture);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: futureExpiration,
-        scope: "release:read",
+        name: "Invalid Credential Reader",
       });
       const invalid = `${created.credential.slice(0, -1)}${
         created.credential.endsWith("A") ? "B" : "A"
@@ -168,8 +165,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const otherSessionId = await createSession(other.user.id);
       const created = await createApiKey(database, other.context, {
         projectId: other.project.id,
-        expiresAt: futureExpiration,
-        scope: "release:read",
+        name: "Other Project Reader",
       });
 
       expect(
@@ -190,8 +186,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const fixture = await seedProject(database, "admin");
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: futureExpiration,
-        scope: "release:read",
+        name: "Draft Release Reader",
       });
       const draft = await insertRelease(database, {
         id: crypto.randomUUID(),
@@ -216,8 +211,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       const { release } = await publishRelease(fixture);
       const created = await createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: futureExpiration,
-        scope: "release:read",
+        name: "Safe Response Reader",
       });
 
       const result = await invoke(

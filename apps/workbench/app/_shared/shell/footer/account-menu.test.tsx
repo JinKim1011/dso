@@ -18,7 +18,7 @@ it("sends the CSRF header when logging out", async () => {
   const fetchMock = vi.fn().mockResolvedValue({ ok: true });
   vi.stubGlobal("fetch", fetchMock);
   const user = userEvent.setup();
-  render(<AccountMenu email="user@example.test" />);
+  render(<AccountMenu email="user@example.test" projectRole="admin" />);
 
   await user.click(screen.getByRole("button", { name: "user@example.test" }));
   await user.click(screen.getByRole("menuitem", { name: "Log out" }));

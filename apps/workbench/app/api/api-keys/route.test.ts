@@ -1,11 +1,14 @@
 import { getDatabasePool } from "@/server/database";
 import { RateLimitUnavailableError, checkRateLimit } from "@/server/rate-limit";
-import { ProjectAccessDeniedError } from "@repo/application/errors";
+import {
+  ApiKeyNameConflictError,
+  ProjectAccessDeniedError,
+} from "@repo/application/errors";
 import { authenticateSession } from "@repo/application/services/authentication";
-import { createApiKey } from "@repo/application/services/api-keys";
+import { createApiKey, listApiKeys } from "@repo/application/services/api-keys";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 vi.mock("@/server/database", () => ({ getDatabasePool: vi.fn() }));
 vi.mock("@/server/rate-limit", async (importOriginal) => {
@@ -15,7 +18,10 @@ vi.mock("@/server/rate-limit", async (importOriginal) => {
 vi.mock("@repo/application/services/authentication", () => ({
   authenticateSession: vi.fn(),
 }));
-vi.mock("@repo/application/services/api-keys", () => ({ createApiKey: vi.fn() }));
+vi.mock("@repo/application/services/api-keys", () => ({
+  createApiKey: vi.fn(),
+  listApiKeys: vi.fn(),
+}));
 
 const origin = "http://localhost:3000";
 const projectId = "00000000-0000-4000-8000-000000000001";
@@ -26,16 +32,16 @@ const context = {
 };
 const payload = {
   projectId,
-  expiresAt: "2099-01-01T00:00:00.000Z",
-  scope: "release:read" as const,
+  name: "Release Reader",
 };
 const created = {
   apiKey: {
     id: "00000000-0000-4000-8000-000000000004",
     projectId,
+    name: payload.name,
     keyIdentifier: "0011223344556677",
     scope: "release:read" as const,
-    expiresAt: payload.expiresAt,
+    expiresAt: "2027-11-30T00:00:00.000Z",
   },
   credential: "dso_0011223344556677_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
 };
@@ -56,6 +62,89 @@ function request(
     body,
   });
 }
+
+function listRequest(query = `projectId=${projectId}`, cookie = sessionId): Request {
+  return new Request(`${origin}/api/api-keys?${query}`, {
+    headers: { cookie: `dso_session=${cookie}` },
+  });
+}
+
+describe("GET /api/api-keys", () => {
+  const listResult = {
+    ok: true as const,
+    apiKeys: [
+      {
+        id: "00000000-0000-4000-8000-000000000004",
+        projectId,
+        name: "Release Reader",
+        keyIdentifier: "0011223344556677",
+        scope: "release:read" as const,
+        createdAt: "2026-11-01T00:00:00.000Z",
+        expiresAt: "2026-12-01T00:00:00.000Z",
+        revokedAt: null,
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("DATABASE_URL", "postgres://localhost/example");
+    vi.stubEnv("DSO_WORKBENCH_ORIGIN", origin);
+    vi.stubEnv("SESSION_COOKIE_NAME", "dso_session");
+    vi.mocked(authenticateSession).mockResolvedValue(context);
+    vi.mocked(listApiKeys).mockResolvedValue(listResult);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("returns project API-key metadata without exposing hashes or credentials", async () => {
+    const result = await GET(listRequest());
+    const body = await result.json();
+
+    expect(result.status).toBe(200);
+    expect(result.headers.get("cache-control")).toBe("no-store");
+    expect(body).toEqual(listResult);
+    expect(listApiKeys).toHaveBeenCalledWith(getDatabasePool(), context, { projectId });
+    expect(JSON.stringify(body)).not.toMatch(/keyHash|credential|secret/i);
+  });
+
+  it("requires a session and a valid, single projectId", async () => {
+    expect((await GET(listRequest(`projectId=${projectId}`, ""))).status).toBe(401);
+
+    for (const query of [
+      "",
+      "projectId=invalid",
+      `projectId=${projectId}&projectId=${projectId}`,
+      `projectId=${projectId}&unexpected=true`,
+    ]) {
+      expect((await GET(listRequest(query))).status).toBe(400);
+    }
+
+    expect(listApiKeys).not.toHaveBeenCalled();
+  });
+
+  it("keeps the endpoint unavailable with API-key management disabled", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    expect((await GET(listRequest())).status).toBe(404);
+    expect(authenticateSession).not.toHaveBeenCalled();
+  });
+
+  it("maps list access denials", async () => {
+    vi.mocked(listApiKeys).mockRejectedValue(new ProjectAccessDeniedError());
+
+    const result = await GET(listRequest());
+
+    expect(result.status).toBe(403);
+    expect(await result.json()).toMatchObject({
+      error: { code: "project-access-denied" },
+    });
+  });
+});
 
 describe("POST /api/api-keys", () => {
   beforeEach(() => {
@@ -151,12 +240,12 @@ describe("POST /api/api-keys", () => {
     expect(createApiKey).not.toHaveBeenCalled();
   });
 
-  it("rejects malformed, unknown-field, invalid-scope, and expired requests", async () => {
+  it("rejects malformed and unknown-field requests", async () => {
     const invalidBodies = [
       "{",
       JSON.stringify({ ...payload, extra: true }),
-      JSON.stringify({ ...payload, scope: "write" }),
-      JSON.stringify({ ...payload, expiresAt: "2020-01-01T00:00:00.000Z" }),
+      JSON.stringify({ ...payload, expiresAt: "2099-01-01T00:00:00.000Z" }),
+      JSON.stringify({ ...payload, scope: "release:write" }),
     ];
 
     for (const body of invalidBodies) {
@@ -181,6 +270,17 @@ describe("POST /api/api-keys", () => {
     expect(result.status).toBe(403);
     expect(await result.json()).toMatchObject({
       error: { code: "project-access-denied" },
+    });
+  });
+
+  it("maps duplicate API-key names to 409", async () => {
+    vi.mocked(createApiKey).mockRejectedValue(new ApiKeyNameConflictError());
+
+    const result = await POST(request());
+
+    expect(result.status).toBe(409);
+    expect(await result.json()).toMatchObject({
+      error: { code: "api-key-name-conflict" },
     });
   });
 

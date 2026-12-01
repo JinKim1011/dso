@@ -85,3 +85,11 @@ export class ApiKeyScopeDeniedError extends Error {
     super("The API key does not have the required scope.");
   }
 }
+
+export class ApiKeyNameConflictError extends Error {
+  readonly code = "api-key-name-conflict";
+
+  constructor() {
+    super("An API key with this name already exists in the project.");
+  }
+}

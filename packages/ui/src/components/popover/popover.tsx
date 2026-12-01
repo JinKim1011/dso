@@ -1,0 +1,89 @@
+"use client";
+
+import {
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  offset as floatingOffset,
+  FloatingPortal,
+  shift,
+  useClick,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useRole,
+  type Placement,
+} from "@floating-ui/react";
+import type { ReactNode } from "react";
+
+type PopoverProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  trigger: ReactNode;
+  children: ReactNode;
+  placement?: Placement;
+  sideOffset?: number;
+  modal?: boolean;
+  dismissible?: boolean;
+  contentClassName?: string;
+};
+
+export function Popover({
+  open,
+  onOpenChange,
+  trigger,
+  children,
+  placement = "bottom-end",
+  sideOffset = 4,
+  modal = false,
+  dismissible = true,
+  contentClassName = "",
+}: PopoverProps) {
+  const { refs, floatingStyles, context } = useFloating({
+    open,
+    onOpenChange,
+    placement,
+    strategy: "fixed",
+    middleware: [floatingOffset(sideOffset), flip(), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
+
+  const click = useClick(context);
+  const dismiss = useDismiss(context, {
+    enabled: dismissible,
+    outsidePress: dismissible,
+    escapeKey: dismissible,
+  });
+  const role = useRole(context, { role: "dialog" });
+
+  const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
+
+  return (
+    <>
+      <span
+        ref={refs.setReference}
+        {...getReferenceProps()}
+        className="inline-flex w-fit"
+      >
+        {trigger}
+      </span>
+      {open ? (
+        <FloatingPortal>
+          <FloatingFocusManager context={context} modal={modal}>
+            <div
+              ref={refs.setFloating}
+              style={floatingStyles}
+              {...getFloatingProps()}
+              className={[
+                "rounded-mini shadow-overlay-menu bg-surface-primary z-50",
+                contentClassName,
+              ].join(" ")}
+            >
+              {children}
+            </div>
+          </FloatingFocusManager>
+        </FloatingPortal>
+      ) : null}
+    </>
+  );
+}

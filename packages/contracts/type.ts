@@ -56,6 +56,7 @@ export type Session = {
 export type ApiKey = {
   id: string;
   projectId: string;
+  name: string;
   keyIdentifier: string;
   keyHash: string;
   scope: ApiKeyScope;

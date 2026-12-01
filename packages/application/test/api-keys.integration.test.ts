@@ -1,7 +1,11 @@
 import { seedProject } from "@repo/application/fixtures";
 import { hashApiKey } from "@repo/application/security/api-keys";
 import { parseApiKeyCredential } from "@repo/application/security/api-key-credentials";
-import { createApiKey, revokeApiKey } from "@repo/application/services/api-keys";
+import {
+  createApiKey,
+  listApiKeys,
+  revokeApiKey,
+} from "@repo/application/services/api-keys";
 import {
   findActiveApiKeyByIdentifier,
   findApiKeyById,
@@ -9,6 +13,69 @@ import {
 import { insertProjectMember } from "@repo/db/repositories/memberships";
 import { getTestDatabase } from "@repo/db/test/setup";
 import { describe, expect, it } from "vitest";
+
+describe("List API keys service integration", () => {
+  it("returns all project key metadata without credential material", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "admin");
+    const other = await seedProject(database, "admin");
+
+    const active = await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Active Reader",
+    });
+    const revoked = await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Revoked Reader",
+    });
+    await createApiKey(database, other.context, {
+      projectId: other.project.id,
+      name: "Other Project Reader",
+    });
+    await revokeApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      apiKeyId: revoked.apiKey.id,
+    });
+
+    const result = await listApiKeys(database, fixture.context, {
+      projectId: fixture.project.id,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.apiKeys).toHaveLength(2);
+    expect(result.apiKeys.map(({ id }) => id).sort()).toEqual(
+      [active.apiKey.id, revoked.apiKey.id].sort(),
+    );
+    expect(result.apiKeys).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: active.apiKey.id,
+          name: "Active Reader",
+          revokedAt: null,
+        }),
+        expect.objectContaining({
+          id: revoked.apiKey.id,
+          name: "Revoked Reader",
+          revokedAt: expect.any(String),
+        }),
+      ]),
+    );
+    expect(JSON.stringify(result)).not.toMatch(/keyHash|credential|secret/i);
+  });
+
+  it.each(["editor", "publisher"] as const)(
+    "rejects a %s listing API keys",
+    async (role) => {
+      const fixture = await seedProject(getTestDatabase(), role);
+
+      await expect(
+        listApiKeys(getTestDatabase(), fixture.context, {
+          projectId: fixture.project.id,
+        }),
+      ).rejects.toMatchObject({ code: "project-access-denied" });
+    },
+  );
+});
 
 describe("Create API keys service integration", () => {
   it("returns the combined credential only during creation", async () => {
@@ -18,8 +85,7 @@ describe("Create API keys service integration", () => {
 
     const response = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     const parsed = parseApiKeyCredential(response.credential);
@@ -29,7 +95,15 @@ describe("Create API keys service integration", () => {
     }
 
     expect(parsed.value.keyIdentifier).toBe(response.apiKey.keyIdentifier);
+    expect(response.apiKey.name).toBe("Release Reader");
     expect(response).not.toHaveProperty("secret");
+    expect(response.apiKey.scope).toBe("release:read");
+    expect(Date.parse(response.apiKey.expiresAt) - Date.now()).toBeGreaterThan(
+      364 * 24 * 60 * 60 * 1000,
+    );
+    expect(Date.parse(response.apiKey.expiresAt) - Date.now()).toBeLessThanOrEqual(
+      365 * 24 * 60 * 60 * 1000,
+    );
 
     const stored = await findActiveApiKeyByIdentifier(
       database,
@@ -41,6 +115,24 @@ describe("Create API keys service integration", () => {
       keyIdentifier: response.apiKey.keyIdentifier,
     });
     expect(stored?.keyHash).toBe(hashApiKey(parsed.value.secret));
+    expect(stored?.name).toBe("Release Reader");
+  });
+
+  it("rejects duplicate normalized names within a project", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "admin");
+
+    await createApiKey(database, fixture.context, {
+      projectId: fixture.project.id,
+      name: "Release Reader",
+    });
+
+    await expect(
+      createApiKey(database, fixture.context, {
+        projectId: fixture.project.id,
+        name: "release reader",
+      }),
+    ).rejects.toMatchObject({ code: "api-key-name-conflict" });
   });
 
   it("rejects an editor from creating an API key", async () => {
@@ -51,8 +143,7 @@ describe("Create API keys service integration", () => {
     await expect(
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: "2027-01-01T00:00:00.000Z",
-        scope: "release:read",
+        name: "Release Reader",
       }),
     ).rejects.toMatchObject({ code: "project-access-denied" });
   });
@@ -63,8 +154,7 @@ describe("Create API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     const result = await database.query(
@@ -114,8 +204,7 @@ describe("Create API keys service integration", () => {
       await expect(
         createApiKey(database, fixture.context, {
           projectId: fixture.project.id,
-          expiresAt: "2027-01-01T00:00:00.000Z",
-          scope: "release:read",
+          name: "Release Reader",
         }),
       ).rejects.toThrow("forced API-key audit failure");
 
@@ -143,8 +232,7 @@ describe("Create API keys service integration", () => {
     await expect(
       createApiKey(database, fixture.context, {
         projectId: fixture.project.id,
-        expiresAt: "2027-01-01T00:00:00.000Z",
-        scope: "release:read",
+        name: "Release Reader",
       }),
     ).rejects.toMatchObject({
       code: "project-access-denied",
@@ -159,8 +247,7 @@ describe("Create API keys service integration", () => {
 
     const created = await createApiKey(database, owner.context, {
       projectId: owner.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     await expect(
@@ -193,8 +280,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     const revoked = await revokeApiKey(database, fixture.context, {
@@ -237,8 +323,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     await expect(
@@ -258,8 +343,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     await revokeApiKey(database, fixture.context, {
@@ -279,8 +363,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, fixture.context, {
       projectId: fixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     await revokeApiKey(database, fixture.context, {
@@ -316,8 +399,7 @@ describe("Revoke API keys service integration", () => {
 
     const created = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     await insertProjectMember(database, {
@@ -344,8 +426,7 @@ describe("Revoke API keys service integration", () => {
 
     const result = await createApiKey(database, adminFixture.context, {
       projectId: adminFixture.project.id,
-      expiresAt: "2027-01-01T00:00:00.000Z",
-      scope: "release:read",
+      name: "Release Reader",
     });
 
     const stored = await findApiKeyById(database, result.apiKey.id);

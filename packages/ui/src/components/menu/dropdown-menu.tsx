@@ -82,7 +82,7 @@ export function DropdownMenu({
         size="md"
         label={label}
         rightIcon={rightIcon}
-        className="active:translate-y-0 active:scale-100"
+        className="font-sans active:translate-y-0 active:scale-100"
       />
       {open && (
         <FloatingPortal>

@@ -7,16 +7,13 @@ import { getTestDatabase } from "@repo/db/test/setup";
 import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
-const FUTURE_EXPIRATION = "2099-01-01T00:00:00.000Z";
-
 async function createCredential(
   database: Pool,
   fixture: Awaited<ReturnType<typeof seedProject>>,
 ) {
   return createApiKey(database, fixture.context, {
     projectId: fixture.project.id,
-    expiresAt: FUTURE_EXPIRATION,
-    scope: "release:read",
+    name: "Release Reader",
   });
 }
 

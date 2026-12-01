@@ -43,7 +43,7 @@ export function MenuItem({ item, buttonRef, ...props }: MenuItemProps) {
       disabled={item.disabled}
       className="py-mini px-mini gap-microPlus text-content-primary hover:bg-surface-tertiary flex w-full cursor-pointer items-center text-left disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <Text variant="label-xs" as="span" className="flex-1">
+      <Text variant="label-xs" as="span" className="flex-1 font-sans">
         {item.label}
       </Text>
       {RightIcon && <RightIcon aria-hidden className="size-3 shrink-0" />}

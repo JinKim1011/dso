@@ -1,4 +1,5 @@
 import {
+  ApiKeyNameConflictError,
   ProjectAccessDeniedError,
   ResourceNotFoundError,
 } from "@repo/application/errors";
@@ -16,13 +17,21 @@ import { AuthorizationContext } from "@repo/application/types";
 import type {
   CreateApiKeyRequest,
   CreateApiKeyResponse,
+  ListApiKeysRequest,
+  ListApiKeysResponse,
   RevokeApiKeyRequest,
 } from "@repo/contracts/operation";
 import { ApiKey } from "@repo/contracts/type";
-import { insertApiKey, revokeStoredApiKey } from "@repo/db/repositories/api-keys";
+import {
+  findApiKeysByProject,
+  insertApiKey,
+  revokeStoredApiKey,
+} from "@repo/db/repositories/api-keys";
 import { insertAuditEvent } from "@repo/db/repositories/audit-events";
 import { withTransaction } from "@repo/db/transaction";
 import { Pool } from "pg";
+
+const API_KEY_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
 
 export async function createApiKey(
   database: Pool,
@@ -45,17 +54,23 @@ export async function createApiKey(
     const secret = generateOpaqueApiKeySecret();
     const keyIdentifier = generateKeyIdentifier();
     const keyHash = hashApiKey(secret);
+    const createdAt = new Date();
 
     const apiKey = await insertApiKey(client, {
       id: crypto.randomUUID(),
       projectId: request.projectId,
+      name: request.name,
       keyIdentifier,
       keyHash,
-      scope: request.scope,
-      createdAt: new Date().toISOString(),
-      expiresAt: request.expiresAt,
+      scope: "release:read",
+      createdAt: createdAt.toISOString(),
+      expiresAt: new Date(createdAt.getTime() + API_KEY_LIFETIME_MS).toISOString(),
       revokedAt: null,
     });
+
+    if (!apiKey) {
+      throw new ApiKeyNameConflictError();
+    }
 
     await insertAuditEvent(client, {
       id: crypto.randomUUID(),
@@ -71,6 +86,7 @@ export async function createApiKey(
       apiKey: {
         id: apiKey.id,
         projectId: apiKey.projectId,
+        name: apiKey.name,
         keyIdentifier: apiKey.keyIdentifier,
         scope: apiKey.scope,
         expiresAt: apiKey.expiresAt,
@@ -121,4 +137,23 @@ export async function revokeApiKey(
 
     return revoked;
   });
+}
+
+export async function listApiKeys(
+  database: Pool,
+  context: AuthorizationContext,
+  request: ListApiKeysRequest,
+): Promise<ListApiKeysResponse> {
+  const membership = await requireProjectAccess(
+    database,
+    context.userId,
+    request.projectId,
+  );
+
+  requiredProjectRole(membership, request.projectId, "admin");
+
+  return {
+    ok: true,
+    apiKeys: await findApiKeysByProject(database, request.projectId),
+  };
 }

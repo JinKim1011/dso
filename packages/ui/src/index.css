@@ -8,7 +8,14 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 @import "@fontsource/ibm-plex-mono/700.css";
 
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+
 :root {
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "IBM Plex Sans", sans-serif;
+
   --bg-primary: oklch(1 0 89.9);
   --bg-secondary: oklch(0.985 0.002 247.8);
   --bg-tertiary: oklch(0.957 0.007 260.7);
@@ -101,6 +108,9 @@
 }
 
 @theme {
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "IBM Plex Sans", sans-serif;
+
   --color-surface-primary: var(--bg-primary);
   --color-surface-secondary: var(--bg-secondary);
   --color-surface-tertiary: var(--bg-tertiary);
@@ -159,9 +169,6 @@
   --radius-largePlus: 1rem;
   --radius-round: 99999rem;
 
-  --font-mono: "IBM Plex Mono", monospace;
-  --font-sans: "IBM Plex Mono", monospace;
-
   --text-micro: 0.6875rem;
   --text-microPlus: 0.75rem;
   --text-mini: 0.75rem;
@@ -209,3 +216,4 @@
   --ease-inOutExpo: cubic-bezier(1, 0, 0, 1);
   --ease-inOutCirc: cubic-bezier(0.785, 0.135, 0.15, 0.86);
 }
+

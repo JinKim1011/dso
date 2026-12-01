@@ -1,4 +1,5 @@
 import {
+  ApiKeyNameConflictError,
   ApiKeyScopeDeniedError,
   AuthenticationRequiredError,
   DomainValidationError,
@@ -28,6 +29,7 @@ describe("API error mapper", () => {
     [new ProjectAccessDeniedError(), 403],
     [new ApiKeyScopeDeniedError(), 403],
     [new ResourceNotFoundError(), 404],
+    [new ApiKeyNameConflictError(), 409],
   ])("maps known errors to stable responses: %s", async (error, status) => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
