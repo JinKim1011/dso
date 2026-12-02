@@ -11,6 +11,7 @@ import {
   parseSignedReleaseEnvelope,
 } from "@repo/release-protocol/envelope";
 import { MAX_RELEASE_RESPONSE_BYTES } from "@repo/release-protocol/limits";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
@@ -192,6 +193,40 @@ describe("signed release envelopes", () => {
     for (const invalid of invalidSnapshots) {
       expect(() => parseSignedReleaseEnvelope(invalid)).toThrow(TypeError);
     }
+  });
+
+  it("rejects token type hierarchies deeper than the supported limit", () => {
+    const signed = envelope();
+    const tokenTypes = Array.from(
+      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 2 },
+      (_, index): TokenType => ({
+        ...tokenType,
+        id: `deep-type-${index}`,
+        parentTypeId: index === 0 ? null : `deep-type-${index - 1}`,
+      }),
+    );
+
+    expect(() =>
+      parseSignedReleaseEnvelope({
+        ...signed,
+        tokenTypes,
+        tokens: [
+          {
+            ...token,
+            tokenTypeId: tokenTypes[0]!.id,
+          },
+          {
+            ...secondToken,
+            tokenTypeId: tokenTypes[0]!.id,
+          },
+        ],
+        references: [
+          {
+            ...reference,
+          },
+        ],
+      }),
+    ).toThrow("maximum depth");
   });
 
   it.each([
