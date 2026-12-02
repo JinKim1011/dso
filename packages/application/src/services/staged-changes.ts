@@ -14,7 +14,12 @@ import {
   setTokenReference,
 } from "@repo/db/repositories/references";
 import { listTokenTypesByProjectId } from "@repo/db/repositories/token-types";
-import { listTokensByProjectId, updateToken } from "@repo/db/repositories/tokens";
+import {
+  deleteToken,
+  insertToken,
+  listTokensByProjectId,
+  updateToken,
+} from "@repo/db/repositories/tokens";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 
@@ -42,6 +47,12 @@ export async function saveStagedChanges(
     }
     throw new StagedChangesValidationError(validation.issues);
   }
+
+  const deletedIds = new Set(
+    request.changes
+      .filter((change) => change.operation === "delete")
+      .map((change) => change.tokenId.toLowerCase()),
+  );
 
   for (const change of request.changes) {
     for (const reference of change.references) {
@@ -133,16 +144,14 @@ export async function saveStagedChanges(
   const savedReferences = await listTokenReferencesByProjectId(client, projectId);
 
   const originalTokens = new Map(tokens.map((token) => [token.id.toLowerCase(), token]));
+  const savedTokensById = new Map(
+    savedTokens.map((token) => [token.id.toLowerCase(), token]),
+  );
 
   const changedIds = new Set<string>();
 
-  for (const token of savedTokens) {
-    const tokenId = token.id.toLowerCase();
-
-    if (
-      requestedIds.has(tokenId) &&
-      !isDeepStrictEqual(originalTokens.get(tokenId), token)
-    ) {
+  for (const tokenId of requestedIds) {
+    if (!isDeepStrictEqual(originalTokens.get(tokenId), savedTokensById.get(tokenId))) {
       changedIds.add(tokenId);
     }
   }
