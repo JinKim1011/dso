@@ -17,7 +17,7 @@ type ReleaseSnapshotRow = QueryResultRow & {
   templates: PublishedReleaseSnapshot["templates"];
 };
 
-async function insertReleaseSnapshot(
+export async function insertReleaseSnapshot(
   database: Queryable,
   releaseId: string,
   snapshot: PublishedReleaseSnapshot,
