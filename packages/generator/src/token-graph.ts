@@ -5,10 +5,8 @@ import type {
   TokenReferenceSlot,
   TokenType,
 } from "@repo/contracts/type";
-import {
-  isCategory,
-  isSupportedTokenKind,
-} from "@repo/contracts/validation/enum";
+import { isCategory, isSupportedTokenKind } from "@repo/contracts/validation/enum";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { isCompatibleReferencedType } from "@repo/contracts/validation/token-reference-compatibility";
 import { supportsTokenReferenceSlot } from "@repo/contracts/validation/token-reference-slots";
 import { TokenGraphValidationError } from "@repo/generator/errors";
@@ -45,9 +43,7 @@ function compareTokenTypeIds(left: TokenType, right: TokenType): number {
   return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
 }
 
-export function assertValidTokenTypeHierarchy(
-  tokenTypes: readonly TokenType[],
-): void {
+export function assertValidTokenTypeHierarchy(tokenTypes: readonly TokenType[]): void {
   const tokenTypeById = new Map<string, TokenType>();
 
   for (const tokenType of tokenTypes) {
@@ -100,30 +96,51 @@ export function assertValidTokenTypeHierarchy(
     }
   }
 
-  const visited = new Set<string>();
-  const visiting = new Set<string>();
-
-  function visit(tokenType: TokenType): void {
-    if (visiting.has(tokenType.id)) {
-      throw new TokenGraphValidationError(
-        "token-type-cycle",
-        `Token type "${tokenType.id}" belongs to a hierarchy cycle.`,
-        { tokenTypeId: tokenType.id },
-      );
-    }
-
-    if (visited.has(tokenType.id)) return;
-
-    visiting.add(tokenType.id);
-    if (tokenType.parentTypeId !== null) {
-      visit(tokenTypeById.get(tokenType.parentTypeId)!);
-    }
-    visiting.delete(tokenType.id);
-    visited.add(tokenType.id);
-  }
-
+  const depths = new Map<string, number>();
   for (const tokenType of [...tokenTypes].sort(compareTokenTypeIds)) {
-    visit(tokenType);
+    if (depths.has(tokenType.id)) continue;
+
+    const path: TokenType[] = [];
+    const positions = new Map<string, number>();
+    let currentId: string | undefined = tokenType.id;
+    let baseDepth = -1;
+
+    while (currentId !== undefined) {
+      const knownDepth = depths.get(currentId);
+      if (knownDepth !== undefined) {
+        baseDepth = knownDepth;
+        break;
+      }
+
+      if (positions.has(currentId)) {
+        throw new TokenGraphValidationError(
+          "token-type-cycle",
+          `Token type "${currentId}" belongs to a hierarchy cycle.`,
+          { tokenTypeId: currentId },
+        );
+      }
+
+      const current: TokenType = tokenTypeById.get(currentId)!;
+      positions.set(current.id, path.length);
+      path.push(current);
+
+      if (current.parentTypeId === null) break;
+      currentId = current.parentTypeId;
+    }
+
+    for (let index = path.length - 1; index >= 0; index -= 1) {
+      const current: TokenType = path[index]!;
+      baseDepth += 1;
+      depths.set(current.id, baseDepth);
+
+      if (baseDepth > CONTRACT_LIMITS.tokenTypeHierarchyDepth) {
+        throw new TokenGraphValidationError(
+          "token-type-depth-limit",
+          `Token type "${current.id}" exceeds the maximum hierarchy depth of ${CONTRACT_LIMITS.tokenTypeHierarchyDepth}.`,
+          { tokenTypeId: current.id },
+        );
+      }
+    }
   }
 }
 
