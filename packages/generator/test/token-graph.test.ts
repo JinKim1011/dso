@@ -1,6 +1,7 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { TokenGraphValidationError } from "@repo/generator/errors";
 import { buildTokenGraphIndex } from "@repo/generator/token-graph";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { describe, expect, it } from "vitest";
 import { generatorReleaseFixture } from "../test/fixtures/release";
 
@@ -92,8 +93,7 @@ describe("buildTokenGraphIndex", () => {
       (release) => {
         const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
         const parent = release.tokenTypes.find(
-          (item) =>
-            item.parentTypeId === null && item.category !== tokenType.category,
+          (item) => item.parentTypeId === null && item.category !== tokenType.category,
         )!;
         tokenType.parentTypeId = parent.id;
       },
@@ -107,14 +107,33 @@ describe("buildTokenGraphIndex", () => {
       (tokenType) => tokenType.parentTypeId !== null,
     )!;
 
-    expectGraphError(
-      (release) => {
-        const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
-        release.tokenTypes.find(
-          (item) => item.id === tokenType.parentTypeId,
-        )!.parentTypeId = tokenType.id;
-      },
-      "token-type-cycle",
+    expectGraphError((release) => {
+      const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
+      release.tokenTypes.find(
+        (item) => item.id === tokenType.parentTypeId,
+      )!.parentTypeId = tokenType.id;
+    }, "token-type-cycle");
+  });
+
+  it("rejects hierarchies beyond the supported depth without recursion", () => {
+    const release = copyRelease();
+    const template = release.tokenTypes[0]!;
+    release.tokenTypes = Array.from(
+      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 2 },
+      (_, index) => ({
+        ...template,
+        id: `deep-type-${index}`,
+        name: `deep-${index}`,
+        parentTypeId: index === 0 ? null : `deep-type-${index - 1}`,
+      }),
+    );
+    release.tokens = [];
+    release.references = [];
+
+    expect(() => buildTokenGraphIndex(release)).toThrowError(
+      expect.objectContaining({
+        code: "token-type-depth-limit",
+      }),
     );
   });
 
