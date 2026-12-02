@@ -3,7 +3,10 @@ import type {
   ProjectMemberRole,
   ReleaseStatus,
   TokenKind,
+  TokenReferenceSlot,
 } from "@repo/contracts/validation/enum";
+
+export type { TokenReferenceSlot };
 
 export type User = {
   id: string;
