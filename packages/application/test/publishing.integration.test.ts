@@ -1,7 +1,10 @@
 import { seedProject } from "@repo/application/fixtures";
 import { getPublishedReleaseForSession } from "@repo/application/services/published-releases";
 import { publishStagedChanges } from "@repo/application/services/staged-publishing";
-import { listTokenReferencesByProjectId } from "@repo/db/repositories/references";
+import {
+  insertTokenReference,
+  listTokenReferencesByProjectId,
+} from "@repo/db/repositories/references";
 import { insertRelease } from "@repo/db/repositories/releases";
 import { insertComponent } from "@repo/db/repositories/components";
 import { insertDocumentTemplate } from "@repo/db/repositories/templates";
@@ -36,6 +39,83 @@ describe("Publising release service integration", () => {
   });
 
   describe("staged publishing service integration", () => {
+    it("publishes a mixed create, update, and delete batch in one release", async () => {
+      const database = getTestDatabase();
+      const fixture = await seedProject(database, "publisher");
+      const deleted = fixture.referencedToken;
+      const source = fixture.referencingToken;
+      const created = {
+        ...deleted,
+        id: crypto.randomUUID(),
+        name: "published-create",
+      };
+      await insertTokenReference(database, {
+        projectId: fixture.project.id,
+        referencingTokenId: source.id,
+        referencedTokenId: deleted.id,
+        slot: "light",
+      });
+
+      const result = await publishStagedChanges(database, fixture.context, {
+        requestId: crypto.randomUUID(),
+        projectId: fixture.project.id,
+        changes: [
+          {
+            operation: "create",
+            tokenId: created.id,
+            tokenTypeId: created.tokenTypeId,
+            name: created.name,
+            value: created.value,
+            references: [],
+          },
+          {
+            operation: "update",
+            tokenId: source.id,
+            references: [
+              {
+                slot: "light",
+                beforeTokenId: deleted.id,
+                afterTokenId: created.id,
+              },
+            ],
+          },
+          {
+            operation: "delete",
+            tokenId: deleted.id,
+            name: deleted.name,
+            value: deleted.value,
+            references: [],
+          },
+        ],
+      });
+
+      expect(result.deletedTokenIds).toEqual([deleted.id]);
+      expect(result.tokens).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: created.id }),
+          expect.objectContaining({ id: source.id }),
+        ]),
+      );
+      expect(result.references).toEqual([
+        {
+          projectId: fixture.project.id,
+          referencingTokenId: source.id,
+          referencedTokenId: created.id,
+          slot: "light",
+        },
+      ]);
+      expect(
+        (
+          await database.query("SELECT id FROM releases WHERE project_id = $1", [
+            fixture.project.id,
+          ])
+        ).rows,
+      ).toHaveLength(1);
+      const persisted = await listTokensByProjectId(database, fixture.project.id);
+      expect(persisted).not.toContainEqual(expect.objectContaining({ id: deleted.id }));
+      expect(persisted).toContainEqual(expect.objectContaining({ id: created.id }));
+    });
+
     it("returns the original result when the same publish request is retried", async () => {
       const database = getTestDatabase();
       const fixture = await seedProject(database, "publisher");
