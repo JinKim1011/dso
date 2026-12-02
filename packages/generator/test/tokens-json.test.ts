@@ -2,7 +2,10 @@ import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { resolveTokenReferences } from "@repo/generator/reference-resolution";
 import { renderTokensJson } from "@repo/generator/tokens-json";
 import { describe, expect, it } from "vitest";
-import { generatorReleaseFixture } from "../test/fixtures/release";
+import {
+  generatorReleaseFixture,
+  generatorTokenDocumentV2Fixture,
+} from "../test/fixtures/release";
 
 function reverseObjectProperties(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -21,6 +24,180 @@ function reverseObjectProperties(value: unknown): unknown {
 }
 
 describe("renderTokensJson", () => {
+  it("defines the schema 2 hierarchy contract fixture", () => {
+    expect(`${JSON.stringify(generatorTokenDocumentV2Fixture, null, 2)}\n`)
+      .toMatchInlineSnapshot(`
+        "{
+          "schemaVersion": 2,
+          "release": {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "version": "1",
+            "publishedAt": "2026-11-20T10:05:00.000Z"
+          },
+          "categories": [
+            {
+              "category": "color",
+              "tokenTypes": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000101",
+                  "parentTypeId": null,
+                  "name": "Base",
+                  "kind": "primitive",
+                  "tokens": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000201",
+                      "name": "neutral-0",
+                      "cssVar": "--base-neutral-0",
+                      "value": {
+                        "kind": "single",
+                        "value": "oklch(98.5% 0 0)"
+                      }
+                    },
+                    {
+                      "id": "00000000-0000-4000-8000-000000000202",
+                      "name": "neutral-900",
+                      "cssVar": "--base-neutral-900",
+                      "value": {
+                        "kind": "single",
+                        "value": "oklch(14.5% 0 0)"
+                      }
+                    }
+                  ],
+                  "tokenTypes": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000102",
+                      "parentTypeId": "00000000-0000-4000-8000-000000000101",
+                      "name": "surface",
+                      "kind": "semantic",
+                      "tokens": [
+                        {
+                          "id": "00000000-0000-4000-8000-000000000206",
+                          "name": "surface",
+                          "cssVar": "--color-surface",
+                          "value": {
+                            "kind": "modes",
+                            "light": "var(--base-neutral-0)",
+                            "dark": "var(--base-neutral-900)"
+                          }
+                        },
+                        {
+                          "id": "00000000-0000-4000-8000-000000000207",
+                          "name": "surface-light-only",
+                          "cssVar": "--color-surface-light-only",
+                          "value": {
+                            "kind": "modes",
+                            "light": "var(--base-neutral-0)"
+                          }
+                        }
+                      ],
+                      "tokenTypes": [
+                        {
+                          "id": "00000000-0000-4000-8000-000000000108",
+                          "parentTypeId": "00000000-0000-4000-8000-000000000102",
+                          "name": "interactive",
+                          "kind": "semantic",
+                          "tokens": [],
+                          "tokenTypes": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000107",
+                  "parentTypeId": null,
+                  "name": "Empty",
+                  "kind": "primitive",
+                  "tokens": [],
+                  "tokenTypes": []
+                }
+              ]
+            },
+            {
+              "category": "typography",
+              "tokenTypes": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000103",
+                  "parentTypeId": null,
+                  "name": "font-size",
+                  "kind": "primitive",
+                  "tokens": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000203",
+                      "name": "title",
+                      "cssVar": "--text-title",
+                      "value": {
+                        "kind": "single",
+                        "value": "1.125rem"
+                      }
+                    }
+                  ],
+                  "tokenTypes": []
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000104",
+                  "parentTypeId": null,
+                  "name": "font-weight",
+                  "kind": "primitive",
+                  "tokens": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000204",
+                      "name": "bold",
+                      "cssVar": "--font-bold",
+                      "value": {
+                        "kind": "single",
+                        "value": "700"
+                      }
+                    }
+                  ],
+                  "tokenTypes": []
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000105",
+                  "parentTypeId": null,
+                  "name": "line-height",
+                  "kind": "primitive",
+                  "tokens": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000205",
+                      "name": "tight",
+                      "cssVar": "--leading-tight",
+                      "value": {
+                        "kind": "single",
+                        "value": "1.3"
+                      }
+                    }
+                  ],
+                  "tokenTypes": []
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000106",
+                  "parentTypeId": null,
+                  "name": "typography",
+                  "kind": "semantic",
+                  "tokens": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000208",
+                      "name": "heading-strong",
+                      "cssVar": null,
+                      "value": {
+                        "kind": "typography",
+                        "fontSize": "var(--text-title)",
+                        "fontWeight": "var(--font-bold)",
+                        "lineHeight": "var(--leading-tight)"
+                      }
+                    }
+                  ],
+                  "tokenTypes": []
+                }
+              ]
+            }
+          ]
+        }
+        "
+      `);
+  });
+
   it("renders the contract fixture deterministically", () => {
     const output = renderTokensJson(
       generatorReleaseFixture,
