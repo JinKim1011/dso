@@ -7,6 +7,7 @@ import {
 } from "@repo/db/repositories/references";
 import { insertTokenType } from "@repo/db/repositories/token-types";
 import {
+  deleteToken,
   insertToken,
   listTokensByProjectId,
   updateToken,
@@ -91,6 +92,16 @@ describe("staged token write repositories", () => {
       await updateToken(database, project.id, crypto.randomUUID(), { name: "missing" }),
     ).toBeNull();
     expect(await listTokensByProjectId(database, project.id)).toContainEqual(token);
+  });
+
+  it("deletes only a token scoped to the requested project", async () => {
+    const { database, project, otherProject, token } = await createProjectTokens();
+
+    expect(await deleteToken(database, otherProject.id, token.id)).toBe(false);
+    expect(await listTokensByProjectId(database, project.id)).toContainEqual(token);
+    expect(await deleteToken(database, project.id, token.id)).toBe(true);
+    expect(await deleteToken(database, project.id, token.id)).toBe(false);
+    expect(await listTokensByProjectId(database, project.id)).not.toContainEqual(token);
   });
 
   it("assigns, replaces, and clears one slot without affecting others", async () => {
