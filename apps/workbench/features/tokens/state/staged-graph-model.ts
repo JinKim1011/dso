@@ -1,5 +1,12 @@
-import type { ChangedRow } from "@/features/tokens/model/staged/staged-change";
-import { buildStagedTokenChange } from "@/features/tokens/model/staged/staged-change-diff";
+import type {
+  ChangedRow,
+  StagedImpactGroup,
+} from "@/features/tokens/model/staged/staged-change";
+import {
+  buildCreateStagedTokenChange,
+  buildDeleteStagedTokenChange,
+  buildStagedTokenChange,
+} from "@/features/tokens/model/staged/staged-change-diff";
 import type {
   TokenGraphViewModel,
   TokenValueViewModel,
@@ -120,5 +127,41 @@ export function replaceRowInModel(
       ...tokenType,
       values: tokenType.values.map((value) => (value.id === rowId ? replacement : value)),
     })),
+  };
+}
+
+export function removeRowFromModel(
+  model: TokenGraphViewModel,
+  rowId: string,
+): TokenGraphViewModel {
+  return {
+    ...model,
+    tokenTypes: model.tokenTypes.map((tokenType) => ({
+      ...tokenType,
+      values: tokenType.values.filter((value) => value.id !== rowId),
+    })),
+  };
+}
+
+export function restoreRowInModel(
+  model: TokenGraphViewModel,
+  baseModel: TokenGraphViewModel,
+  rowId: string,
+): TokenGraphViewModel {
+  const baseType = baseModel.tokenTypes.find((type) =>
+    type.values.some((row) => row.id === rowId),
+  );
+  const baseRow = baseType?.values.find((row) => row.id === rowId);
+  if (!baseType || !baseRow) return removeRowFromModel(model, rowId);
+
+  return {
+    ...model,
+    tokenTypes: model.tokenTypes.map((tokenType) => {
+      if (tokenType.id !== baseType.id) return tokenType;
+      const baseIndex = baseType.values.findIndex((row) => row.id === rowId);
+      const values = tokenType.values.filter((row) => row.id !== rowId);
+      values.splice(Math.min(baseIndex, values.length), 0, baseRow);
+      return { ...tokenType, values };
+    }),
   };
 }
