@@ -55,7 +55,7 @@ const DELETE_TOKEN_CHANGE_FIELDS = [
   "name",
   "value",
   "references",
-] as const satisfies readonly (keyof StagedTokenChange)[];
+] as const satisfies readonly (keyof DeleteStagedTokenChange)[];
 
 const REFERENCE_CHANGE_FIELDS = [
   "slot",
