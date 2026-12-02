@@ -236,11 +236,10 @@ describe("validateSaveStagedChanges", () => {
       references: [],
     });
   });
-  it("accepts empty batches and returns an unchanged state", () => {
-    expect(validate(emptyRequest)).toEqual({
-      success: true,
-      tokens,
-      references: [reference],
+  it("rejects empty batches", () => {
+    expect(validate(emptyRequest)).toMatchObject({
+      success: false,
+      issues: [{ code: "no-changes", field: "changes" }],
     });
   });
 
@@ -260,6 +259,336 @@ describe("validateSaveStagedChanges", () => {
     ]);
     expect(tokens[0]).toEqual(modeToken);
     expect(reference.referencedTokenId).toBe(baseColorToken.id);
+  });
+
+  it("applies creates and same-batch references", () => {
+    const createdPrimitive: Token = {
+      ...baseColorToken,
+      id: "00000000-0000-4000-8000-00000000000d",
+      name: "gray",
+      value: { kind: "single", value: "#808080" },
+    };
+    const createdSemantic: Token = {
+      ...modeToken,
+      id: "00000000-0000-4000-8000-00000000000e",
+      name: "muted",
+    };
+    const result = validate({
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "create",
+          tokenId: createdPrimitive.id,
+          tokenTypeId: createdPrimitive.tokenTypeId,
+          name: createdPrimitive.name,
+          value: createdPrimitive.value,
+          references: [],
+        },
+        {
+          operation: "create",
+          tokenId: createdSemantic.id,
+          tokenTypeId: createdSemantic.tokenTypeId,
+          name: createdSemantic.name,
+          value: createdSemantic.value,
+          references: [
+            {
+              slot: "light",
+              beforeTokenId: null,
+              afterTokenId: createdPrimitive.id,
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      success: true,
+      tokens: expect.arrayContaining([
+        expect.objectContaining({ id: createdPrimitive.id, cssVar: null }),
+        expect.objectContaining({ id: createdSemantic.id, cssVar: null }),
+      ]),
+      references: expect.arrayContaining([
+        expect.objectContaining({
+          referencingTokenId: createdSemantic.id,
+          referencedTokenId: createdPrimitive.id,
+          slot: "light",
+        }),
+      ]),
+    });
+  });
+
+  it("allows semantic creates with unset references", () => {
+    const result = validate({
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "create",
+          tokenId: "00000000-0000-4000-8000-00000000000d",
+          tokenTypeId: semanticTokenType.id,
+          name: "unset",
+          value: { kind: "modes" },
+          references: [],
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects create IDs, token types, and final token fields that are invalid", () => {
+    const createId = "00000000-0000-4000-8000-00000000000d";
+    const create = {
+      operation: "create" as const,
+      tokenId: createId,
+      tokenTypeId: primitiveTokenType.id,
+      name: "new-token",
+      value: { kind: "single" as const, value: "#123" },
+      references: [],
+    };
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [{ ...create, tokenId: baseColorToken.id }],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "duplicate-token" }),
+      ]),
+    });
+    expect(
+      validate(
+        {
+          projectId: fixtureIds.project,
+          changes: [create],
+        },
+        tokens,
+        [{ ...primitiveTokenType, projectId: fixtureIds.release }],
+      ),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "wrong-project", field: "tokenTypeId" }),
+      ]),
+    });
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [{ ...create, name: "Invalid Name" }],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "invalid-name", field: "name" }),
+      ]),
+    });
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [{ ...create, value: { kind: "modes" as const } }],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "invalid-value", field: "value.kind" }),
+      ]),
+    });
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [
+          {
+            ...create,
+            value: { kind: "single", value: "var(--other)" },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({
+          code: "invalid-value",
+          field: "value.value",
+        }),
+      ]),
+    });
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [{ ...create, name: baseColorToken.name }],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "duplicate-css-variable" }),
+      ]),
+    });
+  });
+
+  it("deletes an unreferenced token with its expected state", () => {
+    const result = validate({
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "delete",
+          tokenId: otherTarget.id,
+          name: otherTarget.name,
+          value: otherTarget.value,
+          references: [],
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.tokens).not.toContainEqual(
+        expect.objectContaining({ id: otherTarget.id }),
+      );
+    }
+  });
+
+  it("deletes a referenced token only with all incoming clears", () => {
+    const request: SaveStagedChangesRequest = {
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "delete",
+          tokenId: baseColorToken.id,
+          name: baseColorToken.name,
+          value: baseColorToken.value,
+          references: [],
+        },
+        {
+          operation: "update",
+          tokenId: modeToken.id,
+          references: [
+            {
+              slot: "light",
+              beforeTokenId: baseColorToken.id,
+              afterTokenId: null,
+            },
+          ],
+        },
+      ],
+    };
+    const result = validate(request);
+    expect(result).toMatchObject({ success: true, references: [] });
+    if (result.success) {
+      expect(result.tokens).not.toContainEqual(
+        expect.objectContaining({ id: baseColorToken.id }),
+      );
+    }
+
+    expect(
+      validate({
+        ...request,
+        changes: [request.changes[0]!],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({
+          code: "missing-referenced-token",
+          referencedTokenId: baseColorToken.id,
+        }),
+      ]),
+    });
+  });
+
+  it("checks delete optimistic state and all outgoing references", () => {
+    const request: SaveStagedChangesRequest = {
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "delete",
+          tokenId: modeToken.id,
+          name: modeToken.name,
+          value: modeToken.value,
+          references: [
+            {
+              slot: "light",
+              beforeTokenId: baseColorToken.id,
+              afterTokenId: null,
+            },
+          ],
+        },
+      ],
+    };
+    expect(validate(request)).toMatchObject({ success: true });
+    expect(
+      validate({
+        ...request,
+        changes: [
+          {
+            ...request.changes[0],
+            name: "stale",
+            value: { kind: "single", value: "stale" },
+            references: [],
+          },
+        ],
+      } as SaveStagedChangesRequest),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "conflict", field: "name" }),
+        expect.objectContaining({ code: "conflict", field: "value" }),
+        expect.objectContaining({ code: "conflict", field: "references.light" }),
+      ]),
+    });
+  });
+
+  it("rejects duplicate operation IDs before building final state", () => {
+    expect(
+      validate({
+        projectId: fixtureIds.project,
+        changes: [
+          {
+            operation: "delete",
+            tokenId: otherTarget.id,
+            name: otherTarget.name,
+            value: otherTarget.value,
+            references: [],
+          },
+          {
+            operation: "update",
+            tokenId: otherTarget.id,
+            references: [],
+          },
+        ],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "duplicate-token" }),
+      ]),
+    });
+  });
+
+  it("allows deleting a reference source and target in the same batch", () => {
+    const result = validate({
+      projectId: fixtureIds.project,
+      changes: [
+        {
+          operation: "delete",
+          tokenId: baseColorToken.id,
+          name: baseColorToken.name,
+          value: baseColorToken.value,
+          references: [],
+        },
+        {
+          operation: "delete",
+          tokenId: modeToken.id,
+          name: modeToken.name,
+          value: modeToken.value,
+          references: [
+            {
+              slot: "light",
+              beforeTokenId: baseColorToken.id,
+              afterTokenId: null,
+            },
+          ],
+        },
+      ],
+    });
+    expect(result).toMatchObject({ success: true, references: [] });
   });
 
   it("assigns and clears independently while retaining untouched slots", () => {
@@ -282,7 +611,7 @@ describe("validateSaveStagedChanges", () => {
     });
   });
 
-  it("accepts and checks explicit no-ops", () => {
+  it("rejects explicit no-ops and still checks expected state", () => {
     const request: SaveStagedChangesRequest = {
       projectId: fixtureIds.project,
       changes: [
@@ -301,7 +630,10 @@ describe("validateSaveStagedChanges", () => {
         },
       ],
     };
-    expect(validate(request).success).toBe(true);
+    expect(validate(request)).toMatchObject({
+      success: false,
+      issues: [{ code: "no-changes", field: "changes" }],
+    });
     expect(validate(request, tokens, tokenTypes, [])).toMatchObject({
       success: false,
       issues: [{ code: "conflict", field: "references.light" }],
