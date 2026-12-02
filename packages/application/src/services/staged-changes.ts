@@ -99,36 +99,28 @@ export async function saveStagedChanges(
 
     if (update) {
       const updated = await updateToken(client, projectId, change.tokenId, update);
-
       if (!updated) throw new ResourceNotFoundError();
     }
+  }
 
+  for (const change of request.changes) {
     for (const reference of change.references) {
+      if (reference.afterTokenId === null) continue;
+
       if (
-        reference.beforeTokenId?.toLowerCase() === reference.afterTokenId?.toLowerCase()
+        reference.beforeTokenId?.toLowerCase() === reference.afterTokenId.toLowerCase()
       ) {
         continue;
       }
 
-      if (reference.afterTokenId === null) {
-        const deleted = await deleteTokenReference(
-          client,
-          projectId,
-          change.tokenId,
-          reference.slot,
-        );
+      const saved = await setTokenReference(client, {
+        projectId,
+        referencingTokenId: change.tokenId,
+        referencedTokenId: reference.afterTokenId,
+        slot: reference.slot,
+      });
 
-        if (!deleted) throw new Error("Validated token reference disappeared.");
-      } else {
-        const saved = await setTokenReference(client, {
-          projectId,
-          referencingTokenId: change.tokenId,
-          referencedTokenId: reference.afterTokenId,
-          slot: reference.slot,
-        });
-
-        if (!saved) throw new Error("Validated referencing token disappeared.");
-      }
+      if (!saved) throw new Error("Validated referencing token disappeared.");
     }
   }
 
