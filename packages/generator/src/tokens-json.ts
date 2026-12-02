@@ -62,20 +62,6 @@ function normalizeValue(value: GeneratedTokenValue): GeneratedTokenValue {
   }
 }
 
-function normalizeToken(
-  token: GeneratedToken,
-): GeneratedTokenDocumentV1["tokens"][number] {
-  return {
-    id: token.id,
-    name: token.name,
-    cssVar: token.cssVar,
-    category: token.category,
-    type: token.type,
-    kind: token.kind,
-    value: normalizeValue(token.value),
-  };
-}
-
 function normalizeNestedToken(
   token: GeneratedToken,
 ): GeneratedTokenType["tokens"][number] {
