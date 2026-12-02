@@ -43,6 +43,10 @@ export async function saveStagedChanges(
   }
 
   for (const change of request.changes) {
+    if (change.operation !== "update") {
+      throw new Error(`Unsupported staged token operation: ${change.operation}.`);
+    }
+
     const update = change.name
       ? {
           name: change.name.after,
