@@ -33,6 +33,7 @@ const replaceRequest: SaveStagedChangesRequest = {
   projectId: fixtureIds.project,
   changes: [
     {
+      operation: "update" as const,
       tokenId: modeToken.id,
       name: { before: "surface", after: "background" },
       references: [
@@ -62,6 +63,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           name: { before: modeToken.name, after: "Invalid Name" },
           references: [],
@@ -91,6 +93,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           name: { before: modeToken.name, after: conflicting.name },
           references: [],
@@ -122,6 +125,7 @@ describe("validateSaveStagedChanges", () => {
         projectId: fixtureIds.project,
         changes: [
           {
+            operation: "update" as const,
             tokenId: baseColorToken.id,
             value: { before: baseColorToken.value, after: { kind: "single", value } },
             references: [],
@@ -156,6 +160,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: invalid.id,
           value: { before: invalid.value, after: baseColorToken.value },
           references: [],
@@ -187,6 +192,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           references: [
             {
@@ -213,6 +219,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           references: [
             {
@@ -260,6 +267,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           references: [
             { slot: "light", beforeTokenId: baseColorToken.id, afterTokenId: null },
@@ -279,6 +287,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           name: { before: modeToken.name, after: modeToken.name },
           references: [
@@ -304,6 +313,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           name: { before: "stale", after: "new" },
           value: { before: { kind: "single", value: "x" }, after: { kind: "modes" } },
@@ -338,6 +348,7 @@ describe("validateSaveStagedChanges", () => {
         projectId: fixtureIds.project.toUpperCase(),
         changes: [
           {
+            operation: "update" as const,
             tokenId: source.id.toUpperCase(),
             references: [
               {
@@ -386,6 +397,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           references: [{ slot: "light", beforeTokenId: baseColorToken.id, afterTokenId }],
         },
@@ -439,6 +451,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: baseColorToken.id,
           references: [{ slot: "value", beforeTokenId: null, afterTokenId: null }],
         },
@@ -455,12 +468,14 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           references: [
             { slot: "fontSize", beforeTokenId: null, afterTokenId: baseColorToken.id },
           ],
         },
         {
+          operation: "update" as const,
           tokenId: baseColorToken.id,
           references: [
             { slot: "value", beforeTokenId: null, afterTokenId: otherTarget.id },
@@ -506,6 +521,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           references: [
             { slot: "fontSize", beforeTokenId: null, afterTokenId: size.id },
@@ -520,6 +536,7 @@ describe("validateSaveStagedChanges", () => {
       ...request,
       changes: [
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           references: [
             { slot: "fontSize", beforeTokenId: null, afterTokenId: weight.id },
@@ -543,6 +560,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: baseColorToken.id,
           value: { before: baseColorToken.value, after: { kind: "modes" } },
           references: [],
@@ -566,6 +584,7 @@ describe("validateSaveStagedChanges", () => {
       projectId: fixtureIds.project,
       changes: [
         {
+          operation: "update" as const,
           tokenId: modeToken.id,
           value: { before: { kind: "modes" }, after: { kind: "single", value: "x" } },
           references: [
@@ -589,6 +608,7 @@ describe("validateSaveStagedChanges", () => {
         projectId: fixtureIds.project,
         changes: [
           {
+            operation: "update" as const,
             tokenId: modeToken.id,
             references: [
               {
@@ -599,6 +619,7 @@ describe("validateSaveStagedChanges", () => {
             ],
           },
           {
+            operation: "update" as const,
             tokenId: brokenTarget.id,
             value: {
               before: { kind: "modes" },
