@@ -73,6 +73,21 @@ describe("resolveTokenReferences", () => {
     });
   });
 
+  it("updates semantic aliases after a referenced primitive is renamed", () => {
+    const release = copyRelease();
+    const primitive = release.tokens.find((token) => token.name === "neutral-0")!;
+    primitive.name = "neutral-50";
+
+    const tokens = resolveTokenReferences(release);
+
+    expect(tokenByName(tokens, "neutral-50")?.cssVar).toBe("--base-neutral-50");
+    expect(tokenByName(tokens, "surface")?.value).toEqual({
+      kind: "modes",
+      light: "var(--base-neutral-50)",
+      dark: "var(--base-neutral-900)",
+    });
+  });
+
   it("omits typography slots independently", () => {
     const release = copyRelease();
     const heading = release.tokens.find((token) => token.name === "heading-strong")!;
