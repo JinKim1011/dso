@@ -290,6 +290,8 @@ Existing reference validation remains authoritative:
 
 ## Implementation Steps
 
+The implementation should preserve the existing resolution pipeline. The hierarchy is built after flat token reference resolution and is validated independently from reference resolution.
+
 ### Phase 1: Define schema 2 types and fixtures
 
 Files:
@@ -302,7 +304,7 @@ Steps:
 
 1. Add schema 2 generated document and nested type types.
 2. Add a canonical inline snapshot for the expected hierarchy.
-3. Preserve the flat resolved `GeneratedToken` type for internal generation.
+3. Preserve the flat resolved `GeneratedToken` type for internal generation, and add internal `tokenTypeId` placement metadata.
 4. Change `GENERATED_TOKEN_SCHEMA_VERSION` to `2`.
 
 Exit criteria:
@@ -310,6 +312,7 @@ Exit criteria:
 - The target contract is represented by TypeScript.
 - A fixture includes parent, child, primitive, semantic, and empty type nodes.
 - The expected output clearly shows category and type ancestry.
+- Internal resolved tokens retain `tokenTypeId`; the nested token object does not emit it.
 
 ### Phase 2: Build hierarchy payload
 
@@ -322,8 +325,8 @@ Files:
 
 Steps:
 
-1. Index token types by ID and group tokens by type.
-2. Validate category-local parent relationships and cycles.
+1. Index token types by ID and group resolved tokens by `tokenTypeId`.
+2. Validate duplicate IDs, missing or cross-category parents, and hierarchy cycles in the graph or hierarchy builder.
 3. Build each category from root types.
 4. Recursively attach child type nodes.
 5. Normalize nested token values and remove repeated `category`, `type`, and `kind` fields from token objects.
@@ -345,10 +348,11 @@ Files:
 
 Steps:
 
-1. Export a preview-safe payload builder.
+1. Export a preview-safe payload builder that accepts token types and flat resolved tokens.
 2. Keep published release metadata only in `renderTokensJson`.
 3. Continue to reject draft releases in published rendering.
-4. Ensure Workbench preview can use the same hierarchy builder without creating fake release IDs or timestamps.
+4. Ensure Workbench preview can adapt `TokenGraphViewModel` data into the generator input and use the same hierarchy builder without recreating reference resolution, CSS variable derivation, or hierarchy sorting.
+5. Keep release objects and publish-only timestamps entirely outside the preview adapter.
 
 Exit criteria:
 
