@@ -1,10 +1,10 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { TokensJsonRenderError } from "@repo/generator/errors";
 import {
-  GENERATED_TOKEN_SCHEMA_VERSION,
+  LEGACY_GENERATED_TOKEN_SCHEMA_VERSION,
   type GeneratedModeTokenValue,
   type GeneratedToken,
-  type GeneratedTokenDocument,
+  type GeneratedTokenDocumentV1,
   type GeneratedTokenValue,
   type GeneratedTypographyTokenValue,
 } from "@repo/generator/types";
@@ -48,7 +48,9 @@ function normalizeValue(value: GeneratedTokenValue): GeneratedTokenValue {
   }
 }
 
-function normalizeToken(token: GeneratedToken): GeneratedToken {
+function normalizeToken(
+  token: GeneratedToken,
+): GeneratedTokenDocumentV1["tokens"][number] {
   return {
     id: token.id,
     name: token.name,
@@ -68,8 +70,8 @@ export function renderTokensJson(
     throw new TokensJsonRenderError("A published release must have a publishedAt.");
   }
 
-  const document: GeneratedTokenDocument = {
-    schemaVersion: GENERATED_TOKEN_SCHEMA_VERSION,
+  const document: GeneratedTokenDocumentV1 = {
+    schemaVersion: LEGACY_GENERATED_TOKEN_SCHEMA_VERSION,
     release: {
       id: release.release.id,
       version: release.release.version,
