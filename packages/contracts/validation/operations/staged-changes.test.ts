@@ -18,6 +18,7 @@ const request = {
   projectId,
   changes: [
     {
+      operation: "update" as const,
       tokenId,
       name: { before: "old", after: "new" },
       value: {
@@ -62,18 +63,59 @@ describe("parseSaveStagedChangesRequest", () => {
     });
   });
 
+  it("round-trips create and delete operations", () => {
+    const request = {
+      projectId,
+      changes: [
+        {
+          operation: "create",
+          tokenId,
+          tokenTypeId: targetId,
+          name: "new-token",
+          value: { kind: "single", value: "1px" },
+          references: [
+            {
+              slot: "value",
+              beforeTokenId: null,
+              afterTokenId: targetId,
+            },
+          ],
+        },
+        {
+          operation: "delete",
+          tokenId: targetId,
+          name: "old-token",
+          value: { kind: "modes" },
+          references: [
+            {
+              slot: "light",
+              beforeTokenId: tokenId,
+              afterTokenId: null,
+            },
+          ],
+        },
+      ],
+    } satisfies SaveStagedChangesRequest;
+
+    expect(parseSaveStagedChangesRequest(JSON.parse(JSON.stringify(request)))).toEqual({
+      success: true,
+      value: request,
+    });
+  });
+
   it("accepts replacement, omitted optional fields, and empty arrays", () => {
     expect(
       parseSaveStagedChangesRequest({
         projectId,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             references: [
               { slot: "value", beforeTokenId: tokenId, afterTokenId: targetId },
             ],
           },
-          { tokenId: targetId, references: [] },
+          { operation: "update" as const, tokenId: targetId, references: [] },
         ],
       }).success,
     ).toBe(true);
@@ -84,6 +126,7 @@ describe("parseSaveStagedChangesRequest", () => {
     const changes: StagedTokenChange[] = Array.from(
       { length: CONTRACT_LIMITS.collectionItems },
       (_, index) => ({
+        operation: "update" as const,
         tokenId: `00000000-0000-0000-0000-${index.toString(16).padStart(12, "0")}`,
         name: { before: "a", after: "x".repeat(CONTRACT_LIMITS.tokenName) },
         references: [],
@@ -100,6 +143,7 @@ describe("parseSaveStagedChangesRequest", () => {
         projectId,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             value: {
               before: { kind: "single", value: "x".repeat(CONTRACT_LIMITS.tokenValue) },
@@ -122,7 +166,7 @@ describe("parseSaveStagedChangesRequest", () => {
     expect(
       parseSaveStagedChangesRequest({
         projectId,
-        changes: [{ tokenId, references: new Array(1) }],
+        changes: [{ operation: "update" as const, tokenId, references: new Array(1) }],
       }),
     ).toMatchObject({
       success: false,
@@ -162,6 +206,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             references: [
               { slot: "unknown", beforeTokenId: null, afterTokenId: targetId },
@@ -175,7 +220,13 @@ describe("parseSaveStagedChangesRequest", () => {
     [
       {
         ...request,
-        changes: [{ tokenId, references: [{ slot: "light", afterTokenId: targetId }] }],
+        changes: [
+          {
+            operation: "update" as const,
+            tokenId,
+            references: [{ slot: "light", afterTokenId: targetId }],
+          },
+        ],
       },
       "changes[0].references[0].beforeTokenId",
       "invalid-type",
@@ -185,6 +236,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             references: [{ slot: "light", beforeTokenId: null, afterTokenId: "bad" }],
           },
@@ -198,6 +250,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             references: [
               { slot: "light", beforeTokenId: null, afterTokenId: null, extra: 1 },
@@ -212,19 +265,37 @@ describe("parseSaveStagedChangesRequest", () => {
       {
         ...request,
         changes: [
-          { tokenId, name: { before: "old", after: "new", extra: 1 }, references: [] },
+          {
+            operation: "update" as const,
+            tokenId,
+            name: { before: "old", after: "new", extra: 1 },
+            references: [],
+          },
         ],
       },
       "changes[0].name.extra",
       "unknown-field",
     ],
     [
-      { ...request, changes: [{ tokenId, name: { before: "old" }, references: [] }] },
+      {
+        ...request,
+        changes: [
+          {
+            operation: "update" as const,
+            tokenId,
+            name: { before: "old" },
+            references: [],
+          },
+        ],
+      },
       "changes[0].name.after",
       "invalid-type",
     ],
     [
-      { ...request, changes: [{ tokenId, name: null, references: [] }] },
+      {
+        ...request,
+        changes: [{ operation: "update" as const, tokenId, name: null, references: [] }],
+      },
       "changes[0].name",
       "invalid-type",
     ],
@@ -233,6 +304,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             value: {
               before: { kind: "modes", light: "legacy" },
@@ -250,6 +322,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             value: { before: { kind: "single", value: 42 }, after: { kind: "modes" } },
             references: [],
@@ -264,6 +337,7 @@ describe("parseSaveStagedChangesRequest", () => {
         ...request,
         changes: [
           {
+            operation: "update" as const,
             tokenId,
             value: { before: { kind: "unresolved" }, after: { kind: "bad" } },
             references: [],
@@ -284,8 +358,8 @@ describe("parseSaveStagedChangesRequest", () => {
     const result = parseSaveStagedChangesRequest({
       projectId,
       changes: [
-        { tokenId, references: [] },
-        { tokenId: tokenId.toUpperCase(), references: [] },
+        { operation: "update" as const, tokenId, references: [] },
+        { operation: "update" as const, tokenId: tokenId.toUpperCase(), references: [] },
       ],
     });
     expect(result).toMatchObject({
@@ -294,11 +368,71 @@ describe("parseSaveStagedChangesRequest", () => {
     });
   });
 
+  it.each([
+    [
+      {
+        operation: "create",
+        tokenId,
+        tokenTypeId: targetId,
+        name: "new",
+        value: { kind: "single", value: "1px" },
+        references: [{ slot: "value", beforeTokenId: tokenId, afterTokenId: targetId }],
+      },
+      "changes[0].references",
+    ],
+    [
+      {
+        operation: "delete",
+        tokenId,
+        name: "old",
+        value: { kind: "single", value: "1px" },
+        references: [{ slot: "value", beforeTokenId: tokenId, afterTokenId: targetId }],
+      },
+      "changes[0].references",
+    ],
+    [
+      {
+        operation: "delete",
+        tokenId,
+        name: "old",
+        value: { kind: "single", value: "1px" },
+        references: [],
+        tokenTypeId: targetId,
+      },
+      "changes[0].tokenTypeId",
+    ],
+  ])("rejects operation-specific invalid fields or references: %s", (change, field) => {
+    expect(parseSaveStagedChangesRequest({ projectId, changes: [change] })).toMatchObject(
+      {
+        success: false,
+        issues: expect.arrayContaining([expect.objectContaining({ field })]),
+      },
+    );
+  });
+
+  it("requires an operation discriminator", () => {
+    expect(
+      parseSaveStagedChangesRequest({
+        projectId,
+        changes: [{ tokenId, references: [] }],
+      }),
+    ).toMatchObject({
+      success: false,
+      issues: [
+        expect.objectContaining({
+          field: "changes[0].operation",
+          code: "unsupported-value",
+        }),
+      ],
+    });
+  });
+
   it("rejects duplicate slots for a token", () => {
     const result = parseSaveStagedChangesRequest({
       projectId,
       changes: [
         {
+          operation: "update" as const,
           tokenId,
           references: [
             { slot: "light", beforeTokenId: null, afterTokenId: targetId },
@@ -325,7 +459,9 @@ describe("parseSaveStagedChangesRequest", () => {
     expect(
       parseSaveStagedChangesRequest({
         projectId,
-        changes: [{ tokenId, references: tooManyReferences }],
+        changes: [
+          { operation: "update" as const, tokenId, references: tooManyReferences },
+        ],
       }),
     ).toMatchObject({
       success: false,
@@ -335,6 +471,7 @@ describe("parseSaveStagedChangesRequest", () => {
       projectId,
       changes: [
         {
+          operation: "update" as const,
           tokenId,
           name: { before: "old", after: "x".repeat(CONTRACT_LIMITS.tokenName + 1) },
           value: {
