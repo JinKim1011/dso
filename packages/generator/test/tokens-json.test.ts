@@ -1,5 +1,6 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { TokensJsonRenderError } from "@repo/generator/errors";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { resolveTokenReferences } from "@repo/generator/reference-resolution";
 import {
   buildGeneratedTokenPayload,
@@ -235,15 +236,15 @@ describe("renderTokensJson", () => {
     const tokenTypeIds: string[] = [];
     const tokenIds: string[] = [];
 
-    function visitType(tokenType: (typeof payload.categories)[number]["tokenTypes"][number]) {
+    function visitType(
+      tokenType: (typeof payload.categories)[number]["tokenTypes"][number],
+    ) {
       tokenTypeIds.push(tokenType.id);
       tokenIds.push(...tokenType.tokens.map((token) => token.id));
       tokenType.tokenTypes.forEach(visitType);
     }
 
-    payload.categories.forEach((category) =>
-      category.tokenTypes.forEach(visitType),
-    );
+    payload.categories.forEach((category) => category.tokenTypes.forEach(visitType));
 
     expect(tokenTypeIds.sort()).toEqual(
       generatorReleaseFixture.tokenTypes.map((tokenType) => tokenType.id).sort(),
@@ -264,6 +265,22 @@ describe("renderTokensJson", () => {
     );
 
     expect(JSON.stringify(actual)).toBe(JSON.stringify(expected));
+  });
+
+  it("builds and serializes a hierarchy at the maximum supported depth", () => {
+    const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
+    const template = release.tokenTypes[0]!;
+    release.tokenTypes = Array.from(
+      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 1 },
+      (_, index) => ({
+        ...template,
+        id: `deep-type-${index}`,
+        name: `deep-${index}`,
+        parentTypeId: index === 0 ? null : `deep-type-${index - 1}`,
+      }),
+    );
+
+    expect(() => renderTokensJson(release, [])).not.toThrow();
   });
 
   it("preserves same-named token types under different parents by ID", () => {
@@ -526,9 +543,9 @@ describe("renderTokensJson", () => {
     const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
     release.release.status = "draft";
 
-    expect(() =>
-      renderTokensJson(release, resolveTokenReferences(release)),
-    ).toThrowError("A published release must have published status.");
+    expect(() => renderTokensJson(release, resolveTokenReferences(release))).toThrowError(
+      "A published release must have published status.",
+    );
   });
 
   it.each(["id", "version", "publishedAt"] as const)(
