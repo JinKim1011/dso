@@ -16,6 +16,16 @@ function tokenByName(tokens: ReturnType<typeof resolveTokenReferences>, name: st
 }
 
 describe("resolveTokenReferences", () => {
+  it("retains token type placement metadata for hierarchy generation", () => {
+    const tokens = resolveTokenReferences(generatorReleaseFixture);
+
+    expect(tokenByName(tokens, "surface")?.tokenTypeId).toBe(
+      generatorReleaseFixture.tokenTypes.find(
+        (tokenType) => tokenType.name === "surface",
+      )?.id,
+    );
+  });
+
   it("resolves color modes independently to primitive CSS aliases", () => {
     const tokens = resolveTokenReferences(generatorReleaseFixture);
 
