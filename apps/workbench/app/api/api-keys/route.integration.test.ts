@@ -92,6 +92,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "published" },
             references: [],
@@ -191,6 +192,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "published" },
             references: [],
