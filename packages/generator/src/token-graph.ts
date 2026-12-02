@@ -37,6 +37,92 @@ function assertProjectId(
   }
 }
 
+function compareTokenTypeIds(left: TokenType, right: TokenType): number {
+  return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+}
+
+export function assertValidTokenTypeHierarchy(
+  tokenTypes: readonly TokenType[],
+): void {
+  const tokenTypeById = new Map<string, TokenType>();
+
+  for (const tokenType of tokenTypes) {
+    if (tokenTypeById.has(tokenType.id)) {
+      throw new TokenGraphValidationError(
+        "duplicate-token-type",
+        `Token type "${tokenType.id}" appears more than once.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (!isCategory(tokenType.category)) {
+      throw new TokenGraphValidationError(
+        "invalid-token-category",
+        `Token type "${tokenType.id}" has an unsupported category.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (!isSupportedTokenKind(tokenType.kind)) {
+      throw new TokenGraphValidationError(
+        "invalid-token-kind",
+        `Token type "${tokenType.id}" has an unsupported kind.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    tokenTypeById.set(tokenType.id, tokenType);
+  }
+
+  for (const tokenType of [...tokenTypes].sort(compareTokenTypeIds)) {
+    if (tokenType.parentTypeId === null) continue;
+
+    const parent = tokenTypeById.get(tokenType.parentTypeId);
+
+    if (!parent) {
+      throw new TokenGraphValidationError(
+        "missing-parent-token-type",
+        `Token type "${tokenType.id}" has an unknown parent token type.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (parent.category !== tokenType.category) {
+      throw new TokenGraphValidationError(
+        "cross-category-token-type-parent",
+        `Token type "${tokenType.id}" has a parent in another category.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+  }
+
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+
+  function visit(tokenType: TokenType): void {
+    if (visiting.has(tokenType.id)) {
+      throw new TokenGraphValidationError(
+        "token-type-cycle",
+        `Token type "${tokenType.id}" belongs to a hierarchy cycle.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (visited.has(tokenType.id)) return;
+
+    visiting.add(tokenType.id);
+    if (tokenType.parentTypeId !== null) {
+      visit(tokenTypeById.get(tokenType.parentTypeId)!);
+    }
+    visiting.delete(tokenType.id);
+    visited.add(tokenType.id);
+  }
+
+  for (const tokenType of [...tokenTypes].sort(compareTokenTypeIds)) {
+    visit(tokenType);
+  }
+}
+
 export function buildTokenGraphIndex(release: PublishedReleaseResponse): TokenGraphIndex {
   const projectId = release.release.projectId;
   const tokenTypeById = new Map<string, TokenType>();
@@ -46,6 +132,8 @@ export function buildTokenGraphIndex(release: PublishedReleaseResponse): TokenGr
     string,
     Map<TokenReferenceSlot, TokenReference>
   >();
+
+  assertValidTokenTypeHierarchy(release.tokenTypes);
 
   for (const tokenType of release.tokenTypes) {
     if (tokenTypeById.has(tokenType.id)) {
