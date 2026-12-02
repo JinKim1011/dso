@@ -36,6 +36,7 @@ async function publishRelease(fixture: Awaited<ReturnType<typeof seedProject>>) 
     projectId: fixture.project.id,
     changes: [
       {
+        operation: "update" as const,
         tokenId: fixture.referencedToken.id,
         name: { before: fixture.referencedToken.name, after: "published" },
         references: [],
