@@ -20,6 +20,7 @@ import type { PoolClient } from "pg";
 
 export type SaveStagedChangesResult = {
   tokens: Token[];
+  deletedTokenIds: string[];
   references: TokenReference[];
 };
 
@@ -153,6 +154,9 @@ export async function saveStagedChanges(
 
   return {
     tokens: savedTokens.filter((token) => requestedIds.has(token.id.toLowerCase())),
+    deletedTokenIds: request.changes
+      .filter((change) => change.operation === "delete")
+      .map((change) => originalTokens.get(change.tokenId.toLowerCase())!.id),
     references: savedReferences.filter((reference) =>
       requestedIds.has(reference.referencingTokenId.toLowerCase()),
     ),
