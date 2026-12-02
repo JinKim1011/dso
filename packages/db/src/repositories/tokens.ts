@@ -56,6 +56,23 @@ export async function listTokensByProjectId(
   return result.rows.map(mapTokenRow);
 }
 
+export async function deleteToken(
+  database: Queryable,
+  projectId: string,
+  tokenId: string,
+): Promise<boolean> {
+  const result = await database.query(
+    `
+      DELETE FROM tokens
+      WHERE project_id = $1
+        AND id = $2
+    `,
+    [projectId, tokenId],
+  );
+
+  return result.rowCount === 1;
+}
+
 export async function updateToken(
   database: Queryable,
   projectId: string,
