@@ -93,9 +93,6 @@ export type TokenValue =
   | { kind: "typography" }
   | { kind: "unresolved" };
 
-export type TokenReferenceSlot =
-  "value" | "light" | "dark" | "fontSize" | "fontWeight" | "lineHeight";
-
 export type TokenReference = {
   referencingTokenId: string;
   referencedTokenId: string;
