@@ -1,6 +1,9 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { resolveTokenReferences } from "@repo/generator/reference-resolution";
-import { renderTokensJson } from "@repo/generator/tokens-json";
+import {
+  buildGeneratedTokenPayload,
+  renderTokensJson,
+} from "@repo/generator/tokens-json";
 import { describe, expect, it } from "vitest";
 import {
   generatorReleaseFixture,
@@ -196,6 +199,89 @@ describe("renderTokensJson", () => {
         }
         "
       `);
+  });
+
+  it("builds the schema 2 hierarchy payload with stable empty and child nodes", () => {
+    const payload = buildGeneratedTokenPayload(
+      generatorReleaseFixture.tokenTypes,
+      resolveTokenReferences(generatorReleaseFixture),
+    );
+
+    expect(payload).toEqual({
+      schemaVersion: generatorTokenDocumentV2Fixture.schemaVersion,
+      categories: generatorTokenDocumentV2Fixture.categories,
+    });
+  });
+
+  it("is independent of token type and resolved token ordering", () => {
+    const expected = buildGeneratedTokenPayload(
+      generatorReleaseFixture.tokenTypes,
+      resolveTokenReferences(generatorReleaseFixture),
+    );
+    const actual = buildGeneratedTokenPayload(
+      [...generatorReleaseFixture.tokenTypes].reverse(),
+      [...resolveTokenReferences(generatorReleaseFixture)].reverse(),
+    );
+
+    expect(JSON.stringify(actual)).toBe(JSON.stringify(expected));
+  });
+
+  it("preserves same-named token types under different parents by ID", () => {
+    const baseType = generatorReleaseFixture.tokenTypes.find(
+      (tokenType) => tokenType.name === "Base",
+    )!;
+    const emptyType = generatorReleaseFixture.tokenTypes.find(
+      (tokenType) => tokenType.name === "Empty",
+    )!;
+    const duplicateNameTypes = [
+      {
+        ...generatorReleaseFixture.tokenTypes[0]!,
+        id: "same-name-child-a",
+        parentTypeId: baseType.id,
+        name: "duplicate",
+        kind: "semantic" as const,
+      },
+      {
+        ...generatorReleaseFixture.tokenTypes[0]!,
+        id: "same-name-child-b",
+        parentTypeId: emptyType.id,
+        name: "duplicate",
+        kind: "semantic" as const,
+      },
+    ];
+
+    const payload = buildGeneratedTokenPayload(
+      [...generatorReleaseFixture.tokenTypes, ...duplicateNameTypes],
+      resolveTokenReferences(generatorReleaseFixture),
+    );
+    const colorRoots = payload.categories.find(
+      (category) => category.category === "color",
+    )!.tokenTypes;
+
+    expect(
+      colorRoots
+        .flatMap((root) => root.tokenTypes)
+        .filter((tokenType) => tokenType.name === "duplicate")
+        .map((tokenType) => tokenType.id),
+    ).toEqual(["same-name-child-a", "same-name-child-b"]);
+  });
+
+  it("rejects duplicate resolved tokens and token placement mismatches", () => {
+    const tokens = resolveTokenReferences(generatorReleaseFixture);
+
+    expect(() =>
+      buildGeneratedTokenPayload(generatorReleaseFixture.tokenTypes, [
+        ...tokens,
+        tokens[0]!,
+      ]),
+    ).toThrowError(`Token "${tokens[0]!.id}" appears more than once.`);
+
+    expect(() =>
+      buildGeneratedTokenPayload(generatorReleaseFixture.tokenTypes, [
+        { ...tokens[0]!, tokenTypeId: "missing-token-type" },
+        ...tokens.slice(1),
+      ]),
+    ).toThrowError("references an unknown token type");
   });
 
   it("renders the contract fixture deterministically", () => {
