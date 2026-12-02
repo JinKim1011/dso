@@ -71,12 +71,16 @@ function sameId(left: string | null, right: string | null): boolean {
   return left?.toLowerCase() === right?.toLowerCase();
 }
 
+function isCreateChange(change: StagedTokenChange): change is CreateStagedTokenChange {
+  return change.operation === "create";
+}
+
 function isUpdateChange(change: StagedTokenChange): change is UpdateStagedTokenChange {
   return change.operation === "update";
 }
 
 function applyChanges(
-  changes: readonly UpdateStagedTokenChange[],
+  changes: readonly StagedTokenChange[],
   tokenById: Map<string, Token>,
   currentReferences: Map<string, TokenReference>,
   projectId: string,
@@ -84,7 +88,28 @@ function applyChanges(
   const proposedTokens = new Map(tokenById);
   const proposedReferences = new Map(currentReferences);
 
-  for (const change of changes) {
+  for (const change of changes.filter(isDeleteChange)) {
+    proposedTokens.delete(change.tokenId.toLowerCase());
+    for (const key of proposedReferences.keys()) {
+      const reference = proposedReferences.get(key);
+      if (reference?.referencingTokenId.toLowerCase() === change.tokenId.toLowerCase()) {
+        proposedReferences.delete(key);
+      }
+    }
+  }
+
+  for (const change of changes.filter(isCreateChange)) {
+    proposedTokens.set(change.tokenId.toLowerCase(), {
+      id: change.tokenId,
+      projectId,
+      tokenTypeId: change.tokenTypeId,
+      name: change.name,
+      cssVar: null,
+      value: change.value,
+    });
+  }
+
+  for (const change of changes.filter(isUpdateChange)) {
     const token = proposedTokens.get(change.tokenId.toLowerCase())!;
     const updated: Token = {
       ...token,
@@ -92,22 +117,10 @@ function applyChanges(
       ...(change.value && { value: change.value.after }),
     };
     proposedTokens.set(token.id.toLowerCase(), updated);
+  }
 
-    for (const reference of change.references) {
-      const key = referenceKey(token.id, reference.slot);
-      if (reference.afterTokenId === null) {
-        proposedReferences.delete(key);
-        continue;
-      }
-
-      const target = tokenById.get(reference.afterTokenId.toLowerCase());
-      proposedReferences.set(key, {
-        projectId,
-        referencingTokenId: token.id,
-        referencedTokenId: target?.id ?? reference.afterTokenId.toLowerCase(),
-        slot: reference.slot,
-      });
-    }
+  for (const change of changes) {
+    applyReferenceChanges(proposedReferences, proposedTokens, change, projectId);
   }
 
   return {
