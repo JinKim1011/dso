@@ -1,4 +1,5 @@
 import type { TokenType } from "@repo/contracts/type";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { validateTokenTypeHierarchy } from "@repo/contracts/validation/token-type-hierarchy";
 import { describe, expect, it } from "vitest";
 
@@ -115,5 +116,20 @@ describe("validateTokenTypeHierarchy", () => {
     );
 
     expect(errors.some((error) => error.code === "cycle")).toBe(true);
+  });
+
+  it("accepts the maximum hierarchy depth and rejects the next level", () => {
+    const types = Array.from(
+      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 2 },
+      (_, index) => tokenType(`type-${index}`, index === 0 ? null : `type-${index - 1}`),
+    );
+
+    expect(validateTokenTypeHierarchy(types.slice(0, -1), projectId)).toEqual([]);
+    expect(validateTokenTypeHierarchy(types, projectId)).toContainEqual(
+      expect.objectContaining({
+        code: "depth-limit",
+        tokenTypeId: `type-${CONTRACT_LIMITS.tokenTypeHierarchyDepth + 1}`,
+      }),
+    );
   });
 });
