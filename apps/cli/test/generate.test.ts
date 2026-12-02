@@ -39,7 +39,7 @@ function dependencies(): GenerateDependencies {
     loadConfiguration: vi.fn().mockReturnValue(configuration()),
     readCache: vi.fn().mockResolvedValue(envelope),
     generate: vi.fn().mockReturnValue({
-      tokensJson: '{"schemaVersion":1}\n',
+      tokensJson: '{"schemaVersion":2,"categories":[]}\n',
       tokensCss: ":root {}\n",
     }),
     install: vi.fn().mockResolvedValue(undefined),
@@ -69,7 +69,7 @@ describe("generate command", () => {
       outputPath: "/workspace/output",
       force: true,
       contents: {
-        tokensJson: '{"schemaVersion":1}\n',
+        tokensJson: '{"schemaVersion":2,"categories":[]}\n',
         tokensCss: ":root {}\n",
       },
     });
