@@ -2,6 +2,7 @@ import type {
   TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token-graph";
+import type { StagedImpactGroup } from "@/features/tokens/model/staged/staged-change";
 import {
   clearPersistedPendingPublish,
   persistPendingPublish,
@@ -34,6 +35,7 @@ import {
 export type StagedModels = {
   baseModel: TokenGraphViewModel;
   draftModel: TokenGraphViewModel;
+  impactGroups: StagedImpactGroup[];
 };
 
 type UseStagedManifestActionsProps = {
@@ -64,6 +66,7 @@ export function useStagedActions({
     requestBaseBody: string;
     submittedBaseModel: TokenGraphViewModel;
     submittedDraftModel: TokenGraphViewModel;
+    impactGroups: StagedImpactGroup[];
   } | null>(null);
 
   useEffect(() => {
@@ -81,6 +84,7 @@ export function useStagedActions({
       requestBaseBody: restoredPendingPublish.requestBaseBody,
       submittedBaseModel: restoredPendingPublish.submittedBaseModel,
       submittedDraftModel: restoredPendingPublish.submittedDraftModel,
+      impactGroups: restoredPendingPublish.impactGroups,
     };
 
     setOutcomeUnknown(true);
