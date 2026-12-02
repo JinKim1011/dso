@@ -172,7 +172,25 @@ export function renderTokensJson(
   release: PublishedReleaseResponse,
   resolvedTokens: readonly GeneratedToken[],
 ): string {
-  if (release.release.publishedAt === null) {
+  if (release.release.status !== "published") {
+    throw new TokensJsonRenderError("A published release must have published status.");
+  }
+
+  if (
+    typeof release.release.id !== "string" ||
+    release.release.id.length === 0 ||
+    typeof release.release.version !== "string" ||
+    release.release.version.length === 0
+  ) {
+    throw new TokensJsonRenderError(
+      "A published release must have an id and version.",
+    );
+  }
+
+  if (
+    typeof release.release.publishedAt !== "string" ||
+    release.release.publishedAt.length === 0
+  ) {
     throw new TokensJsonRenderError("A published release must have a publishedAt.");
   }
 
