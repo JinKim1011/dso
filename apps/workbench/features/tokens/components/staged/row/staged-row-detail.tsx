@@ -12,8 +12,8 @@ type StagedRowDetailProps = {
   id: string;
   beforeName: string;
   afterName: string;
-  before: TokenValueViewModel;
-  after: TokenValueViewModel;
+  before?: TokenValueViewModel;
+  after?: TokenValueViewModel;
   references: ReferenceChange[];
   baseModel: TokenGraphViewModel;
   draftModel: TokenGraphViewModel;
