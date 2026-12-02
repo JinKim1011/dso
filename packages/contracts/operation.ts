@@ -188,7 +188,13 @@ type ApiFailureResponse = {
 };
 
 export type SaveStagedChangesResponse =
-  { ok: true; tokens: Token[]; references: TokenReference[] } | ApiFailureResponse;
+  | {
+      ok: true;
+      tokens: Token[];
+      deletedTokenIds: string[];
+      references: TokenReference[];
+    }
+  | ApiFailureResponse;
 
 export type PublishStagedChangesResult = {
   release: Release;
