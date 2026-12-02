@@ -67,8 +67,12 @@ function sameId(left: string | null, right: string | null): boolean {
   return left?.toLowerCase() === right?.toLowerCase();
 }
 
+function isUpdateChange(change: StagedTokenChange): change is UpdateStagedTokenChange {
+  return change.operation === "update";
+}
+
 function applyChanges(
-  request: SaveStagedChangesRequest,
+  changes: readonly UpdateStagedTokenChange[],
   tokenById: Map<string, Token>,
   currentReferences: Map<string, TokenReference>,
   projectId: string,
@@ -76,7 +80,7 @@ function applyChanges(
   const proposedTokens = new Map(tokenById);
   const proposedReferences = new Map(currentReferences);
 
-  for (const change of request.changes) {
+  for (const change of changes) {
     const token = proposedTokens.get(change.tokenId.toLowerCase())!;
     const updated: Token = {
       ...token,
@@ -133,7 +137,9 @@ export function validateSaveStagedChanges(
     currentReferences.set(key, reference);
   }
 
-  for (const change of request.changes) {
+  const updateChanges = request.changes.filter(isUpdateChange);
+
+  for (const change of updateChanges) {
     const token = tokenById.get(change.tokenId.toLowerCase());
     if (!token) {
       issues.push({
@@ -185,12 +191,17 @@ export function validateSaveStagedChanges(
 
   if (issues.length > 0) return { success: false, issues };
 
-  const proposedState = applyChanges(request, tokenById, currentReferences, projectId);
+  const proposedState = applyChanges(
+    updateChanges,
+    tokenById,
+    currentReferences,
+    projectId,
+  );
   const finalTokens = Array.from(proposedState.tokens.values());
   const finalReferences = proposedState.references;
 
   const renamedTokenIds = new Set(
-    request.changes
+    updateChanges
       .filter((change) => change.name)
       .map((change) => change.tokenId.toLowerCase()),
   );
@@ -237,7 +248,7 @@ export function validateSaveStagedChanges(
     }
   }
 
-  for (const change of request.changes) {
+  for (const change of updateChanges) {
     const token = proposedState.tokens.get(change.tokenId.toLowerCase())!;
     const tokenType = typeById.get(token.tokenTypeId.toLowerCase());
     if (!tokenType) {
