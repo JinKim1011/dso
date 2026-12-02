@@ -1,4 +1,5 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
+import { TokensJsonRenderError } from "@repo/generator/errors";
 import { resolveTokenReferences } from "@repo/generator/reference-resolution";
 import {
   buildGeneratedTokenPayload,
@@ -213,6 +214,19 @@ describe("renderTokensJson", () => {
     });
   });
 
+  it("builds preview payload without release metadata", () => {
+    const payload = buildGeneratedTokenPayload(
+      generatorReleaseFixture.tokenTypes,
+      resolveTokenReferences(generatorReleaseFixture),
+    );
+
+    expect(payload).not.toHaveProperty("release");
+    expect(payload).toEqual({
+      schemaVersion: 2,
+      categories: generatorTokenDocumentV2Fixture.categories,
+    });
+  });
+
   it("is independent of token type and resolved token ordering", () => {
     const expected = buildGeneratedTokenPayload(
       generatorReleaseFixture.tokenTypes,
@@ -292,111 +306,169 @@ describe("renderTokensJson", () => {
 
     expect(output).toMatchInlineSnapshot(`
       "{
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "release": {
           "id": "00000000-0000-4000-8000-000000000020",
           "version": "1",
           "publishedAt": "2026-11-20T10:05:00.000Z"
         },
-        "tokens": [
+        "categories": [
           {
-            "id": "00000000-0000-4000-8000-000000000201",
-            "name": "neutral-0",
-            "cssVar": "--base-neutral-0",
             "category": "color",
-            "type": "Base",
-            "kind": "primitive",
-            "value": {
-              "kind": "single",
-              "value": "oklch(98.5% 0 0)"
-            }
+            "tokenTypes": [
+              {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "parentTypeId": null,
+                "name": "Base",
+                "kind": "primitive",
+                "tokens": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000201",
+                    "name": "neutral-0",
+                    "cssVar": "--base-neutral-0",
+                    "value": {
+                      "kind": "single",
+                      "value": "oklch(98.5% 0 0)"
+                    }
+                  },
+                  {
+                    "id": "00000000-0000-4000-8000-000000000202",
+                    "name": "neutral-900",
+                    "cssVar": "--base-neutral-900",
+                    "value": {
+                      "kind": "single",
+                      "value": "oklch(14.5% 0 0)"
+                    }
+                  }
+                ],
+                "tokenTypes": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000102",
+                    "parentTypeId": "00000000-0000-4000-8000-000000000101",
+                    "name": "surface",
+                    "kind": "semantic",
+                    "tokens": [
+                      {
+                        "id": "00000000-0000-4000-8000-000000000206",
+                        "name": "surface",
+                        "cssVar": "--color-surface",
+                        "value": {
+                          "kind": "modes",
+                          "light": "var(--base-neutral-0)",
+                          "dark": "var(--base-neutral-900)"
+                        }
+                      },
+                      {
+                        "id": "00000000-0000-4000-8000-000000000207",
+                        "name": "surface-light-only",
+                        "cssVar": "--color-surface-light-only",
+                        "value": {
+                          "kind": "modes",
+                          "light": "var(--base-neutral-0)"
+                        }
+                      }
+                    ],
+                    "tokenTypes": [
+                      {
+                        "id": "00000000-0000-4000-8000-000000000108",
+                        "parentTypeId": "00000000-0000-4000-8000-000000000102",
+                        "name": "interactive",
+                        "kind": "semantic",
+                        "tokens": [],
+                        "tokenTypes": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000107",
+                "parentTypeId": null,
+                "name": "Empty",
+                "kind": "primitive",
+                "tokens": [],
+                "tokenTypes": []
+              }
+            ]
           },
           {
-            "id": "00000000-0000-4000-8000-000000000202",
-            "name": "neutral-900",
-            "cssVar": "--base-neutral-900",
-            "category": "color",
-            "type": "Base",
-            "kind": "primitive",
-            "value": {
-              "kind": "single",
-              "value": "oklch(14.5% 0 0)"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000203",
-            "name": "title",
-            "cssVar": "--text-title",
             "category": "typography",
-            "type": "font-size",
-            "kind": "primitive",
-            "value": {
-              "kind": "single",
-              "value": "1.125rem"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000204",
-            "name": "bold",
-            "cssVar": "--font-bold",
-            "category": "typography",
-            "type": "font-weight",
-            "kind": "primitive",
-            "value": {
-              "kind": "single",
-              "value": "700"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000205",
-            "name": "tight",
-            "cssVar": "--leading-tight",
-            "category": "typography",
-            "type": "line-height",
-            "kind": "primitive",
-            "value": {
-              "kind": "single",
-              "value": "1.3"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000206",
-            "name": "surface",
-            "cssVar": "--color-surface",
-            "category": "color",
-            "type": "surface",
-            "kind": "semantic",
-            "value": {
-              "kind": "modes",
-              "light": "var(--base-neutral-0)",
-              "dark": "var(--base-neutral-900)"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000207",
-            "name": "surface-light-only",
-            "cssVar": "--color-surface-light-only",
-            "category": "color",
-            "type": "surface",
-            "kind": "semantic",
-            "value": {
-              "kind": "modes",
-              "light": "var(--base-neutral-0)"
-            }
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000208",
-            "name": "heading-strong",
-            "cssVar": null,
-            "category": "typography",
-            "type": "typography",
-            "kind": "semantic",
-            "value": {
-              "kind": "typography",
-              "fontSize": "var(--text-title)",
-              "fontWeight": "var(--font-bold)",
-              "lineHeight": "var(--leading-tight)"
-            }
+            "tokenTypes": [
+              {
+                "id": "00000000-0000-4000-8000-000000000103",
+                "parentTypeId": null,
+                "name": "font-size",
+                "kind": "primitive",
+                "tokens": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000203",
+                    "name": "title",
+                    "cssVar": "--text-title",
+                    "value": {
+                      "kind": "single",
+                      "value": "1.125rem"
+                    }
+                  }
+                ],
+                "tokenTypes": []
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000104",
+                "parentTypeId": null,
+                "name": "font-weight",
+                "kind": "primitive",
+                "tokens": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000204",
+                    "name": "bold",
+                    "cssVar": "--font-bold",
+                    "value": {
+                      "kind": "single",
+                      "value": "700"
+                    }
+                  }
+                ],
+                "tokenTypes": []
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000105",
+                "parentTypeId": null,
+                "name": "line-height",
+                "kind": "primitive",
+                "tokens": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000205",
+                    "name": "tight",
+                    "cssVar": "--leading-tight",
+                    "value": {
+                      "kind": "single",
+                      "value": "1.3"
+                    }
+                  }
+                ],
+                "tokenTypes": []
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000106",
+                "parentTypeId": null,
+                "name": "typography",
+                "kind": "semantic",
+                "tokens": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000208",
+                    "name": "heading-strong",
+                    "cssVar": null,
+                    "value": {
+                      "kind": "typography",
+                      "fontSize": "var(--text-title)",
+                      "fontWeight": "var(--font-bold)",
+                      "lineHeight": "var(--leading-tight)"
+                    }
+                  }
+                ],
+                "tokenTypes": []
+              }
+            ]
           }
         ]
       }
@@ -423,6 +495,31 @@ describe("renderTokensJson", () => {
 
     expect(actual).toBe(expected);
   });
+
+  it("rejects draft releases during published rendering", () => {
+    const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
+    release.release.status = "draft";
+
+    expect(() =>
+      renderTokensJson(release, resolveTokenReferences(release)),
+    ).toThrowError("A published release must have published status.");
+  });
+
+  it.each(["id", "version", "publishedAt"] as const)(
+    "rejects missing published release %s",
+    (field) => {
+      const release = structuredClone(
+        generatorReleaseFixture,
+      ) as unknown as PublishedReleaseResponse & {
+        release: Record<string, unknown>;
+      };
+      delete release.release[field];
+
+      expect(() =>
+        renderTokensJson(release, resolveTokenReferences(release)),
+      ).toThrowError(TokensJsonRenderError);
+    },
+  );
 
   it("is independent of legacy cssVar fields in the release", () => {
     const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
