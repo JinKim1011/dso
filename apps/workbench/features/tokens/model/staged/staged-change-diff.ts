@@ -56,6 +56,7 @@ export function buildStagedTokenChange(
   }
 
   const change: StagedTokenChange = {
+    operation: "update",
     tokenId: before.id,
     references,
   };
