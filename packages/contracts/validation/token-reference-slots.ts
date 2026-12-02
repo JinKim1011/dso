@@ -1,14 +1,12 @@
-import type { Token, TokenReferenceSlot, TokenType } from "@repo/contracts/type";
+import type { Token, TokenType } from "@repo/contracts/type";
+import {
+  TOKEN_REFERENCE_SLOTS,
+  type TokenReferenceSlot,
+} from "@repo/contracts/validation/enum";
 import { hasTokenValueKind } from "@repo/contracts/validation/token-value";
 
-export const tokenReferenceSlots: readonly TokenReferenceSlot[] = [
-  "value",
-  "light",
-  "dark",
-  "fontSize",
-  "fontWeight",
-  "lineHeight",
-];
+export const tokenReferenceSlots: readonly TokenReferenceSlot[] =
+  TOKEN_REFERENCE_SLOTS;
 
 function supportedSlotsForCategory(category: string): readonly TokenReferenceSlot[] {
   switch (category) {
