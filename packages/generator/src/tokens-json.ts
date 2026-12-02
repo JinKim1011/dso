@@ -8,7 +8,7 @@ import {
   LEGACY_GENERATED_TOKEN_SCHEMA_VERSION,
   type GeneratedModeTokenValue,
   type GeneratedToken,
-  type GeneratedTokenDocumentV1,
+  type GeneratedTokenDocumentV2,
   type GeneratedTokenPayloadV2,
   type GeneratedTokenType,
   type GeneratedTokenValue,
@@ -176,14 +176,15 @@ export function renderTokensJson(
     throw new TokensJsonRenderError("A published release must have a publishedAt.");
   }
 
-  const document: GeneratedTokenDocumentV1 = {
-    schemaVersion: LEGACY_GENERATED_TOKEN_SCHEMA_VERSION,
+  const payload = buildGeneratedTokenPayload(release.tokenTypes, resolvedTokens);
+  const document: GeneratedTokenDocumentV2 = {
+    schemaVersion: payload.schemaVersion,
     release: {
       id: release.release.id,
       version: release.release.version,
       publishedAt: release.release.publishedAt,
     },
-    tokens: [...resolvedTokens].sort(compareTokenIds).map(normalizeToken),
+    categories: payload.categories,
   };
 
   return `${JSON.stringify(document, null, 2)}\n`;
