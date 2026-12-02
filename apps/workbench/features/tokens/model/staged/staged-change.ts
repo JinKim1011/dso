@@ -17,13 +17,16 @@ export type StagedImpactGroup = {
 };
 
 export type ChangedRow = {
+  operation: StagedChangeOperation;
   rowId: string;
   nameBefore: string;
   nameAfter: string;
   category: string;
-  kind: string;
+  kind: TokenKind;
   tokenType: string;
-  before: TokenValueViewModel;
-  after: TokenValueViewModel;
+  tokenTypeId: string;
+  before?: TokenValueViewModel;
+  after?: TokenValueViewModel;
   change: StagedTokenChange;
+  impactGroupId?: string;
 };
