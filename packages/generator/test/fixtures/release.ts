@@ -1,4 +1,5 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
+import type { GeneratedTokenDocumentV2 } from "@repo/generator/types";
 
 const projectId = "00000000-0000-4000-8000-000000000010";
 
@@ -6,6 +7,8 @@ const ids = {
   release: "00000000-0000-4000-8000-000000000020",
   primitiveColorType: "00000000-0000-4000-8000-000000000101",
   semanticColorType: "00000000-0000-4000-8000-000000000102",
+  emptyColorType: "00000000-0000-4000-8000-000000000107",
+  nestedEmptyColorType: "00000000-0000-4000-8000-000000000108",
   primitiveFontSizeType: "00000000-0000-4000-8000-000000000103",
   primitiveFontWeightType: "00000000-0000-4000-8000-000000000104",
   primitiveLineHeightType: "00000000-0000-4000-8000-000000000105",
@@ -36,6 +39,22 @@ const tokenTypes = [
     parentTypeId: ids.primitiveColorType,
     category: "color",
     name: "surface",
+    kind: "semantic",
+  },
+  {
+    id: ids.emptyColorType,
+    projectId,
+    parentTypeId: null,
+    category: "color",
+    name: "Empty",
+    kind: "primitive",
+  },
+  {
+    id: ids.nestedEmptyColorType,
+    projectId,
+    parentTypeId: ids.semanticColorType,
+    category: "color",
+    name: "interactive",
     kind: "semantic",
   },
   {
@@ -207,3 +226,171 @@ export const unresolvedGeneratorReleaseFixture = {
     },
   ],
 } satisfies PublishedReleaseResponse;
+
+export const generatorTokenDocumentV2Fixture = {
+  schemaVersion: 2,
+  release: {
+    id: ids.release,
+    version: "1",
+    publishedAt: "2026-11-20T10:05:00.000Z",
+  },
+  categories: [
+    {
+      category: "color",
+      tokenTypes: [
+        {
+          id: ids.primitiveColorType,
+          parentTypeId: null,
+          name: "Base",
+          kind: "primitive",
+          tokens: [
+            {
+              id: ids.neutral0,
+              name: "neutral-0",
+              cssVar: "--base-neutral-0",
+              value: {
+                kind: "single",
+                value: "oklch(98.5% 0 0)",
+              },
+            },
+            {
+              id: ids.neutral900,
+              name: "neutral-900",
+              cssVar: "--base-neutral-900",
+              value: {
+                kind: "single",
+                value: "oklch(14.5% 0 0)",
+              },
+            },
+          ],
+          tokenTypes: [
+            {
+              id: ids.semanticColorType,
+              parentTypeId: ids.primitiveColorType,
+              name: "surface",
+              kind: "semantic",
+              tokens: [
+                {
+                  id: ids.surface,
+                  name: "surface",
+                  cssVar: "--color-surface",
+                  value: {
+                    kind: "modes",
+                    light: "var(--base-neutral-0)",
+                    dark: "var(--base-neutral-900)",
+                  },
+                },
+                {
+                  id: ids.surfaceLightOnly,
+                  name: "surface-light-only",
+                  cssVar: "--color-surface-light-only",
+                  value: {
+                    kind: "modes",
+                    light: "var(--base-neutral-0)",
+                  },
+                },
+              ],
+              tokenTypes: [
+                {
+                  id: ids.nestedEmptyColorType,
+                  parentTypeId: ids.semanticColorType,
+                  name: "interactive",
+                  kind: "semantic",
+                  tokens: [],
+                  tokenTypes: [],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: ids.emptyColorType,
+          parentTypeId: null,
+          name: "Empty",
+          kind: "primitive",
+          tokens: [],
+          tokenTypes: [],
+        },
+      ],
+    },
+    {
+      category: "typography",
+      tokenTypes: [
+        {
+          id: ids.primitiveFontSizeType,
+          parentTypeId: null,
+          name: "font-size",
+          kind: "primitive",
+          tokens: [
+            {
+              id: ids.fontSizeTitle,
+              name: "title",
+              cssVar: "--text-title",
+              value: {
+                kind: "single",
+                value: "1.125rem",
+              },
+            },
+          ],
+          tokenTypes: [],
+        },
+        {
+          id: ids.primitiveFontWeightType,
+          parentTypeId: null,
+          name: "font-weight",
+          kind: "primitive",
+          tokens: [
+            {
+              id: ids.fontWeightBold,
+              name: "bold",
+              cssVar: "--font-bold",
+              value: {
+                kind: "single",
+                value: "700",
+              },
+            },
+          ],
+          tokenTypes: [],
+        },
+        {
+          id: ids.primitiveLineHeightType,
+          parentTypeId: null,
+          name: "line-height",
+          kind: "primitive",
+          tokens: [
+            {
+              id: ids.lineHeightTight,
+              name: "tight",
+              cssVar: "--leading-tight",
+              value: {
+                kind: "single",
+                value: "1.3",
+              },
+            },
+          ],
+          tokenTypes: [],
+        },
+        {
+          id: ids.semanticTypographyType,
+          parentTypeId: null,
+          name: "typography",
+          kind: "semantic",
+          tokens: [
+            {
+              id: ids.headingStrong,
+              name: "heading-strong",
+              cssVar: null,
+              value: {
+                kind: "typography",
+                fontSize: "var(--text-title)",
+                fontWeight: "var(--font-bold)",
+                lineHeight: "var(--leading-tight)",
+              },
+            },
+          ],
+          tokenTypes: [],
+        },
+      ],
+    },
+  ],
+} satisfies GeneratedTokenDocumentV2;
