@@ -6,7 +6,10 @@ import {
   StagedContextProvider,
   useStagedContext,
 } from "@/features/tokens/state/staged-context";
-import { persistDraftModel } from "@/features/tokens/state/staged-draft-storage";
+import {
+  loadPersistedPendingPublish,
+  persistDraftModel,
+} from "@/features/tokens/state/staged-draft-storage";
 import { findRowById } from "@/features/tokens/state/staged-graph-model";
 import { StagedView } from "@/features/tokens/views/staged/staged-view";
 import type { PublishStagedChangesRequest } from "@repo/contracts/operation";
@@ -479,9 +482,7 @@ describe("staged save reconciliation", () => {
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
       if (outcome === "success") {
         expect(screen.getByText("Base: sent")).toBeInTheDocument();
-        expect(successToast).toHaveBeenCalledWith(
-          "Staged changes pushed successfully",
-        );
+        expect(successToast).toHaveBeenCalledWith("Staged changes pushed successfully");
       } else {
         expect(screen.getByRole("alert")).toHaveTextContent("Push failed");
       }
@@ -691,6 +692,33 @@ describe("staged save reconciliation", () => {
     ).toMatchObject({ name: { before: surface.name, after: "submitted" } });
     expect(findRowById(restored.result.current.draftModel, surface.id)?.name).toBe(
       "later edit",
+    );
+  });
+
+  it("rejects contract-incompatible pending publish data", () => {
+    const requestId = crypto.randomUUID();
+    localStorage.setItem(
+      "dso-workbench-pending-publish:" + projectId.toLowerCase(),
+      JSON.stringify({
+        version: 1,
+        projectId,
+        requestId,
+        requestBody: JSON.stringify({
+          requestId,
+          projectId,
+          changes: [{ tokenId: surface.id, references: [] }],
+        }),
+        requestBaseBody: JSON.stringify({
+          projectId,
+          changes: [{ tokenId: surface.id, references: [] }],
+        }),
+        submittedBaseModel: base,
+        submittedDraftModel: base,
+      }),
+    );
+
+    expect(() => loadPersistedPendingPublish(projectId)).toThrow(
+      "Failed to load pending publish from local storage.",
     );
   });
 
