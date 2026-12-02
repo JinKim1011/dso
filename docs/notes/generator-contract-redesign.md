@@ -234,6 +234,8 @@ renderTokensJson(
 
 `ResolvedGeneratedToken` retains `tokenTypeId` as internal placement metadata in addition to the resolved generated token fields. `tokenTypeId` is not emitted in `GeneratedNestedToken`.
 
+Token type hierarchy depth is limited to 100 parent edges, with a root type at depth 0. Mutation validation, publication, signed-envelope parsing, and generation enforce the same limit. This keeps hierarchy construction and JSON serialization below recursive stack limits. Existing signed releases beyond the limit remain unchanged and are rejected during parsing or generation with an explicit hierarchy validation error.
+
 `buildGeneratedTokenDocument` is the preview-safe core. It builds the hierarchy and normalized token payload without release metadata. `renderTokensJson` adds release metadata and serializes the published artifact.
 
 The exact helper name may change during implementation, but the separation is required.
