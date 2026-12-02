@@ -5,6 +5,10 @@ import type {
   TokenReferenceSlot,
   TokenType,
 } from "@repo/contracts/type";
+import {
+  isCategory,
+  isSupportedTokenKind,
+} from "@repo/contracts/validation/enum";
 import { isCompatibleReferencedType } from "@repo/contracts/validation/token-reference-compatibility";
 import { supportsTokenReferenceSlot } from "@repo/contracts/validation/token-reference-slots";
 import { TokenGraphValidationError } from "@repo/generator/errors";
@@ -136,14 +140,6 @@ export function buildTokenGraphIndex(release: PublishedReleaseResponse): TokenGr
   assertValidTokenTypeHierarchy(release.tokenTypes);
 
   for (const tokenType of release.tokenTypes) {
-    if (tokenTypeById.has(tokenType.id)) {
-      throw new TokenGraphValidationError(
-        "duplicate-token-type",
-        `Token type "${tokenType.id}" appears more than once.`,
-        { tokenTypeId: tokenType.id },
-      );
-    }
-
     assertProjectId(tokenType.projectId, projectId, {
       tokenTypeId: tokenType.id,
     });
