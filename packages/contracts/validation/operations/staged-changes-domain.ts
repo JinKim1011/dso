@@ -1,4 +1,8 @@
-import type { SaveStagedChangesRequest } from "@repo/contracts/operation";
+import type {
+  SaveStagedChangesRequest,
+  StagedTokenChange,
+  UpdateStagedTokenChange,
+} from "@repo/contracts/operation";
 import type {
   Token,
   TokenReference,
@@ -118,6 +122,24 @@ export function validateSaveStagedChanges(
   tokenTypes: readonly TokenType[],
   references: readonly TokenReference[],
 ): StagedChangesDomainResult {
+  const unsupportedOperation = request.changes.find(
+    (change) => change.operation !== "update",
+  );
+
+  if (unsupportedOperation) {
+    return {
+      success: false,
+      issues: [
+        {
+          code: "invalid-value",
+          tokenId: unsupportedOperation.tokenId,
+          field: "operation",
+          message: `Operation "${unsupportedOperation.operation}" is not implemented.`,
+        },
+      ],
+    };
+  }
+
   const issues: StagedChangesDomainIssue[] = [];
   const projectId = request.projectId.toLowerCase();
   const tokenById = new Map(tokens.map((token) => [token.id.toLowerCase(), token]));
