@@ -52,6 +52,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: duplicate.name },
             references: [],
@@ -112,12 +113,14 @@ describe("staged changes service", () => {
       projectId: fixture.project.id.toUpperCase(),
       changes: [
         {
+          operation: "update" as const,
           tokenId: primitive.id.toUpperCase(),
           name: { before: primitive.name, after: "updated" },
           value: { before: primitive.value, after: { kind: "single", value: "#123" } },
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           references: [
             {
@@ -193,12 +196,14 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: primitive.id.toUpperCase(),
           name: { before: primitive.name, after: "renamed" },
           value: { before: primitive.value, after: primitive.value },
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           name: { before: semantic.name, after: semantic.name },
           value: { before: semantic.value, after: semantic.value },
@@ -230,6 +235,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: token.id,
           value: { before: token.value, after: { kind: "single", value: "#123" } },
           references: [],
@@ -263,6 +269,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             { slot: "light", beforeTokenId: target.id, afterTokenId: replacement.id },
@@ -283,6 +290,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             references: [
               { slot: "light", beforeTokenId: target.id, afterTokenId: target.id },
@@ -304,6 +312,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             { slot: "light", beforeTokenId: replacement.id, afterTokenId: null },
@@ -332,11 +341,13 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "not-saved" },
             references: [],
           },
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             name: { before: "stale", after: "also-not-saved" },
             references: [],
@@ -366,6 +377,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             value: {
               before: fixture.referencedToken.value,
@@ -394,6 +406,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             name: { before: fixture.referencingToken.name, after: "not-saved" },
             references: [],
@@ -413,6 +426,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencedToken.id,
           value: {
             before: { kind: "single", value: "var(--old)" },
@@ -421,6 +435,7 @@ describe("staged changes service", () => {
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           name: { before: fixture.referencingToken.name, after: "saved-together" },
           references: [],
@@ -448,6 +463,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "new-name" },
             references: [],
@@ -467,6 +483,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             {
@@ -493,6 +510,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: other.referencedToken.id,
             name: { before: other.referencedToken.name, after: "not-saved" },
             references: [],
@@ -505,6 +523,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             references: [
               {
@@ -544,6 +563,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: token.name },
             references: [{ slot: "light", beforeTokenId: null, afterTokenId: null }],
@@ -561,6 +581,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencedToken.id,
           value: {
             before: fixture.referencedToken.value,
@@ -569,6 +590,7 @@ describe("staged changes service", () => {
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: token.id,
           references: [
             {
@@ -587,6 +609,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: "stale", after: "stale" },
             references: [],
@@ -626,11 +649,13 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: fixture.referencedToken.name, after: "not-saved" },
               references: [],
             },
             {
+              operation: "update" as const,
               tokenId: fixture.referencingToken.id,
               references: [
                 {
@@ -672,11 +697,13 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: fixture.referencedToken.name, after: "first-write" },
               references: [],
             },
             {
+              operation: "update" as const,
               tokenId: fixture.referencingToken.id,
               name: { before: fixture.referencingToken.name, after: "force-failure" },
               references: [],
@@ -700,7 +727,12 @@ describe("staged changes service", () => {
       saveStagedChanges(database, fixture.context, {
         projectId: fixture.project.id,
         changes: [
-          { tokenId: token.id, name: { before: token.name, after }, references: [] },
+          {
+            operation: "update" as const,
+            tokenId: token.id,
+            name: { before: token.name, after },
+            references: [],
+          },
         ],
       });
     const results = await Promise.allSettled([save("first"), save("second")]);
@@ -721,6 +753,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: "renamed" },
             references: [],
@@ -731,6 +764,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             value: { before: token.value, after: { kind: "single", value: "#123" } },
             references: [],
@@ -767,6 +801,7 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: reference.referencingTokenId,
               references: [
                 {
