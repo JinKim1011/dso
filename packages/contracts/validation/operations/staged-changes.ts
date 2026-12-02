@@ -1,8 +1,11 @@
 import type {
+  CreateStagedTokenChange,
+  DeleteStagedTokenChange,
   PublishStagedChangesRequest,
   ReferenceChange,
   SaveStagedChangesRequest,
   StagedTokenChange,
+  UpdateStagedTokenChange,
 } from "@repo/contracts/operation";
 import type { TokenValue } from "@repo/contracts/type";
 import {
@@ -29,7 +32,25 @@ const REQUEST_FIELDS = [
 
 const PUBLISH_REQUEST_FIELDS = ["requestId", ...REQUEST_FIELDS] as const;
 
-const TOKEN_CHANGE_FIELDS = [
+const CREATE_TOKEN_CHANGE_FIELDS = [
+  "operation",
+  "tokenId",
+  "tokenTypeId",
+  "name",
+  "value",
+  "references",
+] as const satisfies readonly (keyof CreateStagedTokenChange)[];
+
+const UPDATE_TOKEN_CHANGE_FIELDS = [
+  "operation",
+  "tokenId",
+  "name",
+  "value",
+  "references",
+] as const satisfies readonly (keyof UpdateStagedTokenChange)[];
+
+const DELETE_TOKEN_CHANGE_FIELDS = [
+  "operation",
   "tokenId",
   "name",
   "value",
@@ -258,6 +279,74 @@ function parseUpdateTokenChange(
       references: references.value,
     },
   };
+}
+
+function parseDeleteTokenChange(
+  input: unknown,
+  path: string,
+): ValidationResult<DeleteStagedTokenChange> {
+  if (!isRecord(input)) return invalidObject(path);
+
+  const issues = collectUnknownFields(input, DELETE_TOKEN_CHANGE_FIELDS, path);
+  const idIssue = validateUuidField(input.tokenId, `${path}.tokenId`);
+  if (idIssue) issues.push(idIssue);
+
+  const name = parseName(input.name, `${path}.name`);
+  if (!name.success) issues.push(...name.issues);
+
+  const value = parseTokenValue(input.value, `${path}.value`);
+  if (!value.success) issues.push(...value.issues);
+
+  const references = parseReferences(input.references, `${path}.references`, "delete");
+  if (!references.success) issues.push(...references.issues);
+
+  if (
+    issues.length > 0 ||
+    typeof input.tokenId !== "string" ||
+    !name.success ||
+    !value.success ||
+    !references.success
+  ) {
+    return { success: false, issues };
+  }
+
+  return {
+    success: true,
+    value: {
+      operation: "delete",
+      tokenId: input.tokenId,
+      name: name.value,
+      value: value.value,
+      references: references.value,
+    },
+  };
+}
+
+function parseTokenChange(
+  input: unknown,
+  path: string,
+): ValidationResult<StagedTokenChange> {
+  if (!isRecord(input)) return invalidObject(path);
+
+  switch (input.operation) {
+    case "create":
+      return parseCreateTokenChange(input, path);
+    case "update":
+      return parseUpdateTokenChange(input, path);
+    case "delete":
+      return parseDeleteTokenChange(input, path);
+    default:
+      return {
+        success: false,
+        issues: [
+          {
+            field: `${path}.operation`,
+            code: "unsupported-value",
+            message: `${path}.operation must be one of: create, update, delete.`,
+          },
+        ],
+      };
+  }
 }
 
 export function parseSaveStagedChangesRequest(
