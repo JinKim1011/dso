@@ -46,6 +46,7 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: primitive.id,
             name: { before: primitive.name, after: "idempotent-name" },
             references: [],
@@ -74,6 +75,7 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: primitive.id,
             name: { before: primitive.name, after: "first-name" },
             references: [],
@@ -87,6 +89,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: primitive.id,
               name: { before: "first-name", after: "different-name" },
               references: [],
@@ -105,6 +108,7 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: primitive.id,
             name: { before: primitive.name, after: "stored-response-name" },
             references: [],
@@ -134,6 +138,7 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: primitive.id,
             name: { before: primitive.name, after: "concurrent-name" },
             references: [],
@@ -164,11 +169,13 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id.toUpperCase(),
         changes: [
           {
+            operation: "update" as const,
             tokenId: primitive.id,
             name: { before: primitive.name, after: "published-name" },
             references: [],
           },
           {
+            operation: "update" as const,
             tokenId: semantic.id,
             references: [
               { slot: "light", beforeTokenId: null, afterTokenId: primitive.id },
@@ -234,6 +241,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: token.id,
               name: { before: token.name, after: "renamed" },
               references: [],
@@ -245,6 +253,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: token.id,
               value: { before: token.value, after: { kind: "single", value: "#123" } },
               references: [],
@@ -291,6 +300,7 @@ describe("Publising release service integration", () => {
         [],
         [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: token.name },
             references: [],
@@ -334,6 +344,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: {
                 before: fixture.referencedToken.name,
@@ -370,6 +381,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: token.id,
               name: { before: token.name, after: "not-saved" },
               references: [],
@@ -394,6 +406,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: fixture.referencedToken.name, after: "not-saved" },
               references: [],
@@ -417,6 +430,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: "stale", after: "not-saved" },
               references: [],
@@ -463,6 +477,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: {
                 before: fixture.referencedToken.name,
@@ -520,11 +535,13 @@ describe("Publising release service integration", () => {
               projectId: fixture.project.id,
               changes: [
                 {
+                  operation: "update" as const,
                   tokenId: fixture.referencedToken.id,
                   name: { before: fixture.referencedToken.name, after: "not-saved" },
                   references: [],
                 },
                 {
+                  operation: "update" as const,
                   tokenId: fixture.referencingToken.id,
                   references: [
                     {
@@ -576,6 +593,7 @@ describe("Publising release service integration", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: "published" },
             references: [],
@@ -598,6 +616,7 @@ describe("Publising release service integration", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: token.id,
               name: { before: "published", after: "not-saved" },
               references: [],
@@ -624,6 +643,7 @@ describe("Publising release service integration", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencedToken.id,
           name: { before: fixture.referencedToken.name, after: "published" },
           references: [],
@@ -653,6 +673,7 @@ describe("Publising release service integration", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencedToken.id,
           name: { before: fixture.referencedToken.name, after: "published" },
           references: [],
