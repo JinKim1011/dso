@@ -20,8 +20,10 @@ function buildRowIndex(model: TokenGraphViewModel) {
 export function buildChangedRows(
   baseModel: TokenGraphViewModel,
   draftModel: TokenGraphViewModel,
+  impactGroups: readonly StagedImpactGroup[] = [],
 ): ChangedRow[] {
   const baseIndex = buildRowIndex(baseModel);
+  const draftIndex = buildRowIndex(draftModel);
   const changedRows: ChangedRow[] = [];
 
   for (const tokenType of draftModel.tokenTypes) {
@@ -36,15 +38,44 @@ export function buildChangedRows(
       if (!change) continue;
 
       changedRows.push({
+        operation: "update",
         rowId: draftRow.id,
         nameBefore: baseRow.name,
         nameAfter: draftRow.name,
         category: tokenType.category,
         kind: tokenType.kind,
         tokenType: tokenType.type,
+        tokenTypeId: tokenType.id,
         before: baseRow,
         after: draftRow,
         change,
+        impactGroupId: impactGroups.find(
+          (group) =>
+            group.affectedTokenIds.includes(draftRow.id) &&
+            group.clearedReferences.some(
+              (reference) => reference.tokenId === draftRow.id,
+            ),
+        )?.id,
+      });
+    }
+  }
+
+  for (const tokenType of baseModel.tokenTypes) {
+    for (const baseRow of tokenType.values) {
+      if (draftIndex.has(baseRow.id)) continue;
+      changedRows.push({
+        operation: "delete",
+        rowId: baseRow.id,
+        nameBefore: baseRow.name,
+        nameAfter: "",
+        category: tokenType.category,
+        kind: tokenType.kind,
+        tokenType: tokenType.type,
+        tokenTypeId: tokenType.id,
+        before: baseRow,
+        change: buildDeleteStagedTokenChange(baseRow),
+        impactGroupId: impactGroups.find((group) => group.sourceTokenId === baseRow.id)
+          ?.id,
       });
     }
   }
