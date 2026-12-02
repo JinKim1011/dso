@@ -71,3 +71,32 @@ export function buildStagedTokenChange(
 
   return change;
 }
+
+export function buildCreateStagedTokenChange(
+  tokenTypeId: string,
+  row: TokenValueViewModel,
+): Extract<StagedTokenChange, { operation: "create" }> {
+  return {
+    operation: "create",
+    tokenId: row.id,
+    tokenTypeId,
+    name: row.name,
+    value: row.value,
+    references: diffReferences({ ...row, references: undefined }, row),
+  };
+}
+
+export function buildDeleteStagedTokenChange(
+  row: TokenValueViewModel,
+): Extract<StagedTokenChange, { operation: "delete" }> {
+  return {
+    operation: "delete",
+    tokenId: row.id,
+    name: row.name,
+    value: row.value,
+    references: tokenReferenceSlots.flatMap((slot) => {
+      const beforeTokenId = row.references?.[slot];
+      return beforeTokenId ? [{ slot, beforeTokenId, afterTokenId: null }] : [];
+    }),
+  };
+}
