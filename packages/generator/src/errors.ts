@@ -5,6 +5,7 @@ export type TokenGraphErrorCode =
   | "missing-parent-token-type"
   | "cross-category-token-type-parent"
   | "token-type-cycle"
+  | "token-type-depth-limit"
   | "invalid-token-category"
   | "invalid-token-kind"
   | "duplicate-token"
