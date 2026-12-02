@@ -7,6 +7,7 @@ import type {
   TokenReference,
   TokenType,
 } from "@repo/contracts/type";
+import { isSupportedTokenReferenceSlot } from "@repo/contracts/validation/enum";
 import { isRecord } from "@repo/contracts/validation/operations/common";
 import {
   assertUniqueIds,
@@ -173,15 +174,6 @@ const REFERENCE_FIELDS = [
   "slot",
 ] as const;
 
-const TOKEN_REFERENCE_SLOTS = new Set([
-  "value",
-  "light",
-  "dark",
-  "fontSize",
-  "fontWeight",
-  "lineHeight",
-]);
-
 export function parseReferences(input: unknown): TokenReference[] {
   return requireArray(input, "references").map((item, index) => {
     const name = `references[${index}]`;
@@ -193,7 +185,7 @@ export function parseReferences(input: unknown): TokenReference[] {
     ] as const) {
       requireString(value, field, name);
     }
-    if (typeof value.slot !== "string" || !TOKEN_REFERENCE_SLOTS.has(value.slot)) {
+    if (!isSupportedTokenReferenceSlot(value.slot)) {
       invalidEnvelope(`${name}.slot is invalid.`);
     }
     return value as TokenReference;
