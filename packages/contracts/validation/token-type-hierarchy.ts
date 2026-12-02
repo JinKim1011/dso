@@ -106,27 +106,39 @@ function detectCycles(
   tokenTypesById: Map<string, TokenType>,
   errors: TokenTypeHierarchyError[],
 ): void {
-  const states = new Map<string, "visiting" | "visited">();
+  const depths = new Map<string, number>();
+  const invalid = new Set<string>();
 
-  function visitParentChain(tokenTypeId: string, path: string[]): void {
-    const state = states.get(tokenTypeId);
+  for (const tokenType of tokenTypes) {
+    if (depths.has(tokenType.id) || invalid.has(tokenType.id)) continue;
 
-    if (state === "visited") {
-      return;
-    }
+    const path: TokenType[] = [];
+    const positions = new Map<string, number>();
+    let currentId: string | undefined = tokenType.id;
+    let baseDepth = -1;
+    let cyclic = false;
 
-    if (state === "visiting") {
-      const cycleStart = path.indexOf(tokenTypeId);
-      const cycle = [...path.slice(cycleStart), tokenTypeId];
+    while (currentId !== undefined) {
+      if (depths.has(currentId)) {
+        baseDepth = depths.get(currentId)!;
+        break;
+      }
 
-      errors.push({
-        code: "cycle",
-        tokenTypeId,
-        message: `Token type cycle detected: ${cycle.join("→")}.`,
-      });
-
-      return;
-    }
+      const cycleStart = positions.get(currentId);
+      if (cycleStart !== undefined) {
+        const cycle = path
+          .slice(cycleStart)
+          .map((type) => type.id)
+          .concat(currentId);
+        cyclic = true;
+        for (const type of path.slice(cycleStart)) invalid.add(type.id);
+        errors.push({
+          code: "cycle",
+          tokenTypeId: currentId,
+          message: `Token type cycle detected: ${cycle.join("→")}.`,
+        });
+        break;
+      }
 
       const current = tokenTypesById.get(currentId);
       if (!current) break;
