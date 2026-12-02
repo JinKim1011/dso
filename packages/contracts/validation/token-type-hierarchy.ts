@@ -1,4 +1,5 @@
 import type { TokenType } from "@repo/contracts/type";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 
 export type TokenTypeHierarchyError = {
   code:
@@ -8,6 +9,7 @@ export type TokenTypeHierarchyError = {
     | "self-parent"
     | "cross-project-parent"
     | "cross-category-parent"
+    | "depth-limit"
     | "cycle";
   tokenTypeId: string;
   parentTypeId?: string;
@@ -126,31 +128,37 @@ function detectCycles(
       return;
     }
 
-    const tokenType = tokenTypesById.get(tokenTypeId);
+      const current = tokenTypesById.get(currentId);
+      if (!current) break;
 
-    if (!tokenType || tokenType.parentTypeId === null) {
-      states.set(tokenTypeId, "visited");
-      return;
+      positions.set(current.id, path.length);
+      path.push(current);
+
+      if (current.parentTypeId === null || current.parentTypeId === current.id) {
+        break;
+      }
+
+      currentId = current.parentTypeId;
     }
 
-    if (tokenType.parentTypeId === tokenType.id) {
-      states.set(tokenTypeId, "visited");
-      return;
+    if (cyclic) continue;
+
+    let depth = baseDepth;
+    for (let index = path.length - 1; index >= 0; index -= 1) {
+      const current = path[index]!;
+      depth += 1;
+      depths.set(current.id, depth);
+
+      if (depth > CONTRACT_LIMITS.tokenTypeHierarchyDepth) {
+        errors.push({
+          code: "depth-limit",
+          tokenTypeId: current.id,
+          message:
+            `Token type hierarchy exceeds the maximum depth of ` +
+            `${CONTRACT_LIMITS.tokenTypeHierarchyDepth}.`,
+        });
+      }
     }
-
-    states.set(tokenTypeId, "visiting");
-
-    const parentType = tokenTypesById.get(tokenType.parentTypeId);
-
-    if (parentType) {
-      visitParentChain(parentType.id, [...path, tokenTypeId]);
-    }
-
-    states.set(tokenTypeId, "visited");
-  }
-
-  for (const tokenType of tokenTypes) {
-    visitParentChain(tokenType.id, []);
   }
 }
 
