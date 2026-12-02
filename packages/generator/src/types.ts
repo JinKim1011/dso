@@ -1,6 +1,7 @@
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 
-export const GENERATED_TOKEN_SCHEMA_VERSION = 1 as const;
+export const GENERATED_TOKEN_SCHEMA_VERSION = 2 as const;
+export const LEGACY_GENERATED_TOKEN_SCHEMA_VERSION = 1 as const;
 
 export const GENERATED_TOKEN_FILE_NAMES = {
   json: "tokens.json",
