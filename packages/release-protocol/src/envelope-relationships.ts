@@ -1,4 +1,5 @@
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
+import { validateTokenTypeHierarchy } from "@repo/contracts/validation/token-type-hierarchy";
 import { invalidEnvelope } from "@repo/release-protocol/envelope-fields";
 
 export function assertRelationships(
@@ -8,6 +9,11 @@ export function assertRelationships(
   const tokenIds = new Set(envelope.tokens.map(({ id }) => id));
   const componentIds = new Set(envelope.components.map(({ id }) => id));
   const projectId = envelope.release.projectId;
+
+  const hierarchyError = validateTokenTypeHierarchy(envelope.tokenTypes, projectId)[0];
+  if (hierarchyError) {
+    invalidEnvelope(hierarchyError.message);
+  }
 
   const entities = [
     ...envelope.tokenTypes,
