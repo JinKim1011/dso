@@ -36,6 +36,7 @@ export type GeneratedTokenValue =
 
 export type GeneratedToken = {
   id: string;
+  tokenTypeId: string;
   name: string;
   cssVar: string | null;
   category: TokenCategory;
