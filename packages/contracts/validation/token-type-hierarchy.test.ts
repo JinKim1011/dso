@@ -81,6 +81,24 @@ describe("validateTokenTypeHierarchy", () => {
     expect(errors.some((error) => error.code === "cross-project-parent")).toBe(true);
   });
 
+  it("rejects a parent from another category", () => {
+    const parent = tokenType("base");
+    parent.category = "typography";
+
+    const errors = validateTokenTypeHierarchy(
+      [parent, tokenType("surface", parent.id)],
+      projectId,
+    );
+
+    expect(errors).toContainEqual(
+      expect.objectContaining({
+        code: "cross-category-parent",
+        tokenTypeId: "surface",
+        parentTypeId: parent.id,
+      }),
+    );
+  });
+
   it("rejects a two-node cycle", () => {
     const errors = validateTokenTypeHierarchy(
       [tokenType("base", "surface"), tokenType("surface", "base")],
