@@ -67,6 +67,142 @@ describe("staged draft reload", () => {
     current.unmount();
   });
 
+  it("creates and discards draft-only tokens with type defaults", async () => {
+    const primitiveType = baseModel.tokenTypes.find((type) => type.kind === "primitive")!;
+    const semanticModeType = baseModel.tokenTypes.find(
+      (type) =>
+        type.kind === "semantic" &&
+        (type.category === "color" || type.category === "shadow"),
+    )!;
+    const current = renderHook(() => useStagedContext(), { wrapper });
+    await waitFor(() => expect(current.result.current.canApply).toBe(true));
+
+    let primitiveId = "";
+    let semanticId = "";
+    act(() => {
+      primitiveId = current.result.current.addToken(primitiveType.id);
+      semanticId = current.result.current.addToken(semanticModeType.id);
+    });
+
+    expect(findRowById(current.result.current.draftModel, primitiveId)).toMatchObject({
+      name: "",
+      value: { kind: "single", value: "" },
+    });
+    expect(findRowById(current.result.current.draftModel, semanticId)).toMatchObject({
+      name: "",
+      value: { kind: "modes" },
+    });
+    expect(current.result.current.changedRows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          operation: "create",
+          rowId: primitiveId,
+          tokenTypeId: primitiveType.id,
+          change: expect.objectContaining({
+            operation: "create",
+            tokenId: primitiveId,
+            tokenTypeId: primitiveType.id,
+          }),
+        }),
+        expect.objectContaining({
+          operation: "create",
+          rowId: semanticId,
+          tokenTypeId: semanticModeType.id,
+        }),
+      ]),
+    );
+
+    act(() => current.result.current.discardRow(primitiveId));
+    expect(findRowById(current.result.current.draftModel, primitiveId)).toBeUndefined();
+    expect(current.result.current.changedRows).toHaveLength(1);
+
+    act(() => current.result.current.deleteToken(semanticId));
+    expect(findRowById(current.result.current.draftModel, semanticId)).toBeUndefined();
+    expect(current.result.current.changedRows).toHaveLength(0);
+    expect(current.result.current.impactGroups).toHaveLength(0);
+  });
+
+  it("stages deletion and all incoming clears as one persisted impact group", async () => {
+    const reference = validSeed.tokenReferences.find((item) => item.slot === "light")!;
+    const target = reference.referencedTokenId;
+    const affected = reference.referencingTokenId;
+    const first = renderHook(() => useStagedContext(), { wrapper });
+    await waitFor(() => expect(first.result.current.canApply).toBe(true));
+
+    act(() => first.result.current.deleteToken(target));
+    expect(findRowById(first.result.current.draftModel, target)).toBeUndefined();
+    expect(
+      findRowById(first.result.current.draftModel, affected)?.references?.light,
+    ).toBeUndefined();
+    expect(first.result.current.impactGroups).toHaveLength(1);
+    expect(first.result.current.changedRows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          operation: "delete",
+          rowId: target,
+          change: expect.objectContaining({ operation: "delete" }),
+        }),
+        expect.objectContaining({
+          operation: "update",
+          rowId: affected,
+          change: expect.objectContaining({
+            operation: "update",
+            references: expect.arrayContaining([
+              expect.objectContaining({
+                slot: "light",
+                beforeTokenId: target,
+                afterTokenId: null,
+              }),
+            ]),
+          }),
+        }),
+      ]),
+    );
+    await waitFor(() => expect(localStorage.length).toBe(1));
+    first.unmount();
+
+    const reloaded = renderHook(() => useStagedContext(), { wrapper });
+    await waitFor(() => expect(reloaded.result.current.impactGroups).toHaveLength(1));
+    expect(
+      findRowById(reloaded.result.current.draftModel, affected)?.references?.light,
+    ).toBeUndefined();
+
+    act(() =>
+      reloaded.result.current.discardImpactGroup(
+        reloaded.result.current.impactGroups[0]!.id,
+      ),
+    );
+    expect(findRowById(reloaded.result.current.draftModel, target)).toBeDefined();
+    expect(
+      findRowById(reloaded.result.current.draftModel, affected)?.references?.light,
+    ).toBe(target);
+    expect(reloaded.result.current.impactGroups).toHaveLength(0);
+    expect(reloaded.result.current.changedRows).toHaveLength(0);
+  });
+
+  it("preserves unrelated later edits when discarding a delete group", async () => {
+    const reference = validSeed.tokenReferences.find((item) => item.slot === "light")!;
+    const target = reference.referencedTokenId;
+    const affected = reference.referencingTokenId;
+    const current = renderHook(() => useStagedContext(), { wrapper });
+    await waitFor(() => expect(current.result.current.canApply).toBe(true));
+
+    act(() => current.result.current.deleteToken(target));
+    act(() => current.result.current.updateRow(affected, { name: "later-edit" }));
+    act(() => current.result.current.discardRow(affected));
+
+    expect(findRowById(current.result.current.draftModel, target)).toBeDefined();
+    expect(findRowById(current.result.current.draftModel, affected)?.name).toBe(
+      "later-edit",
+    );
+    expect(
+      findRowById(current.result.current.draftModel, affected)?.references?.light,
+    ).toBe(target);
+    expect(current.result.current.changedRows).toEqual([
+      expect.objectContaining({ operation: "update", rowId: affected }),
+    ]);
+  });
+
   it.each([
     { name: "default", kind: "modes", slot: "light" },
     { name: "body", kind: "typography", slot: "fontSize" },
