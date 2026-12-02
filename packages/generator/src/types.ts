@@ -1,7 +1,6 @@
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 
 export const GENERATED_TOKEN_SCHEMA_VERSION = 2 as const;
-export const LEGACY_GENERATED_TOKEN_SCHEMA_VERSION = 1 as const;
 
 export const GENERATED_TOKEN_FILE_NAMES = {
   json: "tokens.json",
@@ -72,10 +71,4 @@ export type GeneratedTokenPayloadV2 = {
 
 export type GeneratedTokenDocumentV2 = GeneratedTokenPayloadV2 & {
   release: GeneratedReleaseMetadata;
-};
-
-export type GeneratedTokenDocumentV1 = {
-  schemaVersion: typeof LEGACY_GENERATED_TOKEN_SCHEMA_VERSION;
-  release: GeneratedReleaseMetadata;
-  tokens: Omit<GeneratedToken, "tokenTypeId">[];
 };
