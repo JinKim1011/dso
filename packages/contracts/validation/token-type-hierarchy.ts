@@ -7,6 +7,7 @@ export type TokenTypeHierarchyError = {
     | "missing-token-type"
     | "self-parent"
     | "cross-project-parent"
+    | "cross-category-parent"
     | "cycle";
   tokenTypeId: string;
   parentTypeId?: string;
@@ -84,6 +85,15 @@ function validateParentReferences(
         tokenTypeId: tokenType.id,
         parentTypeId,
         message: `A token type cannot have a parent from another project.`,
+      });
+    }
+
+    if (parentType.category !== tokenType.category) {
+      errors.push({
+        code: "cross-category-parent",
+        tokenTypeId: tokenType.id,
+        parentTypeId,
+        message: `A token type cannot have a parent from another category.`,
       });
     }
   }
