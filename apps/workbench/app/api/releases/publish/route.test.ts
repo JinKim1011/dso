@@ -73,6 +73,7 @@ describe("publish request boundary", () => {
     vi.mocked(publishStagedChanges).mockResolvedValue({
       release,
       tokens: [],
+      deletedTokenIds: [],
       references: [],
     });
   });
@@ -89,6 +90,7 @@ describe("publish request boundary", () => {
       ok: true,
       release,
       tokens: [],
+      deletedTokenIds: [],
       references: [],
     });
     expect(publishStagedChanges).toHaveBeenCalledWith(getDatabasePool(), context, {
