@@ -6,6 +6,7 @@ import { insertRelease } from "@repo/db/repositories/releases";
 import { insertComponent } from "@repo/db/repositories/components";
 import { insertDocumentTemplate } from "@repo/db/repositories/templates";
 import { listTokensByProjectId } from "@repo/db/repositories/tokens";
+import { insertTokenType } from "@repo/db/repositories/token-types";
 import { getTestDatabase } from "@repo/db/test/setup";
 import { MAX_RELEASE_RESPONSE_BYTES } from "@repo/release-protocol/limits";
 import { describe, expect, it } from "vitest";
@@ -309,6 +310,54 @@ describe("Publising release service integration", () => {
       }
       expect((await database.query("SELECT id FROM releases")).rows).toEqual([]);
       expect((await database.query("SELECT id FROM audit_events")).rows).toEqual([]);
+    });
+
+    it("rejects publication of a cross-category token type hierarchy", async () => {
+      const database = getTestDatabase();
+      const fixture = await seedProject(database, "publisher");
+      const typographyParent = {
+        ...fixture.primitiveType,
+        id: crypto.randomUUID(),
+        category: "typography" as const,
+        name: "typography-parent",
+        parentTypeId: null,
+      };
+      await insertTokenType(database, typographyParent);
+      await database.query(
+        "UPDATE token_types SET parent_type_id = $1 WHERE id = $2 AND project_id = $3",
+        [typographyParent.id, fixture.semanticType.id, fixture.project.id],
+      );
+
+      await expect(
+        publishStagedChanges(database, fixture.context, {
+          requestId: crypto.randomUUID(),
+          projectId: fixture.project.id,
+          changes: [
+            {
+              tokenId: fixture.referencedToken.id,
+              name: {
+                before: fixture.referencedToken.name,
+                after: "must-not-publish",
+              },
+              references: [],
+            },
+          ],
+        }),
+      ).rejects.toMatchObject({
+        code: "domain-validation",
+        issues: expect.arrayContaining([
+          expect.objectContaining({
+            code: "cross-category-parent",
+            tokenTypeId: fixture.semanticType.id,
+            parentTypeId: typographyParent.id,
+          }),
+        ]),
+      });
+
+      expect(
+        (await database.query("SELECT release_id FROM release_snapshots")).rows,
+      ).toEqual([]);
+      expect((await database.query("SELECT id FROM releases")).rows).toEqual([]);
     });
 
     it("rejects editors before changing any project data", async () => {
