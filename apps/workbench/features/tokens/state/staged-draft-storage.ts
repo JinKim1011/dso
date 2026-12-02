@@ -1,4 +1,5 @@
 import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { StagedImpactGroup } from "@/features/tokens/model/staged/staged-change";
 import { isCategory, isSupportedTokenKind } from "@repo/contracts/validation/enum";
 import { isRecord } from "@repo/contracts/validation/operations/common";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
@@ -16,6 +17,7 @@ export type PersistedDraft = {
   projectId: string;
   baseModel: TokenGraphViewModel;
   draftModel: TokenGraphViewModel;
+  impactGroups: StagedImpactGroup[];
 };
 
 export type PersistedPendingPublish = {
@@ -26,6 +28,7 @@ export type PersistedPendingPublish = {
   requestBaseBody: string;
   submittedBaseModel: TokenGraphViewModel;
   submittedDraftModel: TokenGraphViewModel;
+  impactGroups: StagedImpactGroup[];
 };
 
 function storageKey(projectId: string): string {
@@ -87,6 +90,34 @@ function isGraph(value: unknown): value is TokenGraphViewModel {
   );
 }
 
+function isImpactGroups(value: unknown): value is StagedImpactGroup[] {
+  if (!Array.isArray(value)) return false;
+  const ids = new Set<string>();
+  return value.every((group) => {
+    if (
+      !isRecord(group) ||
+      typeof group.id !== "string" ||
+      ids.has(group.id) ||
+      group.kind !== "delete" ||
+      typeof group.sourceTokenId !== "string" ||
+      !Array.isArray(group.affectedTokenIds) ||
+      !group.affectedTokenIds.every((id: unknown) => typeof id === "string") ||
+      !Array.isArray(group.clearedReferences) ||
+      !group.clearedReferences.every(
+        (reference: unknown) =>
+          isRecord(reference) &&
+          typeof reference.tokenId === "string" &&
+          tokenReferenceSlots.some((slot) => slot === reference.slot) &&
+          typeof reference.beforeTokenId === "string",
+      )
+    ) {
+      return false;
+    }
+    ids.add(group.id);
+    return true;
+  });
+}
+
 export function clearPersistedDraftModel(projectId: string) {
   if (typeof window === "undefined") return;
   try {
@@ -113,7 +144,8 @@ export function loadPersistedDraftModel(projectId: string): PersistedDraft | nul
       !("baseModel" in parsed) ||
       !isGraph(parsed.baseModel) ||
       !("draftModel" in parsed) ||
-      !isGraph(parsed.draftModel)
+      !isGraph(parsed.draftModel) ||
+      ("impactGroups" in parsed && !isImpactGroups(parsed.impactGroups))
     ) {
       throw new Error("Invalid staged draft was not restored or removed.");
     }
@@ -122,6 +154,10 @@ export function loadPersistedDraftModel(projectId: string): PersistedDraft | nul
       projectId: parsed.projectId,
       baseModel: parsed.baseModel,
       draftModel: parsed.draftModel,
+      impactGroups:
+        "impactGroups" in parsed && isImpactGroups(parsed.impactGroups)
+          ? parsed.impactGroups
+          : [],
     };
   } catch (error) {
     throw new Error("Failed to load staged draft from local storage.", { cause: error });
@@ -153,6 +189,7 @@ export function persistDraftModel(
   projectId: string,
   baseModel: TokenGraphViewModel,
   draftModel: TokenGraphViewModel,
+  impactGroups: StagedImpactGroup[] = [],
 ) {
   if (typeof window === "undefined") return;
   try {
@@ -161,6 +198,7 @@ export function persistDraftModel(
       projectId,
       baseModel,
       draftModel,
+      impactGroups,
     };
     window.localStorage.setItem(storageKey(projectId), JSON.stringify(payload));
   } catch (error) {
@@ -233,7 +271,8 @@ export function loadPersistedPendingPublish(
       !("submittedBaseModel" in parsed) ||
       !isGraph(parsed.submittedBaseModel) ||
       !("submittedDraftModel" in parsed) ||
-      !isGraph(parsed.submittedDraftModel)
+      !isGraph(parsed.submittedDraftModel) ||
+      ("impactGroups" in parsed && !isImpactGroups(parsed.impactGroups))
     ) {
       throw new Error("Invalid pending publish was not restored or removed.");
     }
@@ -256,6 +295,10 @@ export function loadPersistedPendingPublish(
       requestBaseBody: parsed.requestBaseBody,
       submittedBaseModel: parsed.submittedBaseModel,
       submittedDraftModel: parsed.submittedDraftModel,
+      impactGroups:
+        "impactGroups" in parsed && isImpactGroups(parsed.impactGroups)
+          ? parsed.impactGroups
+          : [],
     };
   } catch (error) {
     throw new Error("Failed to load pending publish from local storage.", {
