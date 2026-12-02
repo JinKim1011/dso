@@ -11,7 +11,9 @@ import {
 import {
   buildChangedRows,
   findRowById,
+  removeRowFromModel,
   replaceRowInModel,
+  restoreRowInModel,
 } from "@/features/tokens/state/staged-graph-model";
 import {
   parsePublishedRows,
@@ -21,6 +23,7 @@ import type { PublishStagedChangesRequest } from "@repo/contracts/operation";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { isRecord } from "@repo/contracts/validation/operations/common";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
+import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
 import { Toaster } from "@repo/ui";
 import {
   useCallback,
@@ -119,6 +122,144 @@ export function useStagedActions({
     [outcomeUnknown, setModels],
   );
 
+  const addToken = useCallback(
+    (tokenTypeId: string): string => {
+      if (outcomeUnknown) throw new Error("Cannot add a token after an unknown push.");
+
+      const tokenType = models.draftModel.tokenTypes.find(
+        (candidate) => candidate.id === tokenTypeId,
+      );
+      if (!tokenType) throw new Error(`Token type "${tokenTypeId}" does not exist.`);
+
+      const tokenId = crypto.randomUUID();
+      const value: TokenValueViewModel["value"] =
+        tokenType.kind === "primitive"
+          ? { kind: "single", value: "" }
+          : tokenType.category === "color" || tokenType.category === "shadow"
+            ? { kind: "modes" }
+            : tokenType.category === "typography"
+              ? { kind: "typography" }
+              : { kind: "single", value: "" };
+
+      setSaveError(null);
+      setModels((current) => ({
+        ...current,
+        draftModel: {
+          ...current.draftModel,
+          tokenTypes: current.draftModel.tokenTypes.map((candidate) =>
+            candidate.id === tokenTypeId
+              ? {
+                  ...candidate,
+                  values: [...candidate.values, { id: tokenId, name: "", value }],
+                }
+              : candidate,
+          ),
+        },
+      }));
+      return tokenId;
+    },
+    [models.draftModel.tokenTypes, outcomeUnknown, setModels],
+  );
+
+  const discardImpactGroup = useCallback(
+    (groupId: string) => {
+      if (outcomeUnknown) return;
+      setSaveError(null);
+      setModels((current) => {
+        const group = current.impactGroups.find((candidate) => candidate.id === groupId);
+        if (!group) return current;
+
+        let draftModel = restoreRowInModel(
+          current.draftModel,
+          current.baseModel,
+          group.sourceTokenId,
+        );
+        for (const cleared of group.clearedReferences) {
+          const row = findRowById(draftModel, cleared.tokenId);
+          if (!row || row.references?.[cleared.slot] !== undefined) continue;
+          draftModel = replaceRowInModel(draftModel, row.id, {
+            ...row,
+            references: {
+              ...row.references,
+              [cleared.slot]: cleared.beforeTokenId,
+            },
+          });
+        }
+
+        return {
+          ...current,
+          draftModel,
+          impactGroups: current.impactGroups.filter(
+            (candidate) => candidate.id !== groupId,
+          ),
+        };
+      });
+    },
+    [outcomeUnknown, setModels],
+  );
+
+  const deleteToken = useCallback(
+    (rowId: string) => {
+      if (outcomeUnknown) return;
+      setSaveError(null);
+      setModels((current) => {
+        if (!findRowById(current.draftModel, rowId)) return current;
+        if (!findRowById(current.baseModel, rowId)) {
+          return {
+            ...current,
+            draftModel: removeRowFromModel(current.draftModel, rowId),
+            impactGroups: current.impactGroups.filter(
+              (group) => group.sourceTokenId !== rowId,
+            ),
+          };
+        }
+
+        const groupId = crypto.randomUUID();
+        const clearedReferences = current.draftModel.tokenTypes.flatMap((type) =>
+          type.values.flatMap((row) =>
+            tokenReferenceSlots.flatMap((slot) => {
+              const beforeTokenId = row.references?.[slot];
+              return beforeTokenId === rowId
+                ? [{ tokenId: row.id, slot, beforeTokenId }]
+                : [];
+            }),
+          ),
+        );
+        const affectedTokenIds = [
+          ...new Set(clearedReferences.map((reference) => reference.tokenId)),
+        ];
+        let draftModel = removeRowFromModel(current.draftModel, rowId);
+        for (const cleared of clearedReferences) {
+          const row = findRowById(draftModel, cleared.tokenId);
+          if (!row) continue;
+          draftModel = replaceRowInModel(draftModel, row.id, {
+            ...row,
+            references: {
+              ...row.references,
+              [cleared.slot]: undefined,
+            },
+          });
+        }
+
+        return {
+          ...current,
+          draftModel,
+          impactGroups: [
+            ...current.impactGroups,
+            {
+              id: groupId,
+              kind: "delete",
+              sourceTokenId: rowId,
+              affectedTokenIds,
+              clearedReferences,
+            },
+          ],
+        };
+      });
+    },
+    [outcomeUnknown, setModels],
+  );
+
   const discardRow = useCallback(
     (rowId: string) => {
       if (outcomeUnknown) return;
@@ -127,13 +268,45 @@ export function useStagedActions({
 
       setModels((current) => {
         const baseRow = findRowById(current.baseModel, rowId);
+        const impactGroup = current.impactGroups.find(
+          (group) =>
+            group.sourceTokenId === rowId || group.affectedTokenIds.includes(rowId),
+        );
+        if (impactGroup) {
+          let draftModel = restoreRowInModel(
+            current.draftModel,
+            current.baseModel,
+            impactGroup.sourceTokenId,
+          );
+          for (const cleared of impactGroup.clearedReferences) {
+            const row = findRowById(draftModel, cleared.tokenId);
+            if (!row || row.references?.[cleared.slot] !== undefined) continue;
+            draftModel = replaceRowInModel(draftModel, row.id, {
+              ...row,
+              references: {
+                ...row.references,
+                [cleared.slot]: cleared.beforeTokenId,
+              },
+            });
+          }
+          return {
+            ...current,
+            draftModel,
+            impactGroups: current.impactGroups.filter(
+              (group) => group.id !== impactGroup.id,
+            ),
+          };
+        }
 
         return baseRow
           ? {
               ...current,
               draftModel: replaceRowInModel(current.draftModel, rowId, baseRow),
             }
-          : current;
+          : {
+              ...current,
+              draftModel: removeRowFromModel(current.draftModel, rowId),
+            };
       });
     },
 
@@ -145,7 +318,11 @@ export function useStagedActions({
 
     setSaveError(null);
 
-    setModels((current) => ({ ...current, draftModel: current.baseModel }));
+    setModels((current) => ({
+      ...current,
+      draftModel: current.baseModel,
+      impactGroups: [],
+    }));
   }, [outcomeUnknown, setModels]);
 
   const applyDraft = useCallback(async (): Promise<Response> => {
@@ -160,7 +337,7 @@ export function useStagedActions({
 
     const rows = currentPending
       ? []
-      : buildChangedRows(models.baseModel, models.draftModel);
+      : buildChangedRows(models.baseModel, models.draftModel, models.impactGroups);
 
     if (!currentPending && rows.length === 0) {
       const message = "No staged changes.";
@@ -208,6 +385,7 @@ export function useStagedActions({
         requestBaseBody: requestBody,
         submittedBaseModel,
         submittedDraftModel,
+        impactGroups: models.impactGroups,
       });
     if (!persisted) {
       pendingPublish.current = null;
@@ -225,6 +403,7 @@ export function useStagedActions({
       requestBaseBody: requestBody,
       submittedBaseModel,
       submittedDraftModel,
+      impactGroups: models.impactGroups,
     };
 
     busy.current = true;
@@ -310,15 +489,16 @@ export function useStagedActions({
         result,
       );
 
-      setModels((current) =>
-        reconcileSavedRows(
+      setModels((current) => ({
+        ...reconcileSavedRows(
           current.baseModel,
           current.draftModel,
           submittedDraftModel,
           projectId,
           result,
         ),
-      );
+        impactGroups: [],
+      }));
 
       Toaster.toast.success("Staged changes pushed successfully");
 
@@ -342,7 +522,10 @@ export function useStagedActions({
 
   return {
     updateRow,
+    addToken,
+    deleteToken,
     discardRow,
+    discardImpactGroup,
     resetDraft,
     applyDraft,
     isApplying,
