@@ -135,24 +135,6 @@ export function validateSaveStagedChanges(
   tokenTypes: readonly TokenType[],
   references: readonly TokenReference[],
 ): StagedChangesDomainResult {
-  const unsupportedOperation = request.changes.find(
-    (change) => change.operation !== "update",
-  );
-
-  if (unsupportedOperation) {
-    return {
-      success: false,
-      issues: [
-        {
-          code: "invalid-value",
-          tokenId: unsupportedOperation.tokenId,
-          field: "operation",
-          message: `Operation "${unsupportedOperation.operation}" is not implemented.`,
-        },
-      ],
-    };
-  }
-
   const issues: StagedChangesDomainIssue[] = [];
   const projectId = request.projectId.toLowerCase();
   const tokenById = new Map(tokens.map((token) => [token.id.toLowerCase(), token]));
@@ -172,10 +154,53 @@ export function validateSaveStagedChanges(
     currentReferences.set(key, reference);
   }
 
-  const updateChanges = request.changes.filter(isUpdateChange);
+  const operationByTokenId = new Map<string, StagedTokenChange>();
+  for (const change of request.changes) {
+    const tokenId = change.tokenId.toLowerCase();
+    if (operationByTokenId.has(tokenId)) {
+      issues.push({
+        code: "duplicate-token",
+        tokenId: change.tokenId,
+        field: "tokenId",
+        message: `Only one operation may be submitted for token "${change.tokenId}".`,
+      });
+    } else {
+      operationByTokenId.set(tokenId, change);
+    }
+  }
 
-  for (const change of updateChanges) {
+  for (const change of request.changes) {
     const token = tokenById.get(change.tokenId.toLowerCase());
+
+    if (change.operation === "create") {
+      if (token) {
+        issues.push({
+          code: "duplicate-token",
+          tokenId: change.tokenId,
+          field: "tokenId",
+          message: `Token "${change.tokenId}" already exists.`,
+        });
+      }
+
+      const tokenType = typeById.get(change.tokenTypeId.toLowerCase());
+      if (!tokenType) {
+        issues.push({
+          code: "missing-token-type",
+          tokenId: change.tokenId,
+          field: "tokenTypeId",
+          message: `Token type "${change.tokenTypeId}" does not exist.`,
+        });
+      } else if (tokenType.projectId.toLowerCase() !== projectId) {
+        issues.push({
+          code: "wrong-project",
+          tokenId: change.tokenId,
+          field: "tokenTypeId",
+          message: `Token type "${change.tokenTypeId}" does not belong to the requested project.`,
+        });
+      }
+      continue;
+    }
+
     if (!token) {
       issues.push({
         code: "missing-token",
@@ -195,7 +220,11 @@ export function validateSaveStagedChanges(
       continue;
     }
 
-    if (change.name && change.name.before !== token.name) {
+    if (
+      change.operation === "update" &&
+      change.name &&
+      change.name.before !== token.name
+    ) {
       issues.push({
         code: "conflict",
         tokenId: token.id,
@@ -203,7 +232,11 @@ export function validateSaveStagedChanges(
         message: "Token name has changed.",
       });
     }
-    if (change.value && !sameValue(change.value.before, token.value)) {
+    if (
+      change.operation === "update" &&
+      change.value &&
+      !sameValue(change.value.before, token.value)
+    ) {
       issues.push({
         code: "conflict",
         tokenId: token.id,
@@ -211,6 +244,46 @@ export function validateSaveStagedChanges(
         message: "Token value has changed.",
       });
     }
+    if (change.operation === "delete") {
+      if (change.name !== token.name) {
+        issues.push({
+          code: "conflict",
+          tokenId: token.id,
+          field: "name",
+          message: "Token name has changed.",
+        });
+      }
+      if (!sameValue(change.value, token.value)) {
+        issues.push({
+          code: "conflict",
+          tokenId: token.id,
+          field: "value",
+          message: "Token value has changed.",
+        });
+      }
+      const outgoing = [...currentReferences.values()].filter(
+        (reference) =>
+          reference.referencingTokenId.toLowerCase() === token.id.toLowerCase(),
+      );
+      for (const expected of outgoing) {
+        if (
+          !change.references.some(
+            (candidate) =>
+              candidate.slot === expected.slot &&
+              sameId(candidate.beforeTokenId, expected.referencedTokenId) &&
+              candidate.afterTokenId === null,
+          )
+        ) {
+          issues.push({
+            code: "conflict",
+            tokenId: token.id,
+            field: `references.${expected.slot}`,
+            message: `Outgoing reference in slot "${expected.slot}" must be included in the delete operation.`,
+          });
+        }
+      }
+    }
+
     for (const reference of change.references) {
       const current = currentReferences.get(referenceKey(token.id, reference.slot));
       if (!sameId(reference.beforeTokenId, current?.referencedTokenId ?? null)) {
@@ -227,7 +300,7 @@ export function validateSaveStagedChanges(
   if (issues.length > 0) return { success: false, issues };
 
   const proposedState = applyChanges(
-    updateChanges,
+    request.changes,
     tokenById,
     currentReferences,
     projectId,
@@ -235,14 +308,18 @@ export function validateSaveStagedChanges(
   const finalTokens = Array.from(proposedState.tokens.values());
   const finalReferences = proposedState.references;
 
-  const renamedTokenIds = new Set(
-    updateChanges
-      .filter((change) => change.name)
+  const changedIdentityIds = new Set(
+    request.changes
+      .filter(
+        (change) =>
+          change.operation === "create" ||
+          (change.operation === "update" && change.name !== undefined),
+      )
       .map((change) => change.tokenId.toLowerCase()),
   );
 
   for (const token of finalTokens) {
-    if (!renamedTokenIds.has(token.id.toLowerCase())) continue;
+    if (!changedIdentityIds.has(token.id.toLowerCase())) continue;
 
     const nameError = validateTokenName(token.name);
 
@@ -283,7 +360,8 @@ export function validateSaveStagedChanges(
     }
   }
 
-  for (const change of updateChanges) {
+  for (const change of request.changes) {
+    if (change.operation === "delete") continue;
     const token = proposedState.tokens.get(change.tokenId.toLowerCase())!;
     const tokenType = typeById.get(token.tokenTypeId.toLowerCase());
     if (!tokenType) {
@@ -305,7 +383,10 @@ export function validateSaveStagedChanges(
       continue;
     }
 
-    if (change.value) {
+    if (
+      change.operation === "create" ||
+      (change.operation === "update" && change.value)
+    ) {
       for (const issue of validateTokenValue(token.value)) {
         issues.push({
           code: "invalid-value",
@@ -356,5 +437,31 @@ export function validateSaveStagedChanges(
   }
 
   if (issues.length > 0) return { success: false, issues };
+
+  const tokensUnchanged =
+    finalTokens.length === tokens.length &&
+    finalTokens.every((token) => {
+      const original = tokenById.get(token.id.toLowerCase());
+      return original !== undefined && sameToken(original, token);
+    });
+  const referencesUnchanged =
+    finalReferences.length === references.length &&
+    finalReferences.every((reference) =>
+      references.some((original) => sameReference(original, reference)),
+    );
+  if (tokensUnchanged && referencesUnchanged) {
+    return {
+      success: false,
+      issues: [
+        {
+          code: "no-changes",
+          tokenId: request.changes[0]?.tokenId ?? "",
+          field: "changes",
+          message: "The staged operations do not change the final state.",
+        },
+      ],
+    };
+  }
+
   return { success: true, tokens: finalTokens, references: finalReferences };
 }
