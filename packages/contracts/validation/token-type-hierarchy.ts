@@ -101,7 +101,7 @@ function validateParentReferences(
   }
 }
 
-function detectCycles(
+function validateGraphDepth(
   tokenTypes: readonly TokenType[],
   tokenTypesById: Map<string, TokenType>,
   errors: TokenTypeHierarchyError[],
@@ -182,7 +182,7 @@ export function validateTokenTypeHierarchy(
   const tokenTypesById = indexTokenTypes(tokenTypes, projectId, errors);
 
   validateParentReferences(tokenTypes, tokenTypesById, errors);
-  detectCycles(tokenTypes, tokenTypesById, errors);
+  validateGraphDepth(tokenTypes, tokenTypesById, errors);
 
   return errors;
 }
