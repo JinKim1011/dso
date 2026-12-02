@@ -199,6 +199,7 @@ export type SaveStagedChangesResponse =
 export type PublishStagedChangesResult = {
   release: Release;
   tokens: Token[];
+  deletedTokenIds: string[];
   references: TokenReference[];
 };
 
