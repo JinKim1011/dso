@@ -1,4 +1,6 @@
 import type {
+  CreateStagedTokenChange,
+  DeleteStagedTokenChange,
   SaveStagedChangesRequest,
   StagedTokenChange,
   UpdateStagedTokenChange,
@@ -31,12 +33,14 @@ export type StagedChangesDomainIssue = {
     | "missing-token"
     | "wrong-project"
     | "missing-token-type"
+    | "duplicate-token"
     | "conflict"
     | "invalid-value"
     | "invalid-name"
     | "duplicate-css-variable"
     | "unsupported-slot"
     | "duplicate-reference"
+    | "no-changes"
     | TokenReferenceValidationError["code"];
   tokenId: string;
   referencedTokenId?: string;
@@ -77,6 +81,54 @@ function isCreateChange(change: StagedTokenChange): change is CreateStagedTokenC
 
 function isUpdateChange(change: StagedTokenChange): change is UpdateStagedTokenChange {
   return change.operation === "update";
+}
+
+function isDeleteChange(change: StagedTokenChange): change is DeleteStagedTokenChange {
+  return change.operation === "delete";
+}
+
+function sameToken(left: Token, right: Token): boolean {
+  return (
+    left.id === right.id &&
+    left.projectId === right.projectId &&
+    left.tokenTypeId === right.tokenTypeId &&
+    left.name === right.name &&
+    left.cssVar === right.cssVar &&
+    sameValue(left.value, right.value)
+  );
+}
+
+function sameReference(left: TokenReference, right: TokenReference): boolean {
+  return (
+    sameId(left.referencingTokenId, right.referencingTokenId) &&
+    sameId(left.referencedTokenId, right.referencedTokenId) &&
+    sameId(left.projectId, right.projectId) &&
+    left.slot === right.slot
+  );
+}
+
+function applyReferenceChanges(
+  proposedReferences: Map<string, TokenReference>,
+  proposedTokens: Map<string, Token>,
+  change: StagedTokenChange,
+  projectId: string,
+) {
+  for (const reference of change.references) {
+    const key = referenceKey(change.tokenId, reference.slot);
+    if (reference.afterTokenId === null) {
+      proposedReferences.delete(key);
+      continue;
+    }
+
+    const target = proposedTokens.get(reference.afterTokenId.toLowerCase());
+    proposedReferences.set(key, {
+      projectId,
+      referencingTokenId:
+        proposedTokens.get(change.tokenId.toLowerCase())?.id ?? change.tokenId,
+      referencedTokenId: target?.id ?? reference.afterTokenId.toLowerCase(),
+      slot: reference.slot,
+    });
+  }
 }
 
 function applyChanges(
