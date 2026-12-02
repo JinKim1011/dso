@@ -227,6 +227,32 @@ describe("renderTokensJson", () => {
     });
   });
 
+  it("places every token type and token exactly once", () => {
+    const payload = buildGeneratedTokenPayload(
+      generatorReleaseFixture.tokenTypes,
+      resolveTokenReferences(generatorReleaseFixture),
+    );
+    const tokenTypeIds: string[] = [];
+    const tokenIds: string[] = [];
+
+    function visitType(tokenType: (typeof payload.categories)[number]["tokenTypes"][number]) {
+      tokenTypeIds.push(tokenType.id);
+      tokenIds.push(...tokenType.tokens.map((token) => token.id));
+      tokenType.tokenTypes.forEach(visitType);
+    }
+
+    payload.categories.forEach((category) =>
+      category.tokenTypes.forEach(visitType),
+    );
+
+    expect(tokenTypeIds.sort()).toEqual(
+      generatorReleaseFixture.tokenTypes.map((tokenType) => tokenType.id).sort(),
+    );
+    expect(tokenIds.sort()).toEqual(
+      generatorReleaseFixture.tokens.map((token) => token.id).sort(),
+    );
+  });
+
   it("is independent of token type and resolved token ordering", () => {
     const expected = buildGeneratedTokenPayload(
       generatorReleaseFixture.tokenTypes,
