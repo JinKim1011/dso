@@ -212,6 +212,8 @@ This is a breaking artifact contract change:
 
 The CLI must continue to verify and generate from `PublishedReleaseResponse`; it does not need a new API schema version. Consumers of generated `tokens.json` must switch to schema 2. No fallback inference between schema versions should be added to the renderer.
 
+Existing published releases remain immutable. If a release snapshot created before the category invariant contains a cross-category parent, the published-release API continues to return its signed graph unchanged and the generator rejects it with a hierarchy validation error. The system does not silently repair, rewrite, or re-sign an existing release. A corrected graph can be published as a new release.
+
 ## Generator Design
 
 ### Keep normalization and release rendering separate
