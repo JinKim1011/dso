@@ -30,8 +30,21 @@ export function buildChangedRows(
     for (const draftRow of tokenType.values) {
       const baseRow = baseIndex.get(draftRow.id);
 
-      // Whole-token additions are not supported by this flow yet.
-      if (!baseRow) continue;
+      if (!baseRow) {
+        changedRows.push({
+          operation: "create",
+          rowId: draftRow.id,
+          nameBefore: "",
+          nameAfter: draftRow.name,
+          category: tokenType.category,
+          kind: tokenType.kind,
+          tokenType: tokenType.type,
+          tokenTypeId: tokenType.id,
+          after: draftRow,
+          change: buildCreateStagedTokenChange(tokenType.id, draftRow),
+        });
+        continue;
+      }
 
       const change = buildStagedTokenChange(baseRow, draftRow);
 
