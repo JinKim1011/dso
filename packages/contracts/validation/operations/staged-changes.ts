@@ -263,7 +263,7 @@ function parseUpdateTokenChange(
   if (name && !name.success) issues.push(...name.issues);
   if (value && !value.success) issues.push(...value.issues);
 
-  const references = parseReferences(input.references, `${path}.references`);
+  const references = parseReferences(input.references, `${path}.references`, "update");
   if (!references.success) issues.push(...references.issues);
 
   if (issues.length > 0 || typeof input.tokenId !== "string" || !references.success) {
