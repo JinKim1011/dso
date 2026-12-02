@@ -44,9 +44,49 @@ export async function saveStagedChanges(
   }
 
   for (const change of request.changes) {
-    if (change.operation !== "update") {
-      throw new Error(`Unsupported staged token operation: ${change.operation}.`);
+    for (const reference of change.references) {
+      if (reference.beforeTokenId === null) continue;
+
+      const mustClear =
+        reference.afterTokenId === null ||
+        deletedIds.has(reference.beforeTokenId.toLowerCase());
+
+      if (!mustClear) continue;
+
+      const deleted = await deleteTokenReference(
+        client,
+        projectId,
+        change.tokenId,
+        reference.slot,
+      );
+
+      if (!deleted) throw new Error("Validated token reference disappeared.");
     }
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "delete") continue;
+
+    const deleted = await deleteToken(client, projectId, change.tokenId);
+
+    if (!deleted) throw new ResourceNotFoundError();
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "create") continue;
+
+    await insertToken(client, {
+      id: change.tokenId,
+      projectId,
+      tokenTypeId: change.tokenTypeId,
+      name: change.name,
+      cssVar: null,
+      value: change.value,
+    });
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "update") continue;
 
     const update = change.name
       ? {
