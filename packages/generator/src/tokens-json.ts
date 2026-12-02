@@ -5,7 +5,6 @@ import { TokensJsonRenderError } from "@repo/generator/errors";
 import { assertValidTokenTypeHierarchy } from "@repo/generator/token-graph";
 import {
   GENERATED_TOKEN_SCHEMA_VERSION,
-  LEGACY_GENERATED_TOKEN_SCHEMA_VERSION,
   type GeneratedModeTokenValue,
   type GeneratedToken,
   type GeneratedTokenDocumentV2,
