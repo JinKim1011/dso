@@ -115,6 +115,7 @@ function parseReference(input: unknown, path: string): ValidationResult<Referenc
 function parseReferences(
   input: unknown,
   path: string,
+  operation: StagedTokenChange["operation"],
 ): ValidationResult<ReferenceChange[]> {
   if (!Array.isArray(input)) {
     return {
@@ -136,6 +137,7 @@ function parseReferences(
       issues.push(...reference.issues);
       continue;
     }
+
     if (slots.has(reference.value.slot)) {
       issues.push({
         field: `${path}[${index}].slot`,
@@ -143,6 +145,31 @@ function parseReferences(
         message: `Duplicate reference slot "${reference.value.slot}".`,
       });
     }
+
+    if (
+      operation === "create" &&
+      (reference.value.beforeTokenId !== null || reference.value.afterTokenId === null)
+    ) {
+      issues.push({
+        field: path,
+        code: "invalid-format",
+        message:
+          "Create references require a null beforeTokenId and assigned afterTokenId.",
+      });
+    }
+
+    if (
+      operation === "delete" &&
+      (reference.value.beforeTokenId === null || reference.value.afterTokenId !== null)
+    ) {
+      issues.push({
+        field: path,
+        code: "invalid-format",
+        message:
+          "Delete references require an assigned beforeTokenId and null afterTokenId.",
+      });
+    }
+
     slots.add(reference.value.slot);
     references.push(reference.value);
   }
