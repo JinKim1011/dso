@@ -203,6 +203,7 @@ export function resolveTokenReferencesFromIndex(
 
     return {
       id: token.id,
+      tokenTypeId: token.tokenTypeId,
       name: token.name,
       // Release cssVar is legacy; all generated aliases use this derived value.
       cssVar: deriveCssVariable(token, tokenType, index.tokenTypeById),

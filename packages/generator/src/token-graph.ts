@@ -5,6 +5,8 @@ import type {
   TokenReferenceSlot,
   TokenType,
 } from "@repo/contracts/type";
+import { isCategory, isSupportedTokenKind } from "@repo/contracts/validation/enum";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { isCompatibleReferencedType } from "@repo/contracts/validation/token-reference-compatibility";
 import { supportsTokenReferenceSlot } from "@repo/contracts/validation/token-reference-slots";
 import { TokenGraphValidationError } from "@repo/generator/errors";
@@ -37,6 +39,111 @@ function assertProjectId(
   }
 }
 
+function compareTokenTypeIds(left: TokenType, right: TokenType): number {
+  return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+}
+
+export function assertValidTokenTypeHierarchy(tokenTypes: readonly TokenType[]): void {
+  const tokenTypeById = new Map<string, TokenType>();
+
+  for (const tokenType of tokenTypes) {
+    if (tokenTypeById.has(tokenType.id)) {
+      throw new TokenGraphValidationError(
+        "duplicate-token-type",
+        `Token type "${tokenType.id}" appears more than once.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (!isCategory(tokenType.category)) {
+      throw new TokenGraphValidationError(
+        "invalid-token-category",
+        `Token type "${tokenType.id}" has an unsupported category.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (!isSupportedTokenKind(tokenType.kind)) {
+      throw new TokenGraphValidationError(
+        "invalid-token-kind",
+        `Token type "${tokenType.id}" has an unsupported kind.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    tokenTypeById.set(tokenType.id, tokenType);
+  }
+
+  for (const tokenType of [...tokenTypes].sort(compareTokenTypeIds)) {
+    if (tokenType.parentTypeId === null) continue;
+
+    const parent = tokenTypeById.get(tokenType.parentTypeId);
+
+    if (!parent) {
+      throw new TokenGraphValidationError(
+        "missing-parent-token-type",
+        `Token type "${tokenType.id}" has an unknown parent token type.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+
+    if (parent.category !== tokenType.category) {
+      throw new TokenGraphValidationError(
+        "cross-category-token-type-parent",
+        `Token type "${tokenType.id}" has a parent in another category.`,
+        { tokenTypeId: tokenType.id },
+      );
+    }
+  }
+
+  const depths = new Map<string, number>();
+  for (const tokenType of [...tokenTypes].sort(compareTokenTypeIds)) {
+    if (depths.has(tokenType.id)) continue;
+
+    const path: TokenType[] = [];
+    const positions = new Map<string, number>();
+    let currentId: string | undefined = tokenType.id;
+    let baseDepth = -1;
+
+    while (currentId !== undefined) {
+      const knownDepth = depths.get(currentId);
+      if (knownDepth !== undefined) {
+        baseDepth = knownDepth;
+        break;
+      }
+
+      if (positions.has(currentId)) {
+        throw new TokenGraphValidationError(
+          "token-type-cycle",
+          `Token type "${currentId}" belongs to a hierarchy cycle.`,
+          { tokenTypeId: currentId },
+        );
+      }
+
+      const current: TokenType = tokenTypeById.get(currentId)!;
+      positions.set(current.id, path.length);
+      path.push(current);
+
+      if (current.parentTypeId === null) break;
+      currentId = current.parentTypeId;
+    }
+
+    for (let index = path.length - 1; index >= 0; index -= 1) {
+      const current: TokenType = path[index]!;
+      baseDepth += 1;
+      depths.set(current.id, baseDepth);
+
+      if (baseDepth > CONTRACT_LIMITS.tokenTypeHierarchyDepth) {
+        throw new TokenGraphValidationError(
+          "token-type-depth-limit",
+          `Token type "${current.id}" exceeds the maximum hierarchy depth of ${CONTRACT_LIMITS.tokenTypeHierarchyDepth}.`,
+          { tokenTypeId: current.id },
+        );
+      }
+    }
+  }
+}
+
 export function buildTokenGraphIndex(release: PublishedReleaseResponse): TokenGraphIndex {
   const projectId = release.release.projectId;
   const tokenTypeById = new Map<string, TokenType>();
@@ -47,15 +154,9 @@ export function buildTokenGraphIndex(release: PublishedReleaseResponse): TokenGr
     Map<TokenReferenceSlot, TokenReference>
   >();
 
-  for (const tokenType of release.tokenTypes) {
-    if (tokenTypeById.has(tokenType.id)) {
-      throw new TokenGraphValidationError(
-        "duplicate-token-type",
-        `Token type "${tokenType.id}" appears more than once.`,
-        { tokenTypeId: tokenType.id },
-      );
-    }
+  assertValidTokenTypeHierarchy(release.tokenTypes);
 
+  for (const tokenType of release.tokenTypes) {
     assertProjectId(tokenType.projectId, projectId, {
       tokenTypeId: tokenType.id,
     });

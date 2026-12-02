@@ -1,6 +1,6 @@
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 
-export const GENERATED_TOKEN_SCHEMA_VERSION = 1 as const;
+export const GENERATED_TOKEN_SCHEMA_VERSION = 2 as const;
 
 export const GENERATED_TOKEN_FILE_NAMES = {
   json: "tokens.json",
@@ -36,6 +36,7 @@ export type GeneratedTokenValue =
 
 export type GeneratedToken = {
   id: string;
+  tokenTypeId: string;
   name: string;
   cssVar: string | null;
   category: TokenCategory;
@@ -44,8 +45,30 @@ export type GeneratedToken = {
   value: GeneratedTokenValue;
 };
 
-export type GeneratedTokenDocument = {
+export type GeneratedNestedToken = Pick<
+  GeneratedToken,
+  "id" | "name" | "cssVar" | "value"
+>;
+
+export type GeneratedTokenType = {
+  id: string;
+  parentTypeId: string | null;
+  name: string;
+  kind: TokenKind;
+  tokens: GeneratedNestedToken[];
+  tokenTypes: GeneratedTokenType[];
+};
+
+export type GeneratedTokenCategory = {
+  category: TokenCategory;
+  tokenTypes: GeneratedTokenType[];
+};
+
+export type GeneratedTokenPayloadV2 = {
   schemaVersion: typeof GENERATED_TOKEN_SCHEMA_VERSION;
+  categories: GeneratedTokenCategory[];
+};
+
+export type GeneratedTokenDocumentV2 = GeneratedTokenPayloadV2 & {
   release: GeneratedReleaseMetadata;
-  tokens: GeneratedToken[];
 };

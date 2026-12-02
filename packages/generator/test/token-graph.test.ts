@@ -1,6 +1,7 @@
 import type { PublishedReleaseResponse } from "@repo/contracts/operation";
 import { TokenGraphValidationError } from "@repo/generator/errors";
 import { buildTokenGraphIndex } from "@repo/generator/token-graph";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 import { describe, expect, it } from "vitest";
 import { generatorReleaseFixture } from "../test/fixtures/release";
 
@@ -13,6 +14,7 @@ function expectGraphError(
   code: TokenGraphValidationError["code"],
   details: {
     tokenId?: string;
+    tokenTypeId?: string;
     slot?: string;
   } = {},
 ): void {
@@ -70,6 +72,88 @@ describe("buildTokenGraphIndex", () => {
       },
       "duplicate-token",
       { tokenId: generatorReleaseFixture.tokens[0]!.id },
+    );
+  });
+
+  it("rejects missing and cross-category token type parents", () => {
+    const child = generatorReleaseFixture.tokenTypes.find(
+      (tokenType) => tokenType.parentTypeId !== null,
+    )!;
+
+    expectGraphError(
+      (release) => {
+        const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
+        tokenType.parentTypeId = "missing-parent";
+      },
+      "missing-parent-token-type",
+      { tokenTypeId: child.id },
+    );
+
+    expectGraphError(
+      (release) => {
+        const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
+        const parent = release.tokenTypes.find(
+          (item) => item.parentTypeId === null && item.category !== tokenType.category,
+        )!;
+        tokenType.parentTypeId = parent.id;
+      },
+      "cross-category-token-type-parent",
+      { tokenTypeId: child.id },
+    );
+  });
+
+  it("rejects token type hierarchy cycles", () => {
+    const child = generatorReleaseFixture.tokenTypes.find(
+      (tokenType) => tokenType.parentTypeId !== null,
+    )!;
+
+    expectGraphError((release) => {
+      const tokenType = release.tokenTypes.find((item) => item.id === child.id)!;
+      release.tokenTypes.find(
+        (item) => item.id === tokenType.parentTypeId,
+      )!.parentTypeId = tokenType.id;
+    }, "token-type-cycle");
+  });
+
+  it("rejects hierarchies beyond the supported depth without recursion", () => {
+    const release = copyRelease();
+    const template = release.tokenTypes[0]!;
+    release.tokenTypes = Array.from(
+      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 2 },
+      (_, index) => ({
+        ...template,
+        id: `deep-type-${index}`,
+        name: `deep-${index}`,
+        parentTypeId: index === 0 ? null : `deep-type-${index - 1}`,
+      }),
+    );
+    release.tokens = [];
+    release.references = [];
+
+    expect(() => buildTokenGraphIndex(release)).toThrowError(
+      expect.objectContaining({
+        code: "token-type-depth-limit",
+      }),
+    );
+  });
+
+  it("rejects unsupported token type categories and kinds", () => {
+    expectGraphError(
+      (release) => {
+        release.tokenTypes[0]!.category =
+          "unsupported" as PublishedReleaseResponse["tokenTypes"][number]["category"];
+      },
+      "invalid-token-category",
+      { tokenTypeId: generatorReleaseFixture.tokenTypes[0]!.id },
+    );
+
+    expectGraphError(
+      (release) => {
+        release.tokenTypes[0]!.kind =
+          "unsupported" as PublishedReleaseResponse["tokenTypes"][number]["kind"];
+      },
+      "invalid-token-kind",
+      { tokenTypeId: generatorReleaseFixture.tokenTypes[0]!.id },
     );
   });
 

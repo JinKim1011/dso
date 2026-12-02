@@ -6,13 +6,46 @@ import { generatorReleaseFixture } from "../test/fixtures/release";
 describe("full release token generation", () => {
   it("generates stable JSON and CSS from a realistic normalized release", () => {
     const result = generateTokenArtifacts(generatorReleaseFixture);
+    const document = JSON.parse(result.tokensJson);
 
+    expect(document).toMatchObject({
+      schemaVersion: 2,
+      release: {
+        id: generatorReleaseFixture.release.id,
+        version: generatorReleaseFixture.release.version,
+        publishedAt: generatorReleaseFixture.release.publishedAt,
+      },
+    });
+    expect(document.categories.map(
+      (category: { category: string }) => category.category,
+    )).toEqual(["color", "typography"]);
+    expect(document).not.toHaveProperty("tokens");
     expect(result.tokensJson).toContain('"light": "var(--base-neutral-0)"');
     expect(result.tokensJson).toContain('"fontWeight": "var(--font-bold)"');
-    expect(result.tokensCss).toContain("--color-surface: var(--base-neutral-0);");
-    expect(result.tokensCss).toContain(
-      ".text-heading-strong {\n    font-size: var(--text-title);",
-    );
+    expect(result.tokensCss).toMatchInlineSnapshot(`
+      ":root {
+        --base-neutral-0: oklch(98.5% 0 0);
+        --base-neutral-900: oklch(14.5% 0 0);
+        --text-title: 1.125rem;
+        --font-bold: 700;
+        --leading-tight: 1.3;
+        --color-surface: var(--base-neutral-0);
+        --color-surface-light-only: var(--base-neutral-0);
+      }
+
+      [data-theme="dark"] {
+        --color-surface: var(--base-neutral-900);
+      }
+
+      @layer components {
+        .text-heading-strong {
+          font-size: var(--text-title);
+          font-weight: var(--font-bold);
+          line-height: var(--leading-tight);
+        }
+      }
+      "
+    `);
     expect(result.tokensJson.endsWith("\n")).toBe(true);
     expect(result.tokensCss.endsWith("\n")).toBe(true);
 

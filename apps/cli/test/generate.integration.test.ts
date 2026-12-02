@@ -338,10 +338,30 @@ describe("dso generate integration", () => {
     );
     const tokensJson = await readFile(join(context.outputA, "tokens.json"), "utf8");
     const tokensCss = await readFile(join(context.outputA, "tokens.css"), "utf8");
+    const document = JSON.parse(tokensJson);
+    expect(document).toMatchObject({
+      schemaVersion: 2,
+      release: {
+        id: releaseId,
+        version: "1",
+        publishedAt: "2026-11-20T10:05:00.000Z",
+      },
+    });
+    expect(document.categories.map((category: { category: string }) => category.category))
+      .toEqual(["color", "typography"]);
+    expect(document).not.toHaveProperty("tokens");
     expect(tokensJson).toContain('"cssVar": "--color-surface"');
+    expect(tokensJson).toContain(`"id": "${typeIds.colorSemantic}"`);
+    expect(tokensJson).toContain(`"parentTypeId": "${typeIds.colorPrimitive}"`);
     expect(tokensJson).toContain('"light": "var(--base-neutral-0)"');
+    expect(tokensJson).toContain('"fontWeight": "var(--font-bold)"');
     expect(tokensCss).toContain("--color-surface: var(--base-neutral-0);");
     expect(tokensCss).toContain(".text-heading-strong");
+    expect((await readdir(context.outputA)).sort()).toEqual([
+      "README.md",
+      "tokens.css",
+      "tokens.json",
+    ]);
     expect(await readFile(join(context.outputA, "README.md"), "utf8")).toBe("keep-a");
     expect(await readFile(join(context.outputB, "README.md"), "utf8")).toBe("keep-b");
   });

@@ -2,6 +2,12 @@ import type { TokenReferenceSlot } from "@repo/contracts/type";
 
 export type TokenGraphErrorCode =
   | "duplicate-token-type"
+  | "missing-parent-token-type"
+  | "cross-category-token-type-parent"
+  | "token-type-cycle"
+  | "token-type-depth-limit"
+  | "invalid-token-category"
+  | "invalid-token-kind"
   | "duplicate-token"
   | "wrong-project"
   | "missing-token-type"

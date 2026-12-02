@@ -8,9 +8,9 @@ type TerminalProps = React.ComponentProps<"span"> & {
 
 function TerminalLoading({
   className,
-  prompt = ">",
-  width = "0.5em",
-  height = "1em",
+  prompt = "",
+  width = "0.25em",
+  height = "0.8em",
   style,
   ...props
 }: TerminalProps) {

@@ -1,4 +1,5 @@
 import type { TokenType } from "@repo/contracts/type";
+import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 
 export type TokenTypeHierarchyError = {
   code:
@@ -7,6 +8,8 @@ export type TokenTypeHierarchyError = {
     | "missing-token-type"
     | "self-parent"
     | "cross-project-parent"
+    | "cross-category-parent"
+    | "depth-limit"
     | "cycle";
   tokenTypeId: string;
   parentTypeId?: string;
@@ -86,61 +89,88 @@ function validateParentReferences(
         message: `A token type cannot have a parent from another project.`,
       });
     }
+
+    if (parentType.category !== tokenType.category) {
+      errors.push({
+        code: "cross-category-parent",
+        tokenTypeId: tokenType.id,
+        parentTypeId,
+        message: `A token type cannot have a parent from another category.`,
+      });
+    }
   }
 }
 
-function detectCycles(
+function validateGraphDepth(
   tokenTypes: readonly TokenType[],
   tokenTypesById: Map<string, TokenType>,
   errors: TokenTypeHierarchyError[],
 ): void {
-  const states = new Map<string, "visiting" | "visited">();
-
-  function visitParentChain(tokenTypeId: string, path: string[]): void {
-    const state = states.get(tokenTypeId);
-
-    if (state === "visited") {
-      return;
-    }
-
-    if (state === "visiting") {
-      const cycleStart = path.indexOf(tokenTypeId);
-      const cycle = [...path.slice(cycleStart), tokenTypeId];
-
-      errors.push({
-        code: "cycle",
-        tokenTypeId,
-        message: `Token type cycle detected: ${cycle.join("→")}.`,
-      });
-
-      return;
-    }
-
-    const tokenType = tokenTypesById.get(tokenTypeId);
-
-    if (!tokenType || tokenType.parentTypeId === null) {
-      states.set(tokenTypeId, "visited");
-      return;
-    }
-
-    if (tokenType.parentTypeId === tokenType.id) {
-      states.set(tokenTypeId, "visited");
-      return;
-    }
-
-    states.set(tokenTypeId, "visiting");
-
-    const parentType = tokenTypesById.get(tokenType.parentTypeId);
-
-    if (parentType) {
-      visitParentChain(parentType.id, [...path, tokenTypeId]);
-    }
-
-    states.set(tokenTypeId, "visited");
-  }
+  const depths = new Map<string, number>();
+  const invalid = new Set<string>();
 
   for (const tokenType of tokenTypes) {
-    visitParentChain(tokenType.id, []);
+    if (depths.has(tokenType.id) || invalid.has(tokenType.id)) continue;
+
+    const path: TokenType[] = [];
+    const positions = new Map<string, number>();
+    let currentId: string | undefined = tokenType.id;
+    let baseDepth = -1;
+    let cyclic = false;
+
+    while (currentId !== undefined) {
+      if (depths.has(currentId)) {
+        baseDepth = depths.get(currentId)!;
+        break;
+      }
+
+      const cycleStart = positions.get(currentId);
+      if (cycleStart !== undefined) {
+        const cycle = path
+          .slice(cycleStart)
+          .map((type) => type.id)
+          .concat(currentId);
+        cyclic = true;
+        for (const type of path.slice(cycleStart)) invalid.add(type.id);
+        errors.push({
+          code: "cycle",
+          tokenTypeId: currentId,
+          message: `Token type cycle detected: ${cycle.join("→")}.`,
+        });
+        break;
+      }
+
+      const current = tokenTypesById.get(currentId);
+      if (!current) break;
+
+      positions.set(current.id, path.length);
+      path.push(current);
+
+      if (current.parentTypeId === null || current.parentTypeId === current.id) {
+        break;
+      }
+
+      currentId = current.parentTypeId;
+    }
+
+    if (cyclic) continue;
+
+    let depth = baseDepth;
+    for (let index = path.length - 1; index >= 0; index -= 1) {
+      const current = path[index]!;
+      depth += 1;
+      depths.set(current.id, depth);
+
+      if (depth > CONTRACT_LIMITS.tokenTypeHierarchyDepth) {
+        errors.push({
+          code: "depth-limit",
+          tokenTypeId: current.id,
+          message:
+            `Token type hierarchy exceeds the maximum depth of ` +
+            `${CONTRACT_LIMITS.tokenTypeHierarchyDepth}.`,
+        });
+      }
+    }
   }
 }
 
@@ -152,7 +182,7 @@ export function validateTokenTypeHierarchy(
   const tokenTypesById = indexTokenTypes(tokenTypes, projectId, errors);
 
   validateParentReferences(tokenTypes, tokenTypesById, errors);
-  detectCycles(tokenTypes, tokenTypesById, errors);
+  validateGraphDepth(tokenTypes, tokenTypesById, errors);
 
   return errors;
 }

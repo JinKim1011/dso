@@ -8,7 +8,10 @@ import {
 import { generateTokenArtifacts } from "@repo/generator/generator";
 import { resolveTokenReferences } from "@repo/generator/reference-resolution";
 import { renderTokensCss } from "@repo/generator/tokens-css";
-import { renderTokensJson } from "@repo/generator/tokens-json";
+import {
+  buildGeneratedTokenPayload,
+  renderTokensJson,
+} from "@repo/generator/tokens-json";
 import { describe, expect, it } from "vitest";
 import {
   generatorReleaseFixture,
@@ -32,6 +35,26 @@ describe("generateTokenArtifacts", () => {
     release.release.publishedAt = null;
 
     expect(() => generateTokenArtifacts(release)).toThrow(TokensJsonRenderError);
+  });
+
+  it("uses the preview payload unchanged inside published JSON", () => {
+    const tokens = resolveTokenReferences(generatorReleaseFixture);
+    const payload = buildGeneratedTokenPayload(
+      generatorReleaseFixture.tokenTypes,
+      tokens,
+    );
+    const document = JSON.parse(
+      generateTokenArtifacts(generatorReleaseFixture).tokensJson,
+    );
+
+    expect(document).toEqual({
+      ...payload,
+      release: {
+        id: generatorReleaseFixture.release.id,
+        version: generatorReleaseFixture.release.version,
+        publishedAt: generatorReleaseFixture.release.publishedAt,
+      },
+    });
   });
 
   it("returns neither artifact when CSS rendering fails", () => {

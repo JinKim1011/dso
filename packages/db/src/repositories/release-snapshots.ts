@@ -17,7 +17,7 @@ type ReleaseSnapshotRow = QueryResultRow & {
   templates: PublishedReleaseSnapshot["templates"];
 };
 
-async function insertReleaseSnapshot(
+export async function insertReleaseSnapshot(
   database: Queryable,
   releaseId: string,
   snapshot: PublishedReleaseSnapshot,
@@ -78,9 +78,8 @@ export async function findReleaseSnapshot(
   };
 }
 
-export async function createReleaseSnapshot(
+export async function buildReleaseSnapshot(
   database: Queryable,
-  releaseId: string,
   projectId: string,
 ): Promise<PublishedReleaseSnapshot> {
   const tokenTypes = await listTokenTypesByProjectId(database, projectId);
@@ -89,13 +88,21 @@ export async function createReleaseSnapshot(
   const components = await listComponentsByProjectId(database, projectId);
   const templates = await listDocumentTemplatesByProjectId(database, projectId);
 
-  const snapshot: PublishedReleaseSnapshot = {
+  return {
     tokenTypes,
     tokens,
     references,
     components,
     templates,
   };
+}
+
+export async function createReleaseSnapshot(
+  database: Queryable,
+  releaseId: string,
+  projectId: string,
+): Promise<PublishedReleaseSnapshot> {
+  const snapshot = await buildReleaseSnapshot(database, projectId);
 
   await insertReleaseSnapshot(database, releaseId, snapshot);
   return snapshot;

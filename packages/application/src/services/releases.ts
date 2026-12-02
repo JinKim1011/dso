@@ -5,19 +5,23 @@ import type {
   PublishReleaseRequest,
 } from "@repo/contracts/operation";
 import type { Release } from "@repo/contracts/type";
+import { validateTokenTypeHierarchy } from "@repo/contracts/validation/token-type-hierarchy";
 import { insertAuditEvent } from "@repo/db/repositories/audit-events";
-import { createReleaseSnapshot } from "@repo/db/repositories/release-snapshots";
+import {
+  buildReleaseSnapshot,
+  insertReleaseSnapshot,
+} from "@repo/db/repositories/release-snapshots";
 import {
   findDraftReleaseForUpdate,
   updateReleasesStatus,
 } from "@repo/db/repositories/releases";
-import type { PoolClient } from "pg";
 import { canonicalizeRelease } from "@repo/release-protocol/canonicalize";
 import {
   assertResponseSize,
   ED25519_SIGNATURE_BASE64URL_LENGTH,
   MAX_RELEASE_KEY_ID_BYTES,
 } from "@repo/release-protocol/limits";
+import type { PoolClient } from "pg";
 
 function assertReleaseCanBeDownloaded(release: PublishedReleaseResponse): void {
   try {
@@ -60,7 +64,16 @@ export async function publishRelease(
   }
 
   const publishedAt = new Date().toISOString();
-  const snapshot = await createReleaseSnapshot(client, release.id, release.projectId);
+  const snapshot = await buildReleaseSnapshot(client, release.projectId);
+  const hierarchyErrors = validateTokenTypeHierarchy(
+    snapshot.tokenTypes,
+    release.projectId,
+  );
+
+  if (hierarchyErrors.length > 0) {
+    throw new DomainValidationError(hierarchyErrors);
+  }
+
   assertReleaseCanBeDownloaded({
     schemaVersion: 1,
     release: {
@@ -70,6 +83,8 @@ export async function publishRelease(
     },
     ...snapshot,
   });
+
+  await insertReleaseSnapshot(client, release.id, snapshot);
 
   const published = await updateReleasesStatus(
     client,

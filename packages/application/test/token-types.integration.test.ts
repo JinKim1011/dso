@@ -5,6 +5,7 @@ import {
 import { seedProject } from "@repo/application/fixtures";
 import { changeTokenTypeParent } from "@repo/application/services/token-types";
 import { getTestDatabase } from "@repo/db/test/setup";
+import { insertTokenType } from "@repo/db/repositories/token-types";
 import { describe, expect, it } from "vitest";
 
 describe("Token-type parent service integration", () => {
@@ -37,6 +38,36 @@ describe("Token-type parent service integration", () => {
         parentTypeId: other.primitiveType.id,
       }),
     ).rejects.toBeInstanceOf(DomainValidationError);
+  });
+
+  it("rejects a parent from another category", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "editor");
+    const typographyParent = {
+      ...fixture.primitiveType,
+      id: crypto.randomUUID(),
+      category: "typography" as const,
+      name: "typography-parent",
+      parentTypeId: null,
+    };
+    await insertTokenType(database, typographyParent);
+
+    await expect(
+      changeTokenTypeParent(database, fixture.context, {
+        projectId: fixture.project.id,
+        tokenTypeId: fixture.semanticType.id,
+        parentTypeId: typographyParent.id,
+      }),
+    ).rejects.toMatchObject({
+      code: "domain-validation",
+      issues: expect.arrayContaining([
+        expect.objectContaining({
+          code: "cross-category-parent",
+          tokenTypeId: fixture.semanticType.id,
+          parentTypeId: typographyParent.id,
+        }),
+      ]),
+    });
   });
 
   it("rejects a user from another project", async () => {

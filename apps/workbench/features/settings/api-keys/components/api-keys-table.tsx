@@ -28,9 +28,9 @@ export function ApiKeysTable({ projectId, apiKeys, onRevoked }: ApiKeysTableProp
       >
         <TableHeader>
           <TableRow>
-            <TableHeaderCell className="w-[30%]">Name</TableHeaderCell>
+            <TableHeaderCell className="w-[25%]">Name</TableHeaderCell>
             <TableHeaderCell className="w-[40%] text-center">Key</TableHeaderCell>
-            <TableHeaderCell className="w-[30%]">Status</TableHeaderCell>
+            <TableHeaderCell className="w-[35%]">Status</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>

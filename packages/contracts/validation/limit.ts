@@ -8,6 +8,7 @@ export const CONTRACT_LIMITS = {
   releaseVersion: 100,
   tokenName: 200,
   tokenValue: 10_000,
+  tokenTypeHierarchyDepth: 100,
   cssVariable: 200,
   componentName: 200,
   componentDescriptions: 5_000,

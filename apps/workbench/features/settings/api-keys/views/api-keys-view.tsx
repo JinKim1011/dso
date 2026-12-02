@@ -5,7 +5,7 @@ import { ApiKeysTable } from "@/features/settings/api-keys/components/api-keys-t
 import { useApiKeys } from "@/features/settings/api-keys/hooks/use-api-keys";
 import { buildApiKeyViewModel } from "@/features/settings/api-keys/types/api-key-view-model";
 import { SettingsContentShell } from "@/features/settings/components/settings-content-shell";
-import { Text } from "@repo/ui";
+import { TerminalLoading, Text } from "@repo/ui";
 import { useMemo } from "react";
 
 export function ApiKeysView({ projectId }: { projectId: string }) {
@@ -21,11 +21,7 @@ export function ApiKeysView({ projectId }: { projectId: string }) {
       description="These keys allow you to authenticate API requests to project."
     >
       {status === "loading" && rows.length === 0 ? (
-        <div className="flex min-h-24 items-center justify-center">
-          <Text role="status" variant="body-sm" className="text-content-quaternary">
-            Wait...
-          </Text>
-        </div>
+        <TerminalLoading className="text-body-sm text-content-quaternary pb-regular" />
       ) : null}
 
       {status === "error" ? (
