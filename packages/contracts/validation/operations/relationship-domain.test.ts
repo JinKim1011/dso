@@ -39,4 +39,30 @@ describe("validateChangeParentOperation", () => {
 
     expect(errors.some((error) => error.code === "cycle")).toBe(true);
   });
+
+  it("rejects a parent change across token categories", () => {
+    const typographyParent = {
+      ...primitiveTokenType,
+      id: "typography-parent",
+      category: "typography" as const,
+      parentTypeId: null,
+    };
+
+    const errors = validateChangeParentOperation(
+      {
+        ...changeParentRequest,
+        tokenTypeId: semanticTokenType.id,
+        parentTypeId: typographyParent.id,
+      },
+      [semanticTokenType, primitiveTokenType, typographyParent],
+    );
+
+    expect(errors).toContainEqual(
+      expect.objectContaining({
+        code: "cross-category-parent",
+        tokenTypeId: semanticTokenType.id,
+        parentTypeId: typographyParent.id,
+      }),
+    );
+  });
 });
