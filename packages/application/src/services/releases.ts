@@ -70,6 +70,7 @@ export async function publishRelease(
     },
     ...snapshot,
   });
+  await insertReleaseSnapshot(client, release.id, snapshot);
 
   const published = await updateReleasesStatus(
     client,
