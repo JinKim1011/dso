@@ -1,6 +1,5 @@
 "use client";
 
-import { TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Popover, Text, Toaster } from "@repo/ui";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -11,7 +10,6 @@ type TokenDeletePopoverProps = {
   onDelete: () => void | Promise<void>;
   trigger: ReactNode;
   tokenName: string;
-  tokenKind: TokenKind;
   impactCount: number;
 };
 
@@ -21,7 +19,6 @@ export function TokenDeletePopover({
   onDelete,
   trigger,
   tokenName,
-  tokenKind,
   impactCount,
 }: TokenDeletePopoverProps) {
   const [deleting, setDeleting] = useState(false);
@@ -42,17 +39,13 @@ export function TokenDeletePopover({
 
       Toaster.toast.success(`"${tokenName}" is staged for deletion.`);
     } catch {
-      Toaster.toast.error(`Could not stage deletion for "${tokenName}".`);
+      Toaster.toast.error(`Could not delete "${tokenName}".`);
     } finally {
       setDeleting(false);
     }
   };
 
-  const hasImpacts = tokenKind === "primitive" && impactCount > 0;
-
-  const description = hasImpacts
-    ? `Deleting this primitive token will unset its ${impactCount} connected semantic references.`
-    : "You can undo this from Staged changes before you publish.";
+  const description = `Deleting this primitive token will unset its ${impactCount} connected semantic references.`;
 
   return (
     <Popover
