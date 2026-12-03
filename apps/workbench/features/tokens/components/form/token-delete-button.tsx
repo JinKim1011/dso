@@ -49,7 +49,7 @@ export function TokenDeleteButton({
     try {
       await handleDeleted();
 
-      Toaster.toast.success(`"${name}" is staged for deletion.`);
+      Toaster.toast.success(`"${name}" is deleted.`);
     } catch {
       Toaster.toast.error(`Could not deletion "${name}".`);
     }
