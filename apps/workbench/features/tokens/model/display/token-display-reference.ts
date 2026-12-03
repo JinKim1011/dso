@@ -1,7 +1,7 @@
 import type {
   TokenTypeViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import { TokenReferenceSlot } from "@repo/contracts/type";
 import { TokenCategory } from "@repo/contracts/validation/enum";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
