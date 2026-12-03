@@ -1,5 +1,6 @@
 "use client";
 
+import { TokenDeleteButton } from "@/features/tokens/components/form/token-delete-button";
 import { TokenModesForm } from "@/features/tokens/components/form/token-modes-form";
 import { TokenSingleForm } from "@/features/tokens/components/form/token-single-form";
 import { TokenSingleReferenceForm } from "@/features/tokens/components/form/token-single-reference-form";
@@ -7,8 +8,8 @@ import { TokenTypographyForm } from "@/features/tokens/components/form/token-typ
 import { TokenValuePreview } from "@/features/tokens/components/token-value/token-value-preview";
 import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
 import type {
-  TokenReferenceOption,
   TokenGraphViewModel,
+  TokenReferenceOption,
   TokenValueDetailUpdate,
   TokenValueViewModel,
   TypographyReferenceOptions,
@@ -48,6 +49,7 @@ export function TokenValueDetail({
   resolveDisplay,
   typographyOptions,
   onSave,
+  onClose,
 }: TokenValueDetailProps) {
   const {
     draft,
@@ -158,6 +160,12 @@ export function TokenValueDetail({
         >
           {name}
         </Text>
+        <TokenDeleteButton
+          rowId={rowId}
+          name={name}
+          kind={kind}
+          onDeleted={onClose}
+        />
       </div>
       <TokenValuePreview category={category} kind={kind} value={previewValue} />
       {renderEditor()}
