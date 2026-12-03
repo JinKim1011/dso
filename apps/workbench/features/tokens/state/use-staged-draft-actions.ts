@@ -67,6 +67,17 @@ export function useStagedDraftActions({
       }
 
       const tokenId = crypto.randomUUID();
+
+      const existingNames = new Set(
+        tokenType.values.map((row) => row.name.toLowerCase()),
+      );
+      let defaultName = "new token";
+      let suffix = 2;
+      while (existingNames.has(defaultName)) {
+        defaultName = `new-token-${suffix}`;
+        suffix += 1;
+      }
+
       const value: TokenValueViewModel["value"] =
         tokenType.kind === "primitive"
           ? { kind: "single", value: "" }
@@ -85,7 +96,10 @@ export function useStagedDraftActions({
             candidate.id === tokenTypeId
               ? {
                   ...candidate,
-                  values: [...candidate.values, { id: tokenId, name: "", value }],
+                  values: [
+                    ...candidate.values,
+                    { id: tokenId, name: defaultName, value },
+                  ],
                 }
               : candidate,
           ),
