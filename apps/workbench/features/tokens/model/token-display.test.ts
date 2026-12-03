@@ -20,7 +20,7 @@ import {
   discardLegacyDraft,
   loadPersistedDraftModel,
   persistDraftModel,
-} from "@/features/tokens/state/staged-draft-storage";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
 import type { TokenReferenceSlot } from "@repo/contracts/type";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { afterEach, describe, expect, it } from "vitest";
