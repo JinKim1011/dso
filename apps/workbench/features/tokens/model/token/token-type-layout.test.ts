@@ -13,15 +13,15 @@ function model(
   return {
     schemaVersion: 1,
     root: { id: "root", label: "Design Tokens" },
-    categories: [
-      ...new Set(tokenTypes.map((tokenType) => tokenType.category)),
-    ].map((category) => ({
-      id: `category:${category}`,
-      category,
-      tokenTypeIds: tokenTypes
-        .filter((tokenType) => tokenType.category === category)
-        .map((tokenType) => tokenType.id),
-    })),
+    categories: [...new Set(tokenTypes.map((tokenType) => tokenType.category))].map(
+      (category) => ({
+        id: `category:${category}`,
+        category,
+        tokenTypeIds: tokenTypes
+          .filter((tokenType) => tokenType.category === category)
+          .map((tokenType) => tokenType.id),
+      }),
+    ),
     tokenTypes: tokenTypes.map((tokenType) => ({
       ...tokenType,
       type: tokenType.id,
@@ -46,7 +46,7 @@ function layout(
     fallbackNodeHeight: 160,
     fallbackTokenHeight: 56,
     siblingGap: 24,
-    depthGap: 180,
+    depthGap: 120,
     categoryHeaderHeight: 40,
     categoryContentGap: 80,
     categoryGap: 80,
@@ -107,6 +107,34 @@ describe("layoutTokenTypeForest", () => {
     expect(layoutResult.nodes.find((node) => node.id === "child")?.y).toBe(400);
   });
 
+  it("allows siblings under different parents to have different y positions", () => {
+    const result = buildTokenTypeForest(
+      model([
+        { id: "tall", parentTypeId: null, category: "color" },
+        { id: "short", parentTypeId: null, category: "color" },
+        { id: "tall-child", parentTypeId: "tall", category: "color" },
+        { id: "short-child", parentTypeId: "short", category: "color" },
+      ]),
+    );
+    if (!result.ok) throw new Error("Expected a valid forest");
+
+    const layoutResult = layoutTokenTypeForest(
+      result.forests,
+      new Map([
+        ["tall", { width: 320, height: 400 }],
+        ["short", { width: 320, height: 160 }],
+        ["tall-child", { width: 320, height: 160 }],
+        ["short-child", { width: 320, height: 160 }],
+      ]),
+    );
+
+    const tallChild = layoutResult.nodes.find((node) => node.id === "tall-child");
+    const shortChild = layoutResult.nodes.find((node) => node.id === "short-child");
+
+    expect(tallChild?.y).toBe(700);
+    expect(shortChild?.y).toBe(460);
+  });
+
   it("recalculates sibling positions after a type is deleted", () => {
     const before = layout([
       { id: "base", parentTypeId: null, category: "color" },
@@ -130,12 +158,8 @@ describe("layoutTokenTypeForest", () => {
       { id: "spacing-base", parentTypeId: null, category: "spacing" },
     ]);
 
-    const color = result.categories.find(
-      (category) => category.category === "color",
-    );
-    const spacing = result.categories.find(
-      (category) => category.category === "spacing",
-    );
+    const color = result.categories.find((category) => category.category === "color");
+    const spacing = result.categories.find((category) => category.category === "spacing");
 
     expect(color?.y).toBe(0);
     expect(spacing?.y).toBeGreaterThan(color?.y ?? 0);
