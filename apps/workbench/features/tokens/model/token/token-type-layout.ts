@@ -62,7 +62,7 @@ export const DEFAULT_TOKEN_TYPE_LAYOUT_OPTIONS = {
   fallbackNodeHeight: 160,
   fallbackTokenHeight: 56,
   siblingGap: 24,
-  depthGap: 180,
+  depthGap: 120,
   categoryHeaderHeight: 40,
   categoryContentGap: 80,
   categoryGap: 80,
@@ -119,17 +119,10 @@ export function layoutTokenTypeForest(
   let layoutWidth = 0;
 
   for (const forest of forests) {
-    const depthMaxHeight = new Map<number, number>();
-
     function buildLayoutNode(node: TokenTypeForestNode): TokenTypeLayoutNode {
       const fallbackSize = getFallbackNodeSize(node, resolvedOptions);
       const size = normalizeSize(nodeSizes.get(node.id), fallbackSize);
       const children = node.children.map(buildLayoutNode);
-
-      depthMaxHeight.set(
-        node.depth,
-        Math.max(depthMaxHeight.get(node.depth) ?? 0, size.height),
-      );
 
       return {
         id: node.id,
@@ -152,10 +145,7 @@ export function layoutTokenTypeForest(
       }
 
       const childrenWidth =
-        node.children.reduce(
-          (width, child) => width + calculateSubtreeWidth(child),
-          0,
-        ) +
+        node.children.reduce((width, child) => width + calculateSubtreeWidth(child), 0) +
         resolvedOptions.siblingGap * (node.children.length - 1);
 
       node.subtreeWidth = Math.max(node.width, childrenWidth);
@@ -168,22 +158,13 @@ export function layoutTokenTypeForest(
       roots.reduce((width, root) => width + calculateSubtreeWidth(root), 0) +
       resolvedOptions.siblingGap * Math.max(0, roots.length - 1);
 
-    const depthY = new Map<number, number>();
-    let nextDepthY = 0;
-
-    for (const depth of [...depthMaxHeight.keys()].sort((left, right) => left - right)) {
-      depthY.set(depth, nextDepthY);
-      nextDepthY +=
-        (depthMaxHeight.get(depth) ?? 0) + resolvedOptions.depthGap;
-    }
-
     function placeNode(
       node: TokenTypeLayoutNode,
       left: number,
-      top: number,
+      parentBottom: number | null,
     ): void {
       node.x = left + (node.subtreeWidth - node.width) / 2;
-      node.y = top + (depthY.get(node.depth) ?? 0);
+      node.y = parentBottom === null ? 0 : parentBottom + resolvedOptions.depthGap;
 
       if (node.children.length === 0) return;
 
@@ -193,7 +174,7 @@ export function layoutTokenTypeForest(
       let childLeft = left + (node.subtreeWidth - childrenWidth) / 2;
 
       for (const child of node.children) {
-        placeNode(child, childLeft, top);
+        placeNode(child, childLeft, node.y + node.height);
         childLeft += child.subtreeWidth + resolvedOptions.siblingGap;
       }
     }
@@ -201,7 +182,7 @@ export function layoutTokenTypeForest(
     let rootLeft = roots.length === 0 ? 0 : -forestWidth / 2;
 
     for (const root of roots) {
-      placeNode(root, rootLeft, 0);
+      placeNode(root, rootLeft, null);
       rootLeft += root.subtreeWidth + resolvedOptions.siblingGap;
     }
 
@@ -211,15 +192,11 @@ export function layoutTokenTypeForest(
         : Math.max(
             ...roots
               .flatMap((root) => flattenNodes([root]))
-              .map(
-                (node) =>
-                  (depthY.get(node.depth) ?? 0) + node.height,
-              ),
+              .map((node) => node.y + node.height),
           );
 
     const categoryContentTop =
-      resolvedOptions.categoryHeaderHeight +
-      resolvedOptions.categoryContentGap;
+      resolvedOptions.categoryHeaderHeight + resolvedOptions.categoryContentGap;
     const categoryHeight =
       roots.length === 0
         ? resolvedOptions.categoryHeaderHeight
