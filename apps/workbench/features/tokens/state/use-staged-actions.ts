@@ -1,3 +1,6 @@
+import { buildPublishedStagedBaseModel } from "@/features/tokens/adapters/publish/build-published-staged-base-model";
+import { parsePublishedStagedResult } from "@/features/tokens/adapters/publish/parse-published-staged-result";
+import { reconcilePublishedDraft } from "@/features/tokens/model/staged/staged-save-result-reconciliation";
 import {
   clearPersistedPendingPublish,
   persistPendingPublish,
@@ -5,10 +8,6 @@ import {
 } from "@/features/tokens/state/staged-draft-storage";
 import { readStagedPublishErrorMessage } from "@/features/tokens/state/staged-publish-error";
 import { prepareStagedPublish } from "@/features/tokens/state/staged-publish-request";
-import {
-  parsePublishedRows,
-  reconcileSavedRows,
-} from "@/features/tokens/state/staged-save-result";
 import {
   useStagedDraftActions,
   type StagedModels,
@@ -142,23 +141,33 @@ export function useStagedActions({
       }
 
       const payload: unknown = await response.clone().json();
-      const result = parsePublishedRows(payload, request, submittedBaseModel);
+      const result = parsePublishedStagedResult(payload, request, submittedBaseModel);
 
       pendingPublish.current = null;
       clearPersistedPendingPublish(projectId);
       setOutcomeUnknown(false);
       onPendingPublishResolved();
 
-      setModels((current) => ({
-        ...reconcileSavedRows(
-          current.baseModel,
-          current.draftModel,
-          submittedDraftModel,
+      setModels((current) => {
+        const baseModel = buildPublishedStagedBaseModel({
+          base: current.baseModel,
           projectId,
           result,
-        ),
-        impactGroups: [],
-      }));
+        });
+
+        const draftModel = reconcilePublishedDraft({
+          draft: current.draftModel,
+          submitted: submittedDraftModel,
+          baseModel,
+          result,
+        });
+
+        return {
+          baseModel,
+          draftModel,
+          impactGroups: [],
+        };
+      });
 
       Toaster.toast.success("Staged changes pushed successfully");
       return response;
