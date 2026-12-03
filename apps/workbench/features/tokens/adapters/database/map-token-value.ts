@@ -4,8 +4,8 @@ import {
   resolveSingleReferenceToken,
   resolveTypographyToken,
 } from "@/features/tokens/adapters/database/resolve-token-reference";
-import type { TokenValueViewModel } from "@/features/tokens/model/token-graph";
-import { isSemanticSingleReference } from "@/features/tokens/model/single-reference";
+import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
+import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
 import type { Token, TokenType } from "@repo/contracts/type";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
