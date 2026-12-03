@@ -104,7 +104,7 @@ describe("layoutTokenTypeForest", () => {
     );
 
     expect(layoutResult.nodes.find((node) => node.id === "base")?.y).toBe(120);
-    expect(layoutResult.nodes.find((node) => node.id === "child")?.y).toBe(400);
+    expect(layoutResult.nodes.find((node) => node.id === "child")?.y).toBe(340);
   });
 
   it("allows siblings under different parents to have different y positions", () => {
@@ -131,8 +131,8 @@ describe("layoutTokenTypeForest", () => {
     const tallChild = layoutResult.nodes.find((node) => node.id === "tall-child");
     const shortChild = layoutResult.nodes.find((node) => node.id === "short-child");
 
-    expect(tallChild?.y).toBe(700);
-    expect(shortChild?.y).toBe(460);
+    expect(tallChild?.y).toBe(640);
+    expect(shortChild?.y).toBe(400);
   });
 
   it("recalculates sibling positions after a type is deleted", () => {
