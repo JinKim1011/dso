@@ -1,7 +1,10 @@
 "use client";
 
-import type { ChangedRow } from "@/features/tokens/model/staged/staged-change";
-import type { StagedImpactGroup } from "@/features/tokens/model/staged/staged-change";
+import type {
+  ChangedRow,
+  StagedImpactGroup,
+} from "@/features/tokens/model/staged/staged-change";
+import { isDraftBaselineInSync } from "@/features/tokens/model/staged/staged-draft-baseline";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
 import type { TokenRowUpdate } from "@/features/tokens/model/token-row";
 import {
@@ -115,9 +118,7 @@ export function StagedContextProvider({
           draftModel: persistedDraft.draftModel,
           impactGroups: persistedDraft.impactGroups,
         });
-        setIsStaleDraft(
-          JSON.stringify(persistedDraft.baseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(persistedDraft.baseModel, baseManifest));
       } else if (pending) {
         setModels({
           baseModel: pending.submittedBaseModel,
@@ -125,9 +126,7 @@ export function StagedContextProvider({
           impactGroups: pending.impactGroups,
         });
 
-        setIsStaleDraft(
-          JSON.stringify(pending.submittedBaseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(pending.submittedBaseModel, baseManifest));
       }
     } catch (error) {
       console.warn("Failed to restore staged draft.", error);
@@ -139,9 +138,7 @@ export function StagedContextProvider({
           impactGroups: pending.impactGroups,
         });
 
-        setIsStaleDraft(
-          JSON.stringify(pending.submittedBaseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(pending.submittedBaseModel, baseManifest));
       } else {
         setDraftLoadError(true);
       }
