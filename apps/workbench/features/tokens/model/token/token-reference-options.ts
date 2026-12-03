@@ -1,15 +1,13 @@
 import type {
   TokenGraphViewModel,
   TokenReferenceOption,
-} from "@/features/tokens/model/token-graph";
-import { TokenCategory } from "@repo/contracts/validation/enum";
+} from "@/features/tokens/model/token/token-graph";
+import type { SingleReferenceCategory } from "@/features/tokens/model/token/single-reference";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
-type ModeCategory = Extract<TokenCategory, "color" | "shadow">;
-
-export function buildModeOptions(
+export function buildSingleReferenceOptions(
   draftModel: TokenGraphViewModel,
-  category: ModeCategory,
+  category: SingleReferenceCategory,
 ): TokenReferenceOption[] {
   return draftModel.tokenTypes
     .filter((type) => type.category === category && type.kind === "primitive")
