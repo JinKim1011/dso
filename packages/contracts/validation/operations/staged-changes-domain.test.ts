@@ -340,7 +340,7 @@ describe("validateSaveStagedChanges", () => {
       operation: "create" as const,
       tokenId: createId,
       tokenTypeId: primitiveTokenType.id,
-      name: "new-token",
+      name: "new token",
       value: { kind: "single" as const, value: "#123" },
       references: [],
     };
