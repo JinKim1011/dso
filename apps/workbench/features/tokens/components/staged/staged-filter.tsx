@@ -1,6 +1,6 @@
 "use client";
 
-import type { StagedFilterOption } from "@/features/tokens/views/staged/staged-filter-options";
+import type { StagedFilterOption } from "@/features/tokens/views/staged/model/staged-filter-options";
 import { Button } from "@repo/ui";
 
 type StagedFilterProps = {
