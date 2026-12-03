@@ -1,9 +1,9 @@
-import type { SavedRows } from "@/features/tokens/model/staged/staged-published-result-validation";
+import type { SavedRows } from "@/features/tokens/model/staged/publish/staged-published-result-validation";
 import {
   findStagedRow,
   mergeSavedTokenRow,
-} from "@/features/tokens/model/staged/staged-save-result-merge";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/staged/save-result/staged-save-result-merge";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 
 export function reconcilePublishedDraft({
   draft,
