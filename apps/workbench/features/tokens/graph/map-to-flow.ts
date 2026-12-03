@@ -1,4 +1,5 @@
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import type { TokenTypeLayout } from "@/features/tokens/model/token/token-type-layout";
 import type { BuiltInEdge, Node } from "@xyflow/react";
 
 type CategoryNodeData = {
@@ -19,66 +20,61 @@ export type TokenTypeNodeData = {
 export type FlowNode =
   Node<CategoryNodeData, "category"> | Node<TokenTypeNodeData, "tokenType">;
 
-export function mapTokenGraphToFlow(model: TokenGraphViewModel): FlowGraph {
+export function mapTokenTypeLayoutToFlow(layout: TokenTypeLayout): FlowGraph {
   const nodes: FlowNode[] = [];
   const edges: BuiltInEdge[] = [];
 
-  const tokenTypeById = new Map(
-    model.tokenTypes.map((tokenType) => [tokenType.id, tokenType]),
-  );
-
-  const categoryYGap = 480;
-  const categoryX = 0;
-  const categoryY = 0;
-  const tokenYGap = 180;
-  const tokenNodeWidth = 320;
-  const tokenXGap = 20;
-
-  for (const [categoryIndex, category] of model.categories.entries()) {
-    const categoryPositionY = categoryIndex * categoryYGap;
-    const visibleTokenTypes = category.tokenTypeIds.flatMap((tokenTypeId) => {
-      const tokenType = tokenTypeById.get(tokenTypeId);
-
-      return tokenType ? [tokenType] : [];
-    });
-    const tokenRowWidth = visibleTokenTypes.length
-      ? visibleTokenTypes.length * tokenNodeWidth +
-        (visibleTokenTypes.length - 1) * tokenXGap
-      : 0;
-    const tokenXStart = -tokenRowWidth / 2;
-
+  for (const category of layout.categories) {
     nodes.push({
       id: category.id,
       type: "category",
-      origin: [0.5, 0.5],
-      position: { x: categoryX, y: categoryPositionY + categoryY },
+      origin: [0.5, 0],
+      position: { x: category.x, y: category.y },
       data: { label: category.category },
     });
+  }
 
-    visibleTokenTypes.forEach((tokenType, tokenIndex) => {
-      const tokenY = categoryPositionY + tokenYGap;
-
-      nodes.push({
-        id: tokenType.id,
-        type: "tokenType",
-        position: {
-          x: tokenXStart + tokenIndex * (tokenNodeWidth + tokenXGap),
-          y: tokenY,
-        },
-        data: {
-          label: tokenType.type,
-          kind: tokenType.kind,
-          values: tokenType.values,
-        },
-      });
-
+  for (const forest of layout.forests) {
+    for (const root of forest.roots) {
       edges.push({
-        id: `edge:${category.id}->${tokenType.id}`,
-        source: category.id,
-        target: tokenType.id,
-        type: "default",
+        id: `edge:category:${forest.category}->${root.id}`,
+        source: `category:${forest.category}`,
+        target: root.id,
+        type: "smoothstep",
+        pathOptions: {
+          borderRadius: 20,
+          offset: 0,
+          stepPosition: 0.33,
+        },
       });
+    }
+  }
+
+  for (const node of layout.nodes) {
+    nodes.push({
+      id: node.id,
+      type: "tokenType",
+      position: { x: node.x, y: node.y },
+      data: {
+        label: node.type.type,
+        kind: node.type.kind,
+        values: node.type.values,
+      },
     });
+
+    if (node.parentTypeId !== null) {
+      edges.push({
+        id: `edge:${node.parentTypeId}->${node.id}`,
+        source: node.parentTypeId,
+        target: node.id,
+        type: "smoothstep",
+        pathOptions: {
+          borderRadius: 20,
+          offset: 0,
+          stepPosition: 0.33,
+        },
+      });
+    }
   }
 
   return { nodes, edges };
