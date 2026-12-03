@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "@radix-ui/react-icons";
+import { RiGitMergeLine } from "@remixicon/react";
 import { Button, Toaster, Tooltip } from "@repo/ui";
 import { Handle, Position } from "@xyflow/react";
 import { useState } from "react";
@@ -44,14 +44,14 @@ export function TokenTypeSourceHandle({
       >
         {hovered ? (
           <span className="absolute inset-0 flex items-center justify-center">
-            <Tooltip content="ADD CHILD SEMANTIC" placement="bottom">
+            <Tooltip content="ADD CHILD GROUP" placement="bottom">
               <Button
                 type="button"
                 size="sm"
                 variant="fill"
                 iconOnly
                 aria-label="add child token type"
-                leftIcon={PlusIcon}
+                leftIcon={RiGitMergeLine}
                 onClick={handleAddChildTokenType}
                 overrideBgClass="bg-surface-accentStrong hover:bg-surface-accentStrong active:bg-surface-accentStrong"
                 overrideTextColorClass="text-content-primary hover:text-content-primary active:text-content-primary"
@@ -61,7 +61,7 @@ export function TokenTypeSourceHandle({
         ) : (
           <span
             aria-hidden
-            className="absolute top-1/2 left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2"
+            className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2"
             style={{ background: "var(--bg-accentStrong)" }}
           />
         )}
