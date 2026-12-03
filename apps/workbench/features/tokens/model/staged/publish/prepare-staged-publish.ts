@@ -1,6 +1,6 @@
-import type { StagedImpactGroup } from "@/features/tokens/model/staged/staged-change";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import { buildChangedRows } from "@/features/tokens/model/staged/staged-graph-model";
+import type { StagedImpactGroup } from "@/features/tokens/model/staged/change/staged-change";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import { buildChangedRows } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import type {
   PublishStagedChangesRequest,
   SaveStagedChangesRequest,
