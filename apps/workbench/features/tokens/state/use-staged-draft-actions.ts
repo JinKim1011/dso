@@ -8,7 +8,7 @@ import {
   removeRowFromModel,
   replaceRowInModel,
   restoreRowInModel,
-} from "@/features/tokens/state/staged-graph-model";
+} from "@/features/tokens/model/staged/staged-graph-model";
 import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 
