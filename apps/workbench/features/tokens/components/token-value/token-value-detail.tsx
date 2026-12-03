@@ -6,14 +6,14 @@ import { TokenSingleForm } from "@/features/tokens/components/form/token-single-
 import { TokenSingleReferenceForm } from "@/features/tokens/components/form/token-single-reference-form";
 import { TokenTypographyForm } from "@/features/tokens/components/form/token-typography-form";
 import { TokenValuePreview } from "@/features/tokens/components/token-value/token-value-preview";
-import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
+import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
   TokenGraphViewModel,
   TokenReferenceOption,
   TokenValueDetailUpdate,
   TokenValueViewModel,
   TypographyReferenceOptions,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import { useTokenValueEditor } from "@/features/tokens/state/use-token-value-editor";
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Text } from "@repo/ui";
