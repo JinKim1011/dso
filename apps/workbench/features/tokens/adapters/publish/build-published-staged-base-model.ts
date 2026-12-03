@@ -1,7 +1,7 @@
 import { createTokenReferenceLookup } from "@/features/tokens/adapters/database/create-token-reference-lookup";
 import { mapTokenValue } from "@/features/tokens/adapters/database/map-token-value";
-import type { SavedRows } from "@/features/tokens/model/staged/staged-published-result-validation";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { SavedRows } from "@/features/tokens/model/staged/publish/staged-published-result-validation";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenReference, TokenType } from "@repo/contracts/type";
 import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
 
