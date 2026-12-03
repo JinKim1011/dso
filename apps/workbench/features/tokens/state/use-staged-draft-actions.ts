@@ -74,7 +74,7 @@ export function useStagedDraftActions({
       let defaultName = "new token";
       let suffix = 2;
       while (existingNames.has(defaultName)) {
-        defaultName = `new-token-${suffix}`;
+        defaultName = `new token ${suffix}`;
         suffix += 1;
       }
 
