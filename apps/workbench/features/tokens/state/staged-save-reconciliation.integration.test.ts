@@ -6,8 +6,8 @@ import {
 import {
   loadPersistedPendingPublish,
   persistDraftModel,
-} from "@/features/tokens/state/staged-draft-storage";
-import { findRowById } from "@/features/tokens/state/staged-graph-model";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
+import { findRowById } from "@/features/tokens/model/staged/staged-graph-model";
 import type { PublishStagedChangesRequest } from "@repo/contracts/operation";
 import type { Token, TokenReference } from "@repo/contracts/type";
 import { validSeed } from "@repo/seed-data/valid-seed";
