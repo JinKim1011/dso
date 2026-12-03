@@ -1,18 +1,18 @@
-import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
+import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
   TokenGraphViewModel,
   TokenReferenceOption,
   TokenValueDetailUpdate,
   TokenValueViewModel,
   TypographyReferenceOptions,
-} from "@/features/tokens/model/token-graph";
-import { validateTokenNameChange } from "@/features/tokens/model/token-name-validation";
+} from "@/features/tokens/model/token/token-graph";
+import { validateTokenNameChange } from "@/features/tokens/model/token/token-name-validation";
 import {
   buildTokenEditorUpdate,
   createTokenEditorDraft,
   getTokenEditorState,
   type TokenEditorDraft,
-} from "@/features/tokens/model/token-value-editor";
+} from "@/features/tokens/model/token/token-value-editor";
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Toaster } from "@repo/ui";
 import { useEffect, useMemo, useState } from "react";
