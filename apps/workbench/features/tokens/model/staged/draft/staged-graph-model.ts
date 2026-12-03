@@ -1,16 +1,16 @@
 import type {
   ChangedRow,
   StagedImpactGroup,
-} from "@/features/tokens/model/staged/staged-change";
+} from "@/features/tokens/model/staged/change/staged-change";
 import {
   buildCreateStagedTokenChange,
   buildDeleteStagedTokenChange,
   buildStagedTokenChange,
-} from "@/features/tokens/model/staged/staged-change-diff";
+} from "@/features/tokens/model/staged/change/staged-change-diff";
 import type {
   TokenGraphViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 
 function buildRowIndex(model: TokenGraphViewModel) {
   const index = new Map<string, TokenValueViewModel>();
