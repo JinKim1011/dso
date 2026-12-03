@@ -11,6 +11,8 @@ type TokenTypeFlowData = {
   values: TokenGraphViewModel["tokenTypes"][number]["values"];
   selectedRowId: string | null;
   onSelectRow: (rowId: string) => void;
+  onAddToken: (tokenTypeId: string) => void;
+  addDisabled: boolean;
 };
 
 type TokenTypeFlowNodeProps = Node<TokenTypeFlowData>;
@@ -33,6 +35,8 @@ export function TokenTypeFlowNode({ id, data }: NodeProps<TokenTypeFlowNodeProps
         group={{ id, type: data.label, kind: data.kind, values: data.values }}
         selectedRowId={data.selectedRowId}
         onSelectRow={data.onSelectRow}
+        onAddToken={data.onAddToken}
+        disabled={data.addDisabled}
       />
     </div>
   );
