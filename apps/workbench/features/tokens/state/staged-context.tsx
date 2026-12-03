@@ -3,10 +3,10 @@
 import type {
   ChangedRow,
   StagedImpactGroup,
-} from "@/features/tokens/model/staged/staged-change";
-import { isDraftBaselineInSync } from "@/features/tokens/model/staged/staged-draft-baseline";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import type { TokenRowUpdate } from "@/features/tokens/model/token-row";
+} from "@/features/tokens/model/staged/change/staged-change";
+import { isDraftBaselineInSync } from "@/features/tokens/model/staged/draft/staged-draft-baseline";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 import {
   clearPersistedDraftModel,
   clearPersistedPendingPublish,
@@ -16,7 +16,7 @@ import {
   persistDraftModel,
   type PersistedPendingPublish,
 } from "@/features/tokens/adapters/storage/staged-draft-storage";
-import { buildChangedRows } from "@/features/tokens/model/staged/staged-graph-model";
+import { buildChangedRows } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { useStagedActions } from "@/features/tokens/state/use-staged-actions";
 import {
   createContext,
