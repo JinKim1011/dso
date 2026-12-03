@@ -1,5 +1,5 @@
-import type { PersistedPendingPublish } from "@/features/tokens/state/staged-draft-storage";
-import type { PendingStagedPublish } from "@/features/tokens/state/staged-publish-request";
+import type { PersistedPendingPublish } from "@/features/tokens/adapters/storage/staged-draft-storage";
+import type { PendingPublishSnapshot } from "@/features/tokens/model/staged/prepare-staged-publish";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
@@ -12,7 +12,7 @@ export function useStagedPendingPublish({
   restoredPendingPublish,
   setSaveError,
 }: UseStagedPendingPublishProps) {
-  const pendingPublish = useRef<PendingStagedPublish | null>(null);
+  const pendingPublish = useRef<PendingPublishSnapshot | null>(null);
   const [outcomeUnknown, setOutcomeUnknown] = useState(false);
 
   useEffect(() => {
