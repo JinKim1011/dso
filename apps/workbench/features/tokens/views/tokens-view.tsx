@@ -10,13 +10,13 @@ import {
 import {
   buildTokenDisplayModel,
   createTokenDisplayResolver,
-} from "@/features/tokens/model/token-display";
-import { TokenRowViewModel } from "@/features/tokens/model/token-row";
+} from "@/features/tokens/model/display/token-display";
+import { TokenRowViewModel } from "@/features/tokens/model/token/token-row";
 import { useRowNavigation } from "@/features/tokens/navigation/use-row-navigation";
 import { useRowSelection } from "@/features/tokens/navigation/use-row-selection";
-import { buildModeOptions } from "@/features/tokens/model/token-mode-options";
-import { buildSingleReferenceOptions } from "@/features/tokens/model/token-reference-options";
-import { buildTypographyOptions } from "@/features/tokens/model/token-typography-options";
+import { buildModeOptions } from "@/features/tokens/model/token/token-mode-options";
+import { buildSingleReferenceOptions } from "@/features/tokens/model/token/token-reference-options";
+import { buildTypographyOptions } from "@/features/tokens/model/token/token-typography-options";
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import {
   ReactFlow,
