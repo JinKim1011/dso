@@ -1,4 +1,4 @@
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type { BuiltInEdge, Node } from "@xyflow/react";
 
 type CategoryNodeData = {
