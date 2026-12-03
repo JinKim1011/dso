@@ -6,9 +6,9 @@ import {
 } from "@repo/contracts/fixtures/domain-contracts";
 import { fixtureIds } from "@repo/contracts/fixtures/ids";
 import type { SaveStagedChangesRequest } from "@repo/contracts/operation";
-import type { Token, TokenReference, TokenType, TokenValue } from "@repo/contracts/type";
-import { validateSaveStagedChanges } from "@repo/contracts/validation/operations/staged-changes-domain";
+import type { Token, TokenReference, TokenType } from "@repo/contracts/type";
 import { parseSaveStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
+import { validateSaveStagedChanges } from "@repo/contracts/validation/operations/staged-changes-domain";
 import { describe, expect, it } from "vitest";
 
 const otherTarget: Token = {
