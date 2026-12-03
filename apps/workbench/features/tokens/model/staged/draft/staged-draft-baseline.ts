@@ -1,4 +1,4 @@
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
