@@ -29,6 +29,8 @@ import { useMemo, useState } from "react";
 type InteractiveTokenTypeData = TokenTypeNodeData & {
   selectedRowId: string | null;
   onSelectRow: (rowId: string) => void;
+  onAddToken: (tokenTypeId: string) => void;
+  addDisabled: boolean;
 };
 
 type TokensViewProps = {
@@ -36,7 +38,8 @@ type TokensViewProps = {
 };
 
 export function TokensView({ category }: TokensViewProps) {
-  const { draftModel, updateRow } = useStagedContext();
+  const { draftModel, updateRow, addToken, isApplying, outcomeUnknown } =
+    useStagedContext();
 
   const resolveDisplay = useMemo(
     () => createTokenDisplayResolver(draftModel),
@@ -115,10 +118,23 @@ export function TokensView({ category }: TokensViewProps) {
           ...(node.data as TokenTypeNodeData),
           selectedRowId,
           onSelectRow: toggleRowSelection,
+          onAddToken: (tokenTypeId) => {
+            const tokenId = addToken(tokenTypeId);
+
+            toggleRowSelection(tokenId);
+          },
+          addDisabled: isApplying || outcomeUnknown,
         } satisfies InteractiveTokenTypeData,
       };
     });
-  }, [flowBase.nodes, selectedRowId, toggleRowSelection]);
+  }, [
+    flowBase.nodes,
+    selectedRowId,
+    toggleRowSelection,
+    addToken,
+    isApplying,
+    outcomeUnknown,
+  ]);
 
   const typographyOptions = useTypographyOptions(draftModel);
   const colorOptions = useModeOptions({ draftModel, category: "color" });
