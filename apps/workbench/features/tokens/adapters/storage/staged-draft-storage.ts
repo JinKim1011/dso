@@ -1,5 +1,5 @@
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import type { StagedImpactGroup } from "@/features/tokens/model/staged/staged-change";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import type { StagedImpactGroup } from "@/features/tokens/model/staged/change/staged-change";
 import { isCategory, isSupportedTokenKind } from "@repo/contracts/validation/enum";
 import { isRecord } from "@repo/contracts/validation/operations/common";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
