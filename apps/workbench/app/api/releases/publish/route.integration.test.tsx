@@ -4,7 +4,7 @@ import {
   StagedContextProvider,
   useStagedContext,
 } from "@/features/tokens/state/staged-context";
-import { findRowById } from "@/features/tokens/model/staged/staged-graph-model";
+import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { seedProject } from "@repo/application/fixtures";
 import { listTokenReferencesByProjectId } from "@repo/db/repositories/references";
 import { insertSession } from "@repo/db/repositories/sessions";
