@@ -53,12 +53,12 @@ export function TokenTypeFlowNode({ id, data }: NodeProps<TokenTypeFlowNodeProps
         position={Position.Top}
         isConnectable={false}
         style={{
-          width: 8,
+          width: 12,
           height: 4,
           border: "none",
           borderRadius: 0,
           background: "var(--bg-accentStrong)",
-          clipPath: "polygon(50% 100%, 0 0, 100% 0)",
+          clipPath: "polygon(0 0, 50% 100%, 100% 0, 100% 40%, 50% 70%, 0 40%)",
           pointerEvents: "none",
         }}
       />
