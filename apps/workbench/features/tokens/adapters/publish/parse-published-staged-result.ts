@@ -1,9 +1,9 @@
-import { validatePublishedStagedResult } from "@/features/tokens/model/staged/staged-published-result-validation";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import { validatePublishedStagedResult } from "@/features/tokens/model/staged/publish/staged-published-result-validation";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type {
   PublishedStagedResultPayload,
   SavedRows,
-} from "@/features/tokens/model/staged/staged-published-result-validation";
+} from "@/features/tokens/model/staged/publish/staged-published-result-validation";
 import type { SaveStagedChangesRequest } from "@repo/contracts/operation";
 import type { Token, TokenReference } from "@repo/contracts/type";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
