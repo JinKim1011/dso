@@ -1,5 +1,6 @@
 "use client";
 
+import { TokenTypeSourceHandle } from "@/features/tokens/components/react-flow/token-type-source-handle";
 import { TokenTypeNode } from "@/features/tokens/components/token-type/token-type-node";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type { TokenKind } from "@repo/contracts/validation/enum";
@@ -56,19 +57,11 @@ export function TokenTypeFlowNode({ id, data }: NodeProps<TokenTypeFlowNodeProps
           borderRadius: 0,
           border: "none",
           background: "var(--bg-accentStrong)",
+          cursor: "default",
+          pointerEvents: "none",
         }}
       />
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 0,
-          border: "none",
-          background: "var(--bg-accentStrong)",
-        }}
-      />
+      <TokenTypeSourceHandle tokenTypeId={id} />
       <TokenTypeNode
         group={{ id, type: data.label, kind: data.kind, values: data.values }}
         selectedRowId={data.selectedRowId}
