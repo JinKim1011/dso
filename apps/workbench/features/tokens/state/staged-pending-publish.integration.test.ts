@@ -6,8 +6,8 @@ import {
 import {
   loadPersistedPendingPublish,
   persistDraftModel,
-} from "@/features/tokens/state/staged-draft-storage";
-import { findRowById } from "@/features/tokens/state/staged-graph-model";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
+import { findRowById } from "@/features/tokens/model/staged/staged-graph-model";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
