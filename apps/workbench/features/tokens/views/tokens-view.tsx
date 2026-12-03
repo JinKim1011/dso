@@ -14,9 +14,9 @@ import {
 import { TokenRowViewModel } from "@/features/tokens/model/token-row";
 import { useRowNavigation } from "@/features/tokens/navigation/use-row-navigation";
 import { useRowSelection } from "@/features/tokens/navigation/use-row-selection";
-import { useModeOptions } from "@/features/tokens/options/use-mode-options";
-import { useSingleReferenceOptions } from "@/features/tokens/options/use-single-reference-options";
-import { useTypographyOptions } from "@/features/tokens/options/use-typography-options";
+import { buildModeOptions } from "@/features/tokens/model/token-mode-options";
+import { buildSingleReferenceOptions } from "@/features/tokens/model/token-reference-options";
+import { buildTypographyOptions } from "@/features/tokens/model/token-typography-options";
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import {
   ReactFlow,
@@ -136,12 +136,27 @@ export function TokensView({ category }: TokensViewProps) {
     outcomeUnknown,
   ]);
 
-  const typographyOptions = useTypographyOptions(draftModel);
-  const colorOptions = useModeOptions({ draftModel, category: "color" });
-  const shadowOptions = useModeOptions({ draftModel, category: "shadow" });
-  const spacingOptions = useSingleReferenceOptions(draftModel, "spacing");
-  const radiusOptions = useSingleReferenceOptions(draftModel, "radius");
-  const motionOptions = useSingleReferenceOptions(draftModel, "motion");
+  const typographyOptions = useMemo(
+    () => buildTypographyOptions(draftModel),
+    [draftModel],
+  );
+  const colorOptions = useMemo(() => buildModeOptions(draftModel, "color"), [draftModel]);
+  const shadowOptions = useMemo(
+    () => buildModeOptions(draftModel, "shadow"),
+    [draftModel],
+  );
+  const spacingOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "spacing"),
+    [draftModel],
+  );
+  const radiusOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "radius"),
+    [draftModel],
+  );
+  const motionOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "motion"),
+    [draftModel],
+  );
 
   const modeOptions =
     selectedRow?.category === "color"
