@@ -25,12 +25,12 @@ export function AddTokenButton({
       onClick={() => onAddToken(tokenTypeId)}
       className={cn(
         className,
-        "py-miniPlus px-small gap-regularPlus rounded-micro border-stroke-accent/24 text-content-accent hover:bg-surface-accent/6 active:bg-surface-accent/20 flex cursor-pointer border border-dashed disabled:cursor-not-allowed disabled:opacity-50",
+        "py-miniPlus px-small gap-regularPlus rounded-micro border-stroke-accent/24 text-content-accent hover:bg-surface-accent/6 active:bg-surface-accent/20 flex cursor-pointer items-center border border-dashed disabled:cursor-not-allowed disabled:opacity-50",
       )}
     >
       <PlusIcon aria-hidden className="size-3 shrink-0" />
       <Text variant="label-xs" as="span">
-        ADD TOKEN
+        NEW TOKEN
       </Text>
     </button>
   );
