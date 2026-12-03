@@ -2,7 +2,7 @@ import type {
   TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token-graph";
-import { findRowById } from "@/features/tokens/state/staged-graph-model";
+import { findRowById } from "@/features/tokens/model/staged/staged-graph-model";
 import type { TokenReferenceSlot } from "@repo/contracts/type";
 import { Text } from "@repo/ui";
 
