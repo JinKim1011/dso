@@ -160,7 +160,7 @@ describe("token previews across database, editor and staged models", () => {
     });
   });
 
-  it("marks unavailable and unset semantic single references as incomplete", () => {
+  it("rejects unavailable semantic single references while allowing unset references", () => {
     const token = validSeed.tokens.find(
       (item) =>
         item.name === "regular" &&
@@ -197,10 +197,13 @@ describe("token previews across database, editor and staged models", () => {
         referenceOptions,
       );
 
-      expect(state.incomplete).toBe(true);
       if (draft.valueReferencedTokenId === "missing") {
         expect(state.missingReference).toBe(true);
+        expect(state.incomplete).toBe(true);
         expect(state.previewValue.preview).toBeUndefined();
+      } else {
+        expect(state.missingReference).toBe(false);
+        expect(state.incomplete).toBe(true);
       }
     }
   });
