@@ -53,8 +53,8 @@ export function TokenTypeFlowNode({ id, data }: NodeProps<TokenTypeFlowNodeProps
         position={Position.Top}
         isConnectable={false}
         style={{
-          width: 6,
-          height: 6,
+          width: 8,
+          height: 4,
           border: "none",
           borderRadius: 0,
           background: "var(--bg-accentStrong)",
