@@ -2,7 +2,7 @@
 
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import { DotsVerticalIcon, PlusCircledIcon } from "@radix-ui/react-icons";
-import { Button, Card, Text } from "@repo/ui";
+import { Button, Card, Text, Tooltip } from "@repo/ui";
 
 export type TokenTypeGroup = {
   id: string;
@@ -64,15 +64,17 @@ export function TokenTypeNode({
       </div>
       <Card cardItems={cardItems} />
       <div className="self-center">
-        <Button
-          variant="void"
-          size="lg"
-          aria-label="add-child-token"
-          iconOnly={true}
-          leftIcon={PlusCircledIcon}
-          disabled={disabled}
-          onClick={() => onAddToken(group.id)}
-        />
+        <Tooltip content="ADD TOKEN" placement="top">
+          <Button
+            variant="void"
+            size="lg"
+            aria-label="add-child-token"
+            iconOnly={true}
+            leftIcon={PlusCircledIcon}
+            disabled={disabled}
+            onClick={() => onAddToken(group.id)}
+          />
+        </Tooltip>
       </div>
     </section>
   );
