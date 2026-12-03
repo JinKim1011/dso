@@ -1,4 +1,4 @@
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type { SaveStagedChangesRequest } from "@repo/contracts/operation";
 import type { Token, TokenReference } from "@repo/contracts/type";
 

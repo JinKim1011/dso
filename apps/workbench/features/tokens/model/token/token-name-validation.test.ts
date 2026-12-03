@@ -1,5 +1,5 @@
 import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
-import { validateTokenNameChange } from "@/features/tokens/model/token-name-validation";
+import { validateTokenNameChange } from "@/features/tokens/model/token/token-name-validation";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { describe, expect, it } from "vitest";
 
