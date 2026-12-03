@@ -71,7 +71,7 @@ describe("parseSaveStagedChangesRequest", () => {
           operation: "create",
           tokenId,
           tokenTypeId: targetId,
-          name: "new-token",
+          name: "new token",
           value: { kind: "single", value: "1px" },
           references: [
             {
