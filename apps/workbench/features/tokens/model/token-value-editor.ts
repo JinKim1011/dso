@@ -147,7 +147,7 @@ export function getTokenEditorState(
         initialDraft.kind !== "single-reference" ||
         draft.valueReferencedTokenId !== initialDraft.valueReferencedTokenId;
       const missingReference =
-        !draft.valueReferencedTokenId ||
+        draft.valueReferencedTokenId !== undefined &&
         !singleReferenceOptions.some(
           (option) => option.value === draft.valueReferencedTokenId,
         );
