@@ -14,7 +14,7 @@ import {
   getTokenEditorState,
   type TokenEditorDraft,
 } from "@/features/tokens/model/token-value-editor";
-import { buildSingleReferenceOptions } from "@/features/tokens/options/use-single-reference-options";
+import { buildSingleReferenceOptions } from "@/features/tokens/model/token-reference-options";
 import {
   clearPersistedDraftModel,
   discardLegacyDraft,
