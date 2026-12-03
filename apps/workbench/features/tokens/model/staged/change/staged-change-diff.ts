@@ -1,4 +1,4 @@
-import type { TokenValueViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
 import type { ReferenceChange, StagedTokenChange } from "@repo/contracts/operation";
 import type { TokenValue } from "@repo/contracts/type";
 import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
