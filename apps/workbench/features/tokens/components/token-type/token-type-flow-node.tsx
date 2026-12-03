@@ -1,7 +1,7 @@
 "use client";
 
 import { TokenTypeNode } from "@/features/tokens/components/token-type/token-type-node";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import type { TokenKind } from "@repo/contracts/validation/enum";
 import { Handle, Node, Position, type NodeProps } from "@xyflow/react";
 
