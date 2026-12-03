@@ -15,8 +15,8 @@ import {
   loadPersistedPendingPublish,
   persistDraftModel,
   type PersistedPendingPublish,
-} from "@/features/tokens/state/staged-draft-storage";
-import { buildChangedRows } from "@/features/tokens/state/staged-graph-model";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
+import { buildChangedRows } from "@/features/tokens/model/staged/staged-graph-model";
 import { useStagedActions } from "@/features/tokens/state/use-staged-actions";
 import {
   createContext,
