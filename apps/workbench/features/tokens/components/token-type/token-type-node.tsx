@@ -1,8 +1,9 @@
 "use client";
 
+import { AddTokenButton } from "@/features/tokens/components/token-type/addd-token-button";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
-import { DotsVerticalIcon, PlusCircledIcon } from "@radix-ui/react-icons";
-import { Button, Card, Text, Tooltip } from "@repo/ui";
+import { DotsVerticalIcon } from "@radix-ui/react-icons";
+import { Button, Card, Text } from "@repo/ui";
 
 export type TokenTypeGroup = {
   id: string;
@@ -40,7 +41,7 @@ export function TokenTypeNode({
     <section
       data-testid={group.id}
       key={group.id}
-      className="bg-surface-primary gap-mini py-mini flex w-[20rem] flex-col"
+      className="bg-surface-primary gap-mini pt-mini pb-smallPlus flex w-[20rem] flex-col"
     >
       <div className="pl-miniPlus pr-microPlus flex items-center justify-between">
         <Text as="h3" variant="label-sm" className="text-content-primary">
@@ -62,19 +63,15 @@ export function TokenTypeNode({
           />
         </div>
       </div>
-      <Card cardItems={cardItems} />
-      <div className="self-center">
-        <Tooltip content="ADD TOKEN" placement="top">
-          <Button
-            variant="void"
-            size="lg"
-            aria-label="add-child-token"
-            iconOnly={true}
-            leftIcon={PlusCircledIcon}
-            disabled={disabled}
-            onClick={() => onAddToken(group.id)}
-          />
-        </Tooltip>
+      <div className="gap-microPlus flex flex-col">
+        <Card cardItems={cardItems} />
+
+        <AddTokenButton
+          disabled={disabled}
+          tokenTypeId={group.id}
+          onAddToken={onAddToken}
+          className="mx-miniPlus"
+        />
       </div>
     </section>
   );
