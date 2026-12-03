@@ -4,7 +4,7 @@ import { StagedRowDetailValue } from "@/features/tokens/components/staged/row/st
 import type {
   TokenGraphViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import { RowSpacingIcon } from "@radix-ui/react-icons";
 import type { ReferenceChange } from "@repo/contracts/operation";
 
