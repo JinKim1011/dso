@@ -1,5 +1,5 @@
 import type { PersistedPendingPublish } from "@/features/tokens/adapters/storage/staged-draft-storage";
-import type { PendingPublishSnapshot } from "@/features/tokens/model/staged/prepare-staged-publish";
+import type { PendingPublishSnapshot } from "@/features/tokens/model/staged/publish/prepare-staged-publish";
 import { parsePublishStagedChangesRequest } from "@repo/contracts/validation/operations/staged-changes";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
