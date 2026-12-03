@@ -72,12 +72,7 @@ export function useTokenValueEditor({
   const undo = () => setDraft(initialDraft);
 
   const save = () => {
-    if (
-      state.missingReference ||
-      (draft.kind === "single-reference" && state.incomplete) ||
-      state.invalidPrimitiveValue
-    )
-      return;
+    if (state.missingReference || state.invalidPrimitiveValue) return;
     const update = buildTokenEditorUpdate(category, draft);
     const nameError = validateTokenNameChange({
       draftModel,
