@@ -5,9 +5,9 @@ import {
   clearPersistedPendingPublish,
   persistPendingPublish,
   type PersistedPendingPublish,
-} from "@/features/tokens/state/staged-draft-storage";
-import { readStagedPublishErrorMessage } from "@/features/tokens/state/staged-publish-error";
-import { prepareStagedPublish } from "@/features/tokens/state/staged-publish-request";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
+import { readStagedPublishErrorMessage } from "@/features/tokens/adapters/publish/staged-publish-error";
+import { prepareStagedPublish } from "@/features/tokens/model/staged/prepare-staged-publish";
 import {
   useStagedDraftActions,
   type StagedModels,
