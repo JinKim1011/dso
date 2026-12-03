@@ -52,6 +52,18 @@ describe("validSeed", () => {
     expect(validateSeedData(validSeed)).toEqual([]);
   });
 
+  it("stores content as a top-level color token type", () => {
+    const content = validSeed.tokenTypes.find(
+      (tokenType) => tokenType.category === "color" && tokenType.name === "content",
+    );
+
+    expect(content).toMatchObject({
+      category: "color",
+      kind: "semantic",
+      parentTypeId: null,
+    });
+  });
+
   it("contains unique IDs", () => {
     const ids = [
       ...validSeed.users.map(({ id }) => id),
