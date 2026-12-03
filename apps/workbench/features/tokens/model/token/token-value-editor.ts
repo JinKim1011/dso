@@ -3,9 +3,9 @@ import type {
   TokenValueDetailUpdate,
   TokenValueViewModel,
   TypographyReferenceOptions,
-} from "@/features/tokens/model/token-graph";
-import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
-import { isSemanticSingleReference } from "@/features/tokens/model/single-reference";
+} from "@/features/tokens/model/token/token-graph";
+import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
+import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 

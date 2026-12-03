@@ -1,7 +1,7 @@
 import type {
   TokenGraphViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenType } from "@repo/contracts/type";
 import {
   findTokenCssVariableConflicts,
