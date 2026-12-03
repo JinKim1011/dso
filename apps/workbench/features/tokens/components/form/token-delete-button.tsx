@@ -4,7 +4,7 @@ import { TokenDeletePopover } from "@/features/tokens/components/form/token-dele
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { TokenKind } from "@repo/contracts/validation/enum";
-import { Button, Tooltip } from "@repo/ui";
+import { Button, Toaster, Tooltip } from "@repo/ui";
 import { useMemo, useState } from "react";
 
 type TokenDeleteButtonProps = {
@@ -44,28 +44,44 @@ export function TokenDeleteButton({
     await onDeleted?.();
   };
 
+  const handleDelete = async () => {
+    try {
+      await handleDeleted();
+
+      Toaster.toast.success(`"${name}" is staged for deletion.`);
+    } catch {
+      Toaster.toast.error(`Could not deletion "${name}".`);
+    }
+  };
+
+  const trigger = (
+    <Tooltip content="DELETE TOKEN">
+      <Button
+        size="sm"
+        variant="void"
+        iconOnly
+        label={label}
+        aria-label={label}
+        leftIcon={TrashIcon}
+        disabled={isApplying || outcomeUnknown}
+        overrideTextColorClass="text-content-secondary hover:text-content-error active:text-content-error"
+        onClick={impactCount === 0 ? handleDelete : undefined}
+      />
+    </Tooltip>
+  );
+
+  if (impactCount === 0) {
+    return trigger;
+  }
+
   return (
     <TokenDeletePopover
       open={open}
       onOpenChange={setOpen}
       onDelete={handleDeleted}
       tokenName={name}
-      tokenKind={kind}
       impactCount={impactCount}
-      trigger={
-        <Tooltip content="DELETE TOKEN">
-          <Button
-            size="sm"
-            variant="void"
-            iconOnly
-            label={label}
-            aria-label={label}
-            leftIcon={TrashIcon}
-            disabled={isApplying || outcomeUnknown}
-            overrideTextColorClass="text-content-secondary hover:text-content-error active:text-content-error"
-          />
-        </Tooltip>
-      }
+      trigger={trigger}
     />
   );
 }
