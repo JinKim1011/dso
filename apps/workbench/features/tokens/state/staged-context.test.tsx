@@ -1,11 +1,11 @@
 import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
-import { createTokenDisplayResolver } from "@/features/tokens/model/token-display";
+import { createTokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import {
   StagedContextProvider,
   useStagedContext,
 } from "@/features/tokens/state/staged-context";
 import { persistDraftModel } from "@/features/tokens/adapters/storage/staged-draft-storage";
-import { findRowById } from "@/features/tokens/model/staged/staged-graph-model";
+import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
