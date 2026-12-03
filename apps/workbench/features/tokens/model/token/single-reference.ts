@@ -13,9 +13,6 @@ export function isSingleReferenceCategory(
   return singleReferenceCategories.has(category as TokenCategory);
 }
 
-export function isSemanticSingleReference(
-  category: string,
-  kind: TokenKind,
-): boolean {
+export function isSemanticSingleReference(category: string, kind: TokenKind): boolean {
   return kind === "semantic" && isSingleReferenceCategory(category);
 }
