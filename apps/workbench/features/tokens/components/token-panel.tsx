@@ -2,14 +2,14 @@
 
 import { FlowControls } from "@/features/tokens/components/react-flow/flow-controls";
 import { TokenValueDetail } from "@/features/tokens/components/token-value/token-value-detail";
-import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
+import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
   TokenReferenceOption,
   TokenGraphViewModel,
   TokenValueDetailUpdate,
   TypographyReferenceOptions,
-} from "@/features/tokens/model/token-graph";
-import { TokenRowViewModel } from "@/features/tokens/model/token-row";
+} from "@/features/tokens/model/token/token-graph";
+import { TokenRowViewModel } from "@/features/tokens/model/token/token-row";
 import { createMotionTransition } from "@repo/ui";
 import { type ReactFlowInstance } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
