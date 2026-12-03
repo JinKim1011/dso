@@ -1,6 +1,6 @@
 import FILTER_OPTIONS, {
   type StagedFilterOption,
-} from "@/features/tokens/views/staged/staged-filter-options";
+} from "@/features/tokens/views/staged/model/staged-filter-options";
 import { useEffect, useMemo, useState } from "react";
 
 type UseFilterStateProps = {
