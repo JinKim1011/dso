@@ -173,7 +173,15 @@ export function useStagedActions({
       setIsApplying(false);
       setCompletion((current) => current + 1);
     }
-  }, [canApply, models, onPendingPublishResolved, projectId, setModels]);
+  }, [
+    canApply,
+    models,
+    onPendingPublishResolved,
+    pendingPublish,
+    projectId,
+    setModels,
+    setOutcomeUnknown,
+  ]);
 
   return {
     ...draftActions,
