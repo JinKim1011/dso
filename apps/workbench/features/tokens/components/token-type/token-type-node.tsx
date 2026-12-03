@@ -1,6 +1,6 @@
 "use client";
 
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import { DotsVerticalIcon, PlusCircledIcon } from "@radix-ui/react-icons";
 import { Button, Card, Text } from "@repo/ui";
 
