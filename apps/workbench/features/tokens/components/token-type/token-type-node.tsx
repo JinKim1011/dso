@@ -15,9 +15,17 @@ type TokenTypeNodeProps = {
   group: TokenTypeGroup;
   selectedRowId: string | null;
   onSelectRow: (rowId: string) => void;
+  onAddToken: (tokenTypeId: string) => void;
+  disabled?: boolean;
 };
 
-export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNodeProps) {
+export function TokenTypeNode({
+  group,
+  selectedRowId,
+  onSelectRow,
+  onAddToken,
+  disabled = false,
+}: TokenTypeNodeProps) {
   const cardItems = group.values.map((valueItem, index) => ({
     id: valueItem.id,
     text: valueItem.name,
@@ -56,14 +64,14 @@ export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNo
       </div>
       <Card cardItems={cardItems} />
       <div className="self-center">
-        {/* Below button will be used for adding value action */}
         <Button
           variant="void"
           size="lg"
           aria-label="add-child-token"
           iconOnly={true}
           leftIcon={PlusCircledIcon}
-          disabled={true}
+          disabled={disabled}
+          onClick={() => onAddToken(group.id)}
         />
       </div>
     </section>
