@@ -1,20 +1,20 @@
 import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
-import { buildStagedTokenChange } from "@/features/tokens/model/staged/staged-change-diff";
+import { buildStagedTokenChange } from "@/features/tokens/model/staged/change/staged-change-diff";
 import {
   buildTokenDisplayModel,
   createTokenDisplayResolver,
-} from "@/features/tokens/model/token-display";
+} from "@/features/tokens/model/display/token-display";
 import type {
   TokenGraphViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import {
   buildTokenEditorUpdate,
   createTokenEditorDraft,
   getTokenEditorState,
   type TokenEditorDraft,
-} from "@/features/tokens/model/token-value-editor";
-import { buildSingleReferenceOptions } from "@/features/tokens/model/token-reference-options";
+} from "@/features/tokens/model/token/token-value-editor";
+import { buildSingleReferenceOptions } from "@/features/tokens/model/token/token-reference-options";
 import {
   clearPersistedDraftModel,
   discardLegacyDraft,

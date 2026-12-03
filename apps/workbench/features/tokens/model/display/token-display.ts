@@ -3,13 +3,13 @@ import {
   resolveSingleReference,
   resolveTypography,
   type SlotContext,
-} from "@/features/tokens/model/token-display-reference";
+} from "@/features/tokens/model/display/token-display-reference";
 import type {
   TokenGraphViewModel,
   TokenTypeViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
-import { isSemanticSingleReference } from "@/features/tokens/model/single-reference";
+} from "@/features/tokens/model/token/token-graph";
+import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
 type ResolverRows = {
