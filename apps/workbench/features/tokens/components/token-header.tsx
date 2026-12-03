@@ -1,6 +1,6 @@
 "use client";
 
-import { tokenNavigationItems } from "@/features/tokens/options/token-navigation-items";
+import { tokenNavigationItems } from "@/features/tokens/navigation/token-navigation-items";
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button, Text, Tooltip } from "@repo/ui";
