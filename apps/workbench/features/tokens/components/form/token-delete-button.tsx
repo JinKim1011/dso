@@ -37,6 +37,7 @@ export function TokenDeleteButton({
       ),
     [draftModel, rowId],
   );
+  const shouldShowDeletePopover = kind === "primitive" && impactCount > 0;
 
   const handleDeleted = async () => {
     deleteToken(rowId);
@@ -65,12 +66,12 @@ export function TokenDeleteButton({
         leftIcon={TrashIcon}
         disabled={isApplying || outcomeUnknown}
         overrideTextColorClass="text-content-secondary hover:text-content-error active:text-content-error"
-        onClick={impactCount === 0 ? handleDelete : undefined}
+        onClick={!shouldShowDeletePopover ? handleDelete : undefined}
       />
     </Tooltip>
   );
 
-  if (impactCount === 0) {
+  if (!shouldShowDeletePopover) {
     return trigger;
   }
 
