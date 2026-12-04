@@ -56,5 +56,8 @@ export function supportsTokenReferenceSlot(
     return false;
   }
 
-  return token.value.kind === "single";
+  return (
+    tokenType.kind === "semantic" &&
+    (token.value.kind === "single" || token.value.kind === "unresolved")
+  );
 }
