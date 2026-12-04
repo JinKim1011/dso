@@ -81,6 +81,8 @@ function renderRoot(tokens: readonly GeneratedToken[]): string | null {
         value: semanticAlias(token, token.value.light),
       });
     }
+
+    if (token.value.kind === "unresolved") continue;
   }
 
   if (declarations.length === 0) return null;
