@@ -14,7 +14,7 @@ import {
 
 export type IconComponent = React.ElementType<{
   className?: string;
-  "aria-hidden"?: boolean;
+  "aria-hidden"?: React.AriaAttributes["aria-hidden"];
 }>;
 
 const buttonVariants = cva(

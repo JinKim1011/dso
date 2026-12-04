@@ -1,6 +1,6 @@
 import { TokenFieldCombobox } from "@/features/tokens/components/field/token-field-combobox";
 import { TokenFieldInput } from "@/features/tokens/components/field/token-field-input";
-import type { TokenReferenceOption } from "@/features/tokens/model/token-graph";
+import type { TokenReferenceOption } from "@/features/tokens/model/token/token-graph";
 
 export type TokenModesDraft = {
   name: string;

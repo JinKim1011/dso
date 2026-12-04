@@ -1,18 +1,19 @@
 "use client";
 
+import { TokenDeleteButton } from "@/features/tokens/components/form/token-delete-button";
 import { TokenModesForm } from "@/features/tokens/components/form/token-modes-form";
 import { TokenSingleForm } from "@/features/tokens/components/form/token-single-form";
 import { TokenSingleReferenceForm } from "@/features/tokens/components/form/token-single-reference-form";
 import { TokenTypographyForm } from "@/features/tokens/components/form/token-typography-form";
 import { TokenValuePreview } from "@/features/tokens/components/token-value/token-value-preview";
-import type { TokenDisplayResolver } from "@/features/tokens/model/token-display";
+import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
-  TokenReferenceOption,
   TokenGraphViewModel,
+  TokenReferenceOption,
   TokenValueDetailUpdate,
   TokenValueViewModel,
   TypographyReferenceOptions,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import { useTokenValueEditor } from "@/features/tokens/state/use-token-value-editor";
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Text } from "@repo/ui";
@@ -48,6 +49,7 @@ export function TokenValueDetail({
   resolveDisplay,
   typographyOptions,
   onSave,
+  onClose,
 }: TokenValueDetailProps) {
   const {
     draft,
@@ -150,14 +152,12 @@ export function TokenValueDetail({
   };
 
   return (
-    <div className="px-mini py-miniPlus gap-miniPlus flex w-96 flex-col select-none">
+    <div className="px-mini py-miniPlus gap-mini flex w-96 flex-col select-none">
       <div className="flex items-center justify-between">
-        <Text
-          variant="label-xxs"
-          className="text-content-primary grow-2 basis-0 truncate"
-        >
+        <Text variant="label-sm" className="text-content-primary grow-2 basis-0 truncate">
           {name}
         </Text>
+        <TokenDeleteButton rowId={rowId} name={name} kind={kind} onDeleted={onClose} />
       </div>
       <TokenValuePreview category={category} kind={kind} value={previewValue} />
       {renderEditor()}

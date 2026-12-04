@@ -47,6 +47,8 @@ export async function resolvePublishRequest(
     !response.tokens.every(
       (token) => isRecord(token) && token.projectId?.toLowerCase() === projectId,
     ) ||
+    !Array.isArray(response.deletedTokenIds) ||
+    !response.deletedTokenIds.every((tokenId) => typeof tokenId === "string") ||
     !Array.isArray(response.references) ||
     !response.references.every(
       (reference) =>

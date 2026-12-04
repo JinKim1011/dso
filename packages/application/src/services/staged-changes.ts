@@ -14,12 +14,18 @@ import {
   setTokenReference,
 } from "@repo/db/repositories/references";
 import { listTokenTypesByProjectId } from "@repo/db/repositories/token-types";
-import { listTokensByProjectId, updateToken } from "@repo/db/repositories/tokens";
+import {
+  deleteToken,
+  insertToken,
+  listTokensByProjectId,
+  updateToken,
+} from "@repo/db/repositories/tokens";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 
 export type SaveStagedChangesResult = {
   tokens: Token[];
+  deletedTokenIds: string[];
   references: TokenReference[];
 };
 
@@ -42,7 +48,57 @@ export async function saveStagedChanges(
     throw new StagedChangesValidationError(validation.issues);
   }
 
+  const deletedIds = new Set(
+    request.changes
+      .filter((change) => change.operation === "delete")
+      .map((change) => change.tokenId.toLowerCase()),
+  );
+
   for (const change of request.changes) {
+    for (const reference of change.references) {
+      if (reference.beforeTokenId === null) continue;
+
+      const mustClear =
+        reference.afterTokenId === null ||
+        deletedIds.has(reference.beforeTokenId.toLowerCase());
+
+      if (!mustClear) continue;
+
+      const deleted = await deleteTokenReference(
+        client,
+        projectId,
+        change.tokenId,
+        reference.slot,
+      );
+
+      if (!deleted) throw new Error("Validated token reference disappeared.");
+    }
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "delete") continue;
+
+    const deleted = await deleteToken(client, projectId, change.tokenId);
+
+    if (!deleted) throw new ResourceNotFoundError();
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "create") continue;
+
+    await insertToken(client, {
+      id: change.tokenId,
+      projectId,
+      tokenTypeId: change.tokenTypeId,
+      name: change.name,
+      cssVar: null,
+      value: change.value,
+    });
+  }
+
+  for (const change of request.changes) {
+    if (change.operation !== "update") continue;
+
     const update = change.name
       ? {
           name: change.name.after,
@@ -54,36 +110,28 @@ export async function saveStagedChanges(
 
     if (update) {
       const updated = await updateToken(client, projectId, change.tokenId, update);
-
       if (!updated) throw new ResourceNotFoundError();
     }
+  }
 
+  for (const change of request.changes) {
     for (const reference of change.references) {
+      if (reference.afterTokenId === null) continue;
+
       if (
-        reference.beforeTokenId?.toLowerCase() === reference.afterTokenId?.toLowerCase()
+        reference.beforeTokenId?.toLowerCase() === reference.afterTokenId.toLowerCase()
       ) {
         continue;
       }
 
-      if (reference.afterTokenId === null) {
-        const deleted = await deleteTokenReference(
-          client,
-          projectId,
-          change.tokenId,
-          reference.slot,
-        );
+      const saved = await setTokenReference(client, {
+        projectId,
+        referencingTokenId: change.tokenId,
+        referencedTokenId: reference.afterTokenId,
+        slot: reference.slot,
+      });
 
-        if (!deleted) throw new Error("Validated token reference disappeared.");
-      } else {
-        const saved = await setTokenReference(client, {
-          projectId,
-          referencingTokenId: change.tokenId,
-          referencedTokenId: reference.afterTokenId,
-          slot: reference.slot,
-        });
-
-        if (!saved) throw new Error("Validated referencing token disappeared.");
-      }
+      if (!saved) throw new Error("Validated referencing token disappeared.");
     }
   }
 
@@ -96,16 +144,14 @@ export async function saveStagedChanges(
   const savedReferences = await listTokenReferencesByProjectId(client, projectId);
 
   const originalTokens = new Map(tokens.map((token) => [token.id.toLowerCase(), token]));
+  const savedTokensById = new Map(
+    savedTokens.map((token) => [token.id.toLowerCase(), token]),
+  );
 
   const changedIds = new Set<string>();
 
-  for (const token of savedTokens) {
-    const tokenId = token.id.toLowerCase();
-
-    if (
-      requestedIds.has(tokenId) &&
-      !isDeepStrictEqual(originalTokens.get(tokenId), token)
-    ) {
+  for (const tokenId of requestedIds) {
+    if (!isDeepStrictEqual(originalTokens.get(tokenId), savedTokensById.get(tokenId))) {
       changedIds.add(tokenId);
     }
   }
@@ -149,6 +195,9 @@ export async function saveStagedChanges(
 
   return {
     tokens: savedTokens.filter((token) => requestedIds.has(token.id.toLowerCase())),
+    deletedTokenIds: request.changes
+      .filter((change) => change.operation === "delete")
+      .map((change) => originalTokens.get(change.tokenId.toLowerCase())!.id),
     references: savedReferences.filter((reference) =>
       requestedIds.has(reference.referencingTokenId.toLowerCase()),
     ),

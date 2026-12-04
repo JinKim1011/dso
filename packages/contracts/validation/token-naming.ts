@@ -1,4 +1,4 @@
-import type { Token, TokenType } from "@repo/contracts/type";
+import type { Token, TokenReference, TokenType } from "@repo/contracts/type";
 
 export const CANONICAL_TOKEN_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
@@ -119,4 +119,38 @@ export function findTokenCssVariableConflicts(
   return new Map(
     [...tokenIdsByCssVariable].filter(([, tokenIds]) => tokenIds.length > 1),
   );
+}
+
+export function findTypographyClassNameConflicts(
+  tokens: readonly Token[],
+  tokenTypesById: ReadonlyMap<string, TokenType>,
+  references: readonly TokenReference[],
+): ReadonlyMap<string, readonly string[]> {
+  const assignedTokenIds = new Set(
+    references.map((reference) => reference.referencingTokenId.toLowerCase()),
+  );
+  const tokenIdsByClassName = new Map<string, string[]>();
+
+  for (const token of tokens) {
+    const tokenType = tokenTypesById.get(token.tokenTypeId);
+
+    if (
+      !tokenType ||
+      tokenType.kind !== "semantic" ||
+      tokenType.category !== "typography" ||
+      token.value.kind !== "typography" ||
+      !assignedTokenIds.has(token.id.toLowerCase())
+    ) {
+      continue;
+    }
+
+    const className = `text-${normalizeTokenPathSegment(token.name)}`;
+    const ids = tokenIdsByClassName.get(className) ?? [];
+
+    ids.push(token.id);
+
+    tokenIdsByClassName.set(className, ids);
+  }
+
+  return new Map([...tokenIdsByClassName].filter(([, tokenIds]) => tokenIds.length > 1));
 }

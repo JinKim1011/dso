@@ -1,4 +1,4 @@
-import type { TokenValueViewModel } from "@/features/tokens/model/token-graph";
+import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
 import { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Text } from "@repo/ui";
 

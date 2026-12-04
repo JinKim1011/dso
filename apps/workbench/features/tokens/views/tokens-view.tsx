@@ -4,19 +4,24 @@ import { CategoryFlowNode } from "@/features/tokens/components/category/category
 import { TokenPanel } from "@/features/tokens/components/token-panel";
 import { TokenTypeFlowNode } from "@/features/tokens/components/token-type/token-type-flow-node";
 import {
-  mapTokenGraphToFlow,
+  mapTokenTypeLayoutToFlow,
   type TokenTypeNodeData,
 } from "@/features/tokens/graph/map-to-flow";
 import {
   buildTokenDisplayModel,
   createTokenDisplayResolver,
-} from "@/features/tokens/model/token-display";
-import { TokenRowViewModel } from "@/features/tokens/model/token-row";
+} from "@/features/tokens/model/display/token-display";
+import { TokenRowViewModel } from "@/features/tokens/model/token/token-row";
 import { useRowNavigation } from "@/features/tokens/navigation/use-row-navigation";
 import { useRowSelection } from "@/features/tokens/navigation/use-row-selection";
-import { useModeOptions } from "@/features/tokens/options/use-mode-options";
-import { useSingleReferenceOptions } from "@/features/tokens/options/use-single-reference-options";
-import { useTypographyOptions } from "@/features/tokens/options/use-typography-options";
+import { buildModeOptions } from "@/features/tokens/model/token/token-mode-options";
+import { buildSingleReferenceOptions } from "@/features/tokens/model/token/token-reference-options";
+import { buildTypographyOptions } from "@/features/tokens/model/token/token-typography-options";
+import { buildTokenTypeForest } from "@/features/tokens/model/token/token-type-hierarchy";
+import {
+  layoutTokenTypeForest,
+  type RenderedNodeSize,
+} from "@/features/tokens/model/token/token-type-layout";
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import {
   ReactFlow,
@@ -24,11 +29,14 @@ import {
   type NodeTypes,
   type ReactFlowInstance,
 } from "@xyflow/react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 type InteractiveTokenTypeData = TokenTypeNodeData & {
   selectedRowId: string | null;
   onSelectRow: (rowId: string) => void;
+  onAddToken: (tokenTypeId: string) => void;
+  addDisabled: boolean;
+  onSizeChange: (id: string, width: number, height: number) => void;
 };
 
 type TokensViewProps = {
@@ -36,7 +44,8 @@ type TokensViewProps = {
 };
 
 export function TokensView({ category }: TokensViewProps) {
-  const { draftModel, updateRow } = useStagedContext();
+  const { draftModel, updateRow, addToken, isApplying, outcomeUnknown } =
+    useStagedContext();
 
   const resolveDisplay = useMemo(
     () => createTokenDisplayResolver(draftModel),
@@ -57,9 +66,47 @@ export function TokensView({ category }: TokensViewProps) {
     };
   }, [displayModel, category]);
 
-  const flowBase = useMemo(() => {
-    return mapTokenGraphToFlow(filteredModel);
-  }, [filteredModel]);
+  const [nodeSizes, setNodeSizes] = useState<
+    ReadonlyMap<string, RenderedNodeSize>
+  >(new Map());
+
+  const reportNodeSize = useCallback(
+    (id: string, width: number, height: number) => {
+      setNodeSizes((current) => {
+        const previous = current.get(id);
+        if (previous?.width === width && previous.height === height) {
+          return current;
+        }
+
+        const next = new Map(current);
+        next.set(id, { width, height });
+        return next;
+      });
+    },
+    [],
+  );
+
+  const forestResult = useMemo(
+    () => buildTokenTypeForest(filteredModel),
+    [filteredModel],
+  );
+
+  const layout = useMemo(() => {
+    if (!forestResult.ok) {
+      throw new Error(
+        `Invalid token type hierarchy: ${forestResult.errors
+          .map((error) => error.code)
+          .join(", ")}`,
+      );
+    }
+
+    return layoutTokenTypeForest(forestResult.forests, nodeSizes);
+  }, [forestResult, nodeSizes]);
+
+  const flowBase = useMemo(
+    () => mapTokenTypeLayoutToFlow(layout),
+    [layout],
+  );
 
   const rows = useMemo<TokenRowViewModel[]>(() => {
     return displayModel.tokenTypes
@@ -115,17 +162,47 @@ export function TokensView({ category }: TokensViewProps) {
           ...(node.data as TokenTypeNodeData),
           selectedRowId,
           onSelectRow: toggleRowSelection,
+          onAddToken: (tokenTypeId) => {
+            const tokenId = addToken(tokenTypeId);
+
+            toggleRowSelection(tokenId);
+          },
+          addDisabled: isApplying || outcomeUnknown,
+          onSizeChange: reportNodeSize,
         } satisfies InteractiveTokenTypeData,
       };
     });
-  }, [flowBase.nodes, selectedRowId, toggleRowSelection]);
+  }, [
+    flowBase.nodes,
+    selectedRowId,
+    toggleRowSelection,
+    addToken,
+    isApplying,
+    outcomeUnknown,
+    reportNodeSize,
+  ]);
 
-  const typographyOptions = useTypographyOptions(draftModel);
-  const colorOptions = useModeOptions({ draftModel, category: "color" });
-  const shadowOptions = useModeOptions({ draftModel, category: "shadow" });
-  const spacingOptions = useSingleReferenceOptions(draftModel, "spacing");
-  const radiusOptions = useSingleReferenceOptions(draftModel, "radius");
-  const motionOptions = useSingleReferenceOptions(draftModel, "motion");
+  const typographyOptions = useMemo(
+    () => buildTypographyOptions(draftModel),
+    [draftModel],
+  );
+  const colorOptions = useMemo(() => buildModeOptions(draftModel, "color"), [draftModel]);
+  const shadowOptions = useMemo(
+    () => buildModeOptions(draftModel, "shadow"),
+    [draftModel],
+  );
+  const spacingOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "spacing"),
+    [draftModel],
+  );
+  const radiusOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "radius"),
+    [draftModel],
+  );
+  const motionOptions = useMemo(
+    () => buildSingleReferenceOptions(draftModel, "motion"),
+    [draftModel],
+  );
 
   const modeOptions =
     selectedRow?.category === "color"

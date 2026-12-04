@@ -44,7 +44,7 @@ export function AccountMenu({ email, projectRole }: AccountMenuProps) {
     menuItems.push({
       type: "action",
       id: "settings",
-      label: "Settings",
+      label: "SETTINGS",
       onSelect: () => router.push("/settings/api-keys"),
     });
   }
@@ -52,7 +52,7 @@ export function AccountMenu({ email, projectRole }: AccountMenuProps) {
   menuItems.push({
     type: "action",
     id: "logout",
-    label: loggingOut ? "Logging out..." : "Log out",
+    label: loggingOut ? "LOGGING OUT..." : "LOG OUT",
     onSelect: handleLogout,
     disabled: loggingOut,
     closeOnSelect: false,

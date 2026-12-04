@@ -54,6 +54,21 @@ describe("renderTokensCss", () => {
     expect(renderTokensCss(resolveTokenReferences(release))).toBe(renderedFixture());
   });
 
+  it("omits semantic single declarations that resolve to unresolved", () => {
+    const token: GeneratedToken = {
+      id: "00000000-0000-4000-8000-000000000320",
+      tokenTypeId: "00000000-0000-4000-8000-000000000321",
+      name: "small",
+      cssVar: "--spacing-small",
+      category: "spacing",
+      type: "Spacing",
+      kind: "semantic",
+      value: { kind: "unresolved" },
+    };
+
+    expect(renderTokensCss([token])).not.toContain("--spacing-small:");
+  });
+
   it("omits missing mode and typography slots independently", () => {
     const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
     const heading = release.tokens.find((token) => token.name === "heading-strong")!;

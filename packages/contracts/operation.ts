@@ -132,7 +132,17 @@ export type ReferenceChange = {
   afterTokenId: string | null;
 };
 
-export type StagedTokenChange = {
+export type CreateStagedTokenChange = {
+  operation: "create";
+  tokenId: string;
+  tokenTypeId: string;
+  name: string;
+  value: TokenValue;
+  references: ReferenceChange[];
+};
+
+export type UpdateStagedTokenChange = {
+  operation: "update";
   tokenId: string;
   name?: {
     before: string;
@@ -144,6 +154,17 @@ export type StagedTokenChange = {
   };
   references: ReferenceChange[];
 };
+
+export type DeleteStagedTokenChange = {
+  operation: "delete";
+  tokenId: string;
+  name: string;
+  value: TokenValue;
+  references: ReferenceChange[];
+};
+
+export type StagedTokenChange =
+  CreateStagedTokenChange | UpdateStagedTokenChange | DeleteStagedTokenChange;
 
 export type SaveStagedChangesRequest = {
   projectId: string;
@@ -167,11 +188,18 @@ type ApiFailureResponse = {
 };
 
 export type SaveStagedChangesResponse =
-  { ok: true; tokens: Token[]; references: TokenReference[] } | ApiFailureResponse;
+  | {
+      ok: true;
+      tokens: Token[];
+      deletedTokenIds: string[];
+      references: TokenReference[];
+    }
+  | ApiFailureResponse;
 
 export type PublishStagedChangesResult = {
   release: Release;
   tokens: Token[];
+  deletedTokenIds: string[];
   references: TokenReference[];
 };
 

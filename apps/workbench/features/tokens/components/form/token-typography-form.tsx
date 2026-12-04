@@ -1,6 +1,6 @@
 import { TokenFieldCombobox } from "@/features/tokens/components/field/token-field-combobox";
 import { TokenFieldInput } from "@/features/tokens/components/field/token-field-input";
-import type { TypographyReferenceOptions } from "@/features/tokens/model/token-graph";
+import type { TypographyReferenceOptions } from "@/features/tokens/model/token/token-graph";
 
 export type TokenTypographyDraft = {
   name: string;

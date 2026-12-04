@@ -1,8 +1,12 @@
 "use client";
 
-import type { ChangedRow } from "@/features/tokens/model/staged/staged-change";
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import type { TokenRowUpdate } from "@/features/tokens/model/token-row";
+import type {
+  ChangedRow,
+  StagedImpactGroup,
+} from "@/features/tokens/model/staged/change/staged-change";
+import { isDraftBaselineInSync } from "@/features/tokens/model/staged/draft/staged-draft-baseline";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 import {
   clearPersistedDraftModel,
   clearPersistedPendingPublish,
@@ -11,8 +15,8 @@ import {
   loadPersistedPendingPublish,
   persistDraftModel,
   type PersistedPendingPublish,
-} from "@/features/tokens/state/staged-draft-storage";
-import { buildChangedRows } from "@/features/tokens/state/staged-graph-model";
+} from "@/features/tokens/adapters/storage/staged-draft-storage";
+import { buildChangedRows } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { useStagedActions } from "@/features/tokens/state/use-staged-actions";
 import {
   createContext,
@@ -35,10 +39,14 @@ type StagedContextType = {
   isApplying: boolean;
   saveError: string | null;
   outcomeUnknown: boolean;
+  impactGroups: StagedImpactGroup[];
+  addToken: (tokenTypeId: string) => string;
+  deleteToken: (rowId: string) => void;
   updateRow: (rowId: string, update: TokenRowUpdate) => void;
   resetDraft: () => void;
   applyDraft: () => Promise<Response>;
   discardRow: (rowId: string) => void;
+  discardImpactGroup: (groupId: string) => void;
 };
 
 const StagedContext = createContext<StagedContextType | undefined>(undefined);
@@ -55,8 +63,9 @@ export function StagedContextProvider({
   const [models, setModels] = useState({
     baseModel: baseManifest,
     draftModel: baseManifest,
+    impactGroups: [] as StagedImpactGroup[],
   });
-  const { baseModel, draftModel } = models;
+  const { baseModel, draftModel, impactGroups } = models;
   const [hasHydratedDraft, setHasHydratedDraft] = useState(false);
   const [isStaleDraft, setIsStaleDraft] = useState(false);
   const [draftLoadError, setDraftLoadError] = useState(false);
@@ -68,8 +77,11 @@ export function StagedContextProvider({
 
   const {
     updateRow,
+    addToken,
+    deleteToken,
     applyDraft,
     discardRow,
+    discardImpactGroup,
     resetDraft,
     isApplying,
     saveError,
@@ -104,19 +116,17 @@ export function StagedContextProvider({
         setModels({
           baseModel: persistedDraft.baseModel,
           draftModel: persistedDraft.draftModel,
+          impactGroups: persistedDraft.impactGroups,
         });
-        setIsStaleDraft(
-          JSON.stringify(persistedDraft.baseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(persistedDraft.baseModel, baseManifest));
       } else if (pending) {
         setModels({
           baseModel: pending.submittedBaseModel,
           draftModel: pending.submittedDraftModel,
+          impactGroups: pending.impactGroups,
         });
 
-        setIsStaleDraft(
-          JSON.stringify(pending.submittedBaseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(pending.submittedBaseModel, baseManifest));
       }
     } catch (error) {
       console.warn("Failed to restore staged draft.", error);
@@ -125,11 +135,10 @@ export function StagedContextProvider({
         setModels({
           baseModel: pending.submittedBaseModel,
           draftModel: pending.submittedDraftModel,
+          impactGroups: pending.impactGroups,
         });
 
-        setIsStaleDraft(
-          JSON.stringify(pending.submittedBaseModel) !== JSON.stringify(baseManifest),
-        );
+        setIsStaleDraft(!isDraftBaselineInSync(pending.submittedBaseModel, baseManifest));
       } else {
         setDraftLoadError(true);
       }
@@ -143,13 +152,14 @@ export function StagedContextProvider({
   useEffect(() => {
     if (!hasHydratedDraft || draftLoadError) return;
 
-    const hasPendingChanges = buildChangedRows(baseModel, draftModel).length > 0;
+    const hasPendingChanges =
+      buildChangedRows(baseModel, draftModel, impactGroups).length > 0;
     if (!hasPendingChanges && !isStaleDraft && !isApplying && !outcomeUnknown) {
       clearPersistedDraftModel(projectId);
       return;
     }
 
-    persistDraftModel(projectId, baseModel, draftModel);
+    persistDraftModel(projectId, baseModel, draftModel, impactGroups);
   }, [
     draftModel,
     hasHydratedDraft,
@@ -159,11 +169,12 @@ export function StagedContextProvider({
     projectId,
     isApplying,
     outcomeUnknown,
+    impactGroups,
   ]);
 
   const changedRows = useMemo(
-    () => buildChangedRows(baseModel, draftModel),
-    [baseModel, draftModel],
+    () => buildChangedRows(baseModel, draftModel, impactGroups),
+    [baseModel, draftModel, impactGroups],
   );
 
   const value = useMemo(
@@ -181,18 +192,26 @@ export function StagedContextProvider({
       isApplying,
       saveError,
       outcomeUnknown,
+      impactGroups,
+      addToken,
+      deleteToken,
       updateRow,
       resetDraft: () => {
         resetDraft();
         if (!outcomeUnknown && (isStaleDraft || draftLoadError)) {
           clearPersistedDraftModel(projectId);
-          setModels({ baseModel: baseManifest, draftModel: baseManifest });
+          setModels({
+            baseModel: baseManifest,
+            draftModel: baseManifest,
+            impactGroups: [],
+          });
           setIsStaleDraft(false);
           setDraftLoadError(false);
         }
       },
       applyDraft,
       discardRow,
+      discardImpactGroup,
     }),
     [
       baseModel,
@@ -205,12 +224,16 @@ export function StagedContextProvider({
       isApplying,
       saveError,
       outcomeUnknown,
+      impactGroups,
       projectId,
       baseManifest,
       updateRow,
       resetDraft,
       applyDraft,
       discardRow,
+      discardImpactGroup,
+      addToken,
+      deleteToken,
     ],
   );
 

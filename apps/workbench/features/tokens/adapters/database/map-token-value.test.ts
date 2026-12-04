@@ -1,7 +1,7 @@
 import type { Token, TokenType } from "@repo/contracts/type";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { describe, expect, it } from "vitest";
-import { buildStagedTokenChange } from "@/features/tokens/model/staged/staged-change-diff";
+import { buildStagedTokenChange } from "@/features/tokens/model/staged/change/staged-change-diff";
 import { createTokenReferenceLookup } from "./create-token-reference-lookup";
 import { mapTokenValue } from "./map-token-value";
 

@@ -1,5 +1,5 @@
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import { findRowById } from "@/features/tokens/state/staged-graph-model";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import type { ReferenceChange } from "@repo/contracts/operation";
 import { Text } from "@repo/ui";
 

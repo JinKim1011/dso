@@ -2,7 +2,7 @@ import { buildCategories } from "@/features/tokens/adapters/database/build-categ
 import { createTokenReferenceLookup } from "@/features/tokens/adapters/database/create-token-reference-lookup";
 import { groupTokensByType } from "@/features/tokens/adapters/database/group-tokens-by-type";
 import { mapTokenType } from "@/features/tokens/adapters/database/map-token-type";
-import { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
+import { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import { Token, TokenReference, TokenType } from "@repo/contracts/type";
 
 const DEFAULT_SCHEMA_VERSION = 1;

@@ -58,6 +58,7 @@ export async function publishStagedChanges(
     const response = {
       release: published,
       tokens: saved.tokens,
+      deletedTokenIds: saved.deletedTokenIds,
       references: saved.references,
     };
 

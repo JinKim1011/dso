@@ -4,7 +4,7 @@ import {
   StagedContextProvider,
   useStagedContext,
 } from "@/features/tokens/state/staged-context";
-import { findRowById } from "@/features/tokens/state/staged-graph-model";
+import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { seedProject } from "@repo/application/fixtures";
 import { listTokenReferencesByProjectId } from "@repo/db/repositories/references";
 import { insertSession } from "@repo/db/repositories/sessions";
@@ -136,6 +136,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             projectId: fixture.project.id,
             changes: [
               {
+                operation: "update" as const,
                 tokenId: fixture.referencedToken.id,
                 name: {
                   before: fixture.referencedToken.name,
@@ -190,6 +191,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "published" },
             references: [],

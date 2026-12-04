@@ -2,6 +2,8 @@ import {
   isSupportedApiKeyScope,
   isSupportedProjectMemberRole,
   isSupportedReleaseStatus,
+  isSupportedTokenReferenceSlot,
+  TOKEN_REFERENCE_SLOTS,
 } from "@repo/contracts/validation/enum";
 import { describe, expect, it } from "vitest";
 
@@ -35,5 +37,28 @@ describe("release statuses", () => {
 
   it("rejects unsupported statuses", () => {
     expect(isSupportedReleaseStatus("archived")).toBe(false);
+  });
+});
+
+describe("token reference slots", () => {
+  it("exposes every supported slot", () => {
+    expect(TOKEN_REFERENCE_SLOTS).toEqual([
+      "value",
+      "light",
+      "dark",
+      "fontSize",
+      "fontWeight",
+      "lineHeight",
+    ]);
+  });
+
+  it("accepts supported slots", () => {
+    expect(isSupportedTokenReferenceSlot("value")).toBe(true);
+    expect(isSupportedTokenReferenceSlot("fontWeight")).toBe(true);
+  });
+
+  it("rejects unsupported slots", () => {
+    expect(isSupportedTokenReferenceSlot("unknown")).toBe(false);
+    expect(isSupportedTokenReferenceSlot(null)).toBe(false);
   });
 });

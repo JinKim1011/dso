@@ -3,7 +3,7 @@ import { mapTokenValue } from "@/features/tokens/adapters/database/map-token-val
 import type {
   TokenTypeViewModel,
   TokenValueViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenType } from "@repo/contracts/type";
 import { isCategory, type TokenCategory } from "@repo/contracts/validation/enum";
 

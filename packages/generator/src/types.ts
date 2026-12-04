@@ -31,8 +31,15 @@ export type GeneratedTypographyTokenValue = {
   lineHeight?: string;
 };
 
+export type GeneratedUnresolvedTokenValue = {
+  kind: "unresolved";
+};
+
 export type GeneratedTokenValue =
-  GeneratedSingleTokenValue | GeneratedModeTokenValue | GeneratedTypographyTokenValue;
+  | GeneratedSingleTokenValue
+  | GeneratedModeTokenValue
+  | GeneratedTypographyTokenValue
+  | GeneratedUnresolvedTokenValue;
 
 export type GeneratedToken = {
   id: string;

@@ -1,7 +1,7 @@
 import type {
   CategoryViewModel,
   TokenTypeViewModel,
-} from "@/features/tokens/model/token-graph";
+} from "@/features/tokens/model/token/token-graph";
 import { TokenCategory } from "@repo/contracts/validation/enum";
 
 export const CATEGORY_ORDER = [

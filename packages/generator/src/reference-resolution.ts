@@ -83,9 +83,21 @@ function withOptionalReference(
 function resolveValue(
   index: TokenGraphIndex,
   token: Token,
-  kind: TokenType["kind"],
+  tokenType: TokenType,
 ): GeneratedTokenValue {
   if (token.value.kind === "unresolved") {
+    if (tokenType.kind === "primitive") {
+      throw new TokenResolutionError(
+        "unresolved-token",
+        `Token "${token.id}" has an unresolved value.`,
+        { tokenId: token.id },
+      );
+    }
+
+    if (["spacing", "radius", "motion"].includes(tokenType.category)) {
+      return { kind: "unresolved" };
+    }
+
     throw new TokenResolutionError(
       "unresolved-token",
       `Token "${token.id}" has an unresolved value.`,
@@ -94,7 +106,7 @@ function resolveValue(
   }
 
   if (token.value.kind === "single") {
-    if (kind === "primitive") {
+    if (tokenType.kind === "primitive") {
       return token.value;
     }
 
@@ -102,6 +114,12 @@ function resolveValue(
 
     if (referenceValue !== undefined) {
       return { kind: "single", value: referenceValue };
+    }
+
+    if (
+      ["spacing", "radius", "motion"].includes(tokenType.category)
+    ) {
+      return { kind: "unresolved" };
     }
 
     if (containsCssVariable(token.value.value)) {
@@ -178,16 +196,6 @@ export function resolveTokenReferencesFromIndex(
 ): readonly GeneratedToken[] {
   assertUniqueCssVariables([...index.tokenById.values()], index.tokenTypeById);
 
-  for (const token of index.tokenById.values()) {
-    if (token.value.kind === "unresolved") {
-      throw new TokenResolutionError(
-        "unresolved-token",
-        `Token "${token.id}" has an unresolved value.`,
-        { tokenId: token.id },
-      );
-    }
-  }
-
   return [...index.tokenById.values()].map((token) => {
     const tokenType = index.tokenTypeById.get(token.tokenTypeId)!;
 
@@ -210,7 +218,7 @@ export function resolveTokenReferencesFromIndex(
       category: tokenType.category,
       type: tokenType.name,
       kind: tokenType.kind,
-      value: resolveValue(index, token, tokenType.kind),
+      value: resolveValue(index, token, tokenType),
     };
   });
 }

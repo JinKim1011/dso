@@ -52,6 +52,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: duplicate.name },
             references: [],
@@ -112,12 +113,14 @@ describe("staged changes service", () => {
       projectId: fixture.project.id.toUpperCase(),
       changes: [
         {
+          operation: "update" as const,
           tokenId: primitive.id.toUpperCase(),
           name: { before: primitive.name, after: "updated" },
           value: { before: primitive.value, after: { kind: "single", value: "#123" } },
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           references: [
             {
@@ -193,12 +196,14 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: primitive.id.toUpperCase(),
           name: { before: primitive.name, after: "renamed" },
           value: { before: primitive.value, after: primitive.value },
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: semantic.id,
           name: { before: semantic.name, after: semantic.name },
           value: { before: semantic.value, after: semantic.value },
@@ -221,6 +226,177 @@ describe("staged changes service", () => {
     expect(audit.rows).toEqual([{ metadata: { tokenIds: [primitive.id] } }]);
   });
 
+  it("persists a mixed create, update, and delete batch atomically", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "editor");
+    const deleted = fixture.referencedToken;
+    const source = fixture.referencingToken;
+    const created = {
+      ...deleted,
+      id: crypto.randomUUID(),
+      name: "created-target",
+      value: { kind: "single" as const, value: "#123" },
+    };
+    await insertTokenReference(database, {
+      projectId: fixture.project.id,
+      referencingTokenId: source.id,
+      referencedTokenId: deleted.id,
+      slot: "light",
+    });
+
+    const result = await withProjectTransaction(
+      database,
+      fixture.project.id,
+      async (client) =>
+        saveStagedChangesInTransaction(client, fixture.context, {
+          projectId: fixture.project.id,
+          changes: [
+            {
+              operation: "create",
+              tokenId: created.id,
+              tokenTypeId: created.tokenTypeId,
+              name: created.name,
+              value: created.value,
+              references: [],
+            },
+            {
+              operation: "update",
+              tokenId: source.id,
+              references: [
+                {
+                  slot: "light",
+                  beforeTokenId: deleted.id,
+                  afterTokenId: null,
+                },
+                {
+                  slot: "dark",
+                  beforeTokenId: null,
+                  afterTokenId: created.id,
+                },
+              ],
+            },
+            {
+              operation: "delete",
+              tokenId: deleted.id,
+              name: deleted.name,
+              value: deleted.value,
+              references: [],
+            },
+          ],
+        }),
+    );
+
+    expect(result.tokens).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: created.id, cssVar: null }),
+        source,
+      ]),
+    );
+    expect(result.tokens).not.toContainEqual(expect.objectContaining({ id: deleted.id }));
+    expect(result.deletedTokenIds).toEqual([deleted.id]);
+    expect(result.references).toEqual([
+      {
+        projectId: fixture.project.id,
+        referencingTokenId: source.id,
+        referencedTokenId: created.id,
+        slot: "dark",
+      },
+    ]);
+
+    const persisted = await listTokensByProjectId(database, fixture.project.id);
+    expect(persisted.map((token) => token.id)).not.toContain(deleted.id);
+    expect(persisted).toContainEqual(
+      expect.objectContaining({ id: created.id, cssVar: null }),
+    );
+    const audit = await database.query(
+      "SELECT metadata FROM audit_events WHERE project_id = $1 AND action = $2",
+      [fixture.project.id, "token.batch_saved"],
+    );
+    expect(audit.rows[0]?.metadata.tokenIds).toEqual(
+      expect.arrayContaining([created.id, source.id, deleted.id]),
+    );
+  });
+
+  it("rolls back deletes and reference clears when a later insert fails", async () => {
+    const database = getTestDatabase();
+    const fixture = await seedProject(database, "editor");
+    const deleted = fixture.referencedToken;
+    const source = fixture.referencingToken;
+    const created = { ...deleted, id: crypto.randomUUID(), name: "rejected-create" };
+    await insertTokenReference(database, {
+      projectId: fixture.project.id,
+      referencingTokenId: source.id,
+      referencedTokenId: deleted.id,
+      slot: "light",
+    });
+    await database.query(`
+      CREATE FUNCTION reject_staged_token_insert() RETURNS trigger
+      LANGUAGE plpgsql AS $$
+      BEGIN
+        RAISE EXCEPTION 'forced staged insert failure';
+      END;
+      $$;
+      CREATE TRIGGER reject_staged_token_insert
+      BEFORE INSERT ON tokens
+      FOR EACH ROW EXECUTE FUNCTION reject_staged_token_insert();
+    `);
+
+    try {
+      await expect(
+        withProjectTransaction(database, fixture.project.id, async (client) =>
+          saveStagedChangesInTransaction(client, fixture.context, {
+            projectId: fixture.project.id,
+            changes: [
+              {
+                operation: "update",
+                tokenId: source.id,
+                references: [
+                  {
+                    slot: "light",
+                    beforeTokenId: deleted.id,
+                    afterTokenId: null,
+                  },
+                ],
+              },
+              {
+                operation: "delete",
+                tokenId: deleted.id,
+                name: deleted.name,
+                value: deleted.value,
+                references: [],
+              },
+              {
+                operation: "create",
+                tokenId: created.id,
+                tokenTypeId: created.tokenTypeId,
+                name: created.name,
+                value: created.value,
+                references: [],
+              },
+            ],
+          }),
+        ),
+      ).rejects.toThrow("forced staged insert failure");
+    } finally {
+      await database.query(`
+        DROP TRIGGER IF EXISTS reject_staged_token_insert ON tokens;
+        DROP FUNCTION IF EXISTS reject_staged_token_insert();
+      `);
+    }
+
+    expect(await listTokensByProjectId(database, fixture.project.id)).toEqual(
+      expect.arrayContaining([deleted, source]),
+    );
+    expect(await listTokenReferencesByProjectId(database, fixture.project.id)).toEqual([
+      {
+        projectId: fixture.project.id,
+        referencingTokenId: source.id,
+        referencedTokenId: deleted.id,
+        slot: "light",
+      },
+    ]);
+  });
+
   it("audits a value-only change without recording the value", async () => {
     const database = getTestDatabase();
     const fixture = await seedProject(database, "editor");
@@ -230,6 +406,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: token.id,
           value: { before: token.value, after: { kind: "single", value: "#123" } },
           references: [],
@@ -263,6 +440,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             { slot: "light", beforeTokenId: target.id, afterTokenId: replacement.id },
@@ -283,6 +461,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             references: [
               { slot: "light", beforeTokenId: target.id, afterTokenId: target.id },
@@ -304,6 +483,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             { slot: "light", beforeTokenId: replacement.id, afterTokenId: null },
@@ -332,11 +512,13 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "not-saved" },
             references: [],
           },
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             name: { before: "stale", after: "also-not-saved" },
             references: [],
@@ -366,6 +548,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             value: {
               before: fixture.referencedToken.value,
@@ -394,6 +577,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             name: { before: fixture.referencingToken.name, after: "not-saved" },
             references: [],
@@ -413,6 +597,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencedToken.id,
           value: {
             before: { kind: "single", value: "var(--old)" },
@@ -421,6 +606,7 @@ describe("staged changes service", () => {
           references: [],
         },
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           name: { before: fixture.referencingToken.name, after: "saved-together" },
           references: [],
@@ -448,6 +634,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencedToken.id,
             name: { before: fixture.referencedToken.name, after: "new-name" },
             references: [],
@@ -467,6 +654,7 @@ describe("staged changes service", () => {
       projectId: fixture.project.id,
       changes: [
         {
+          operation: "update" as const,
           tokenId: fixture.referencingToken.id,
           references: [
             {
@@ -493,6 +681,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: other.referencedToken.id,
             name: { before: other.referencedToken.name, after: "not-saved" },
             references: [],
@@ -505,6 +694,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: fixture.referencingToken.id,
             references: [
               {
@@ -529,64 +719,77 @@ describe("staged changes service", () => {
     );
   });
 
-  it("accepts empty batches and no-ops but still checks before values", async () => {
+  it("rejects empty batches and no-ops but still checks before values", async () => {
     const database = getTestDatabase();
     const fixture = await seedProject(database, "editor");
-    expect(
-      await saveStagedChanges(database, fixture.context, {
+    await expect(
+      saveStagedChanges(database, fixture.context, {
         projectId: fixture.project.id,
         changes: [],
       }),
-    ).toEqual({ tokens: [], references: [] });
+    ).rejects.toMatchObject({
+      code: "domain-validation",
+      issues: [{ code: "no-changes" }],
+    });
     const token = fixture.referencingToken;
-    expect(
-      await saveStagedChanges(database, fixture.context, {
+    await expect(
+      saveStagedChanges(database, fixture.context, {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: token.name },
             references: [{ slot: "light", beforeTokenId: null, afterTokenId: null }],
           },
         ],
       }),
-    ).toEqual({ tokens: [token], references: [] });
+    ).rejects.toMatchObject({
+      code: "domain-validation",
+      issues: [{ code: "no-changes" }],
+    });
     await insertTokenReference(database, {
       projectId: fixture.project.id,
       referencingTokenId: token.id,
       referencedTokenId: fixture.referencedToken.id,
       slot: "light",
     });
-    const noOp = await saveStagedChanges(database, fixture.context, {
-      projectId: fixture.project.id,
-      changes: [
-        {
-          tokenId: fixture.referencedToken.id,
-          value: {
-            before: fixture.referencedToken.value,
-            after: fixture.referencedToken.value,
-          },
-          references: [],
-        },
-        {
-          tokenId: token.id,
-          references: [
-            {
-              slot: "light",
-              beforeTokenId: fixture.referencedToken.id,
-              afterTokenId: fixture.referencedToken.id.toUpperCase(),
-            },
-          ],
-        },
-      ],
-    });
-    expect(noOp.tokens).toHaveLength(2);
-    expect(noOp.references).toHaveLength(1);
     await expect(
       saveStagedChanges(database, fixture.context, {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
+            tokenId: fixture.referencedToken.id,
+            value: {
+              before: fixture.referencedToken.value,
+              after: fixture.referencedToken.value,
+            },
+            references: [],
+          },
+          {
+            operation: "update" as const,
+            tokenId: token.id,
+            references: [
+              {
+                slot: "light",
+                beforeTokenId: fixture.referencedToken.id,
+                afterTokenId: fixture.referencedToken.id.toUpperCase(),
+              },
+            ],
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({
+      code: "domain-validation",
+      issues: [{ code: "no-changes" }],
+    });
+    await expect(
+      saveStagedChanges(database, fixture.context, {
+        projectId: fixture.project.id,
+        changes: [
+          {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: "stale", after: "stale" },
             references: [],
@@ -626,11 +829,13 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: fixture.referencedToken.name, after: "not-saved" },
               references: [],
             },
             {
+              operation: "update" as const,
               tokenId: fixture.referencingToken.id,
               references: [
                 {
@@ -672,11 +877,13 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: fixture.referencedToken.id,
               name: { before: fixture.referencedToken.name, after: "first-write" },
               references: [],
             },
             {
+              operation: "update" as const,
               tokenId: fixture.referencingToken.id,
               name: { before: fixture.referencingToken.name, after: "force-failure" },
               references: [],
@@ -700,7 +907,12 @@ describe("staged changes service", () => {
       saveStagedChanges(database, fixture.context, {
         projectId: fixture.project.id,
         changes: [
-          { tokenId: token.id, name: { before: token.name, after }, references: [] },
+          {
+            operation: "update" as const,
+            tokenId: token.id,
+            name: { before: token.name, after },
+            references: [],
+          },
         ],
       });
     const results = await Promise.allSettled([save("first"), save("second")]);
@@ -721,6 +933,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             name: { before: token.name, after: "renamed" },
             references: [],
@@ -731,6 +944,7 @@ describe("staged changes service", () => {
         projectId: fixture.project.id,
         changes: [
           {
+            operation: "update" as const,
             tokenId: token.id,
             value: { before: token.value, after: { kind: "single", value: "#123" } },
             references: [],
@@ -767,6 +981,7 @@ describe("staged changes service", () => {
           projectId: fixture.project.id,
           changes: [
             {
+              operation: "update" as const,
               tokenId: reference.referencingTokenId,
               references: [
                 {

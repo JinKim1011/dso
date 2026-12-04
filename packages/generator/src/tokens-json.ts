@@ -58,6 +58,9 @@ function normalizeValue(value: GeneratedTokenValue): GeneratedTokenValue {
 
     case "typography":
       return normalizeTypographyValue(value);
+
+    case "unresolved":
+      return { kind: "unresolved" };
   }
 }
 

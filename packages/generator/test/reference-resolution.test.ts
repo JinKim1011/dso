@@ -105,6 +105,57 @@ describe("resolveTokenReferences", () => {
     });
   });
 
+  it("does not fall back to stale semantic single literals", () => {
+    const release = copyRelease();
+    const primitiveType = {
+      id: "00000000-0000-4000-8000-000000000310",
+      projectId: release.release.projectId,
+      parentTypeId: null,
+      category: "spacing" as const,
+      name: "Spacing",
+      kind: "primitive" as const,
+    };
+    const semanticType = {
+      id: "00000000-0000-4000-8000-000000000311",
+      projectId: release.release.projectId,
+      parentTypeId: primitiveType.id,
+      category: "spacing" as const,
+      name: "Spacing",
+      kind: "semantic" as const,
+    };
+    const primitive = {
+      id: "00000000-0000-4000-8000-000000000312",
+      projectId: release.release.projectId,
+      tokenTypeId: primitiveType.id,
+      name: "spacing-2",
+      cssVar: "--spacing-spacing-2",
+      value: { kind: "single" as const, value: "2rem" },
+    };
+    const staleSemantic = {
+      id: "00000000-0000-4000-8000-000000000313",
+      projectId: release.release.projectId,
+      tokenTypeId: semanticType.id,
+      name: "small",
+      cssVar: "--spacing-small",
+      value: { kind: "single" as const, value: "1rem" },
+    };
+    const unresolvedSemantic = {
+      ...staleSemantic,
+      id: "00000000-0000-4000-8000-000000000314",
+      name: "tiny",
+      cssVar: "--spacing-tiny",
+      value: { kind: "unresolved" as const },
+    };
+
+    release.tokenTypes.push(primitiveType, semanticType);
+    release.tokens.push(primitive, staleSemantic, unresolvedSemantic);
+
+    const result = resolveTokenReferences(release);
+
+    expect(tokenByName(result, "small")?.value).toEqual({ kind: "unresolved" });
+    expect(tokenByName(result, "tiny")?.value).toEqual({ kind: "unresolved" });
+  });
+
   it("preserves safe stored literals for semantic single values", () => {
     const release = copyRelease();
     const semantic = {

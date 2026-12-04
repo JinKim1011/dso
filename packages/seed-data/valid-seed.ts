@@ -621,7 +621,6 @@ const tokenTypes: TokenType[] = [
     "content",
     "color",
     "semantic",
-    primitiveColorTypeId,
   ),
   createTokenType(
     semanticContentInteractiveTypeId,

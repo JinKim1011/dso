@@ -7,13 +7,13 @@ export const settingsNavigationGroups: SideNavigationGroup[] = [
     items: [
       {
         id: "general",
-        label: "General",
+        label: "GENERAL",
         href: "/settings/general",
         icon: RiLayoutTop2Line,
       },
       {
         id: "api-keys",
-        label: "API keys",
+        label: "API KEYS",
         href: "/settings/api-keys",
         icon: RiKey2Line,
       },

@@ -1,7 +1,8 @@
 "use client";
 
-import type { TokenGraphViewModel } from "@/features/tokens/model/token-graph";
-import { DotsVerticalIcon, PlusCircledIcon } from "@radix-ui/react-icons";
+import { AddTokenButton } from "@/features/tokens/components/token-type/add-token-button";
+import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
+import { DotsVerticalIcon } from "@radix-ui/react-icons";
 import { Button, Card, Text } from "@repo/ui";
 
 export type TokenTypeGroup = {
@@ -15,9 +16,17 @@ type TokenTypeNodeProps = {
   group: TokenTypeGroup;
   selectedRowId: string | null;
   onSelectRow: (rowId: string) => void;
+  onAddToken: (tokenTypeId: string) => void;
+  disabled?: boolean;
 };
 
-export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNodeProps) {
+export function TokenTypeNode({
+  group,
+  selectedRowId,
+  onSelectRow,
+  onAddToken,
+  disabled = false,
+}: TokenTypeNodeProps) {
   const cardItems = group.values.map((valueItem, index) => ({
     id: valueItem.id,
     text: valueItem.name,
@@ -32,7 +41,7 @@ export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNo
     <section
       data-testid={group.id}
       key={group.id}
-      className="bg-surface-primary gap-mini py-mini flex w-[20rem] flex-col"
+      className="bg-surface-primary gap-mini pt-mini pb-smallPlus flex w-[20rem] flex-col"
     >
       <div className="pl-miniPlus pr-microPlus flex items-center justify-between">
         <Text as="h3" variant="label-sm" className="text-content-primary">
@@ -54,16 +63,14 @@ export function TokenTypeNode({ group, selectedRowId, onSelectRow }: TokenTypeNo
           />
         </div>
       </div>
-      <Card cardItems={cardItems} />
-      <div className="self-center">
-        {/* Below button will be used for adding value action */}
-        <Button
-          variant="void"
-          size="lg"
-          aria-label="add-child-token"
-          iconOnly={true}
-          leftIcon={PlusCircledIcon}
-          disabled={true}
+      <div className="gap-microPlus flex flex-col">
+        <Card cardItems={cardItems} />
+
+        <AddTokenButton
+          disabled={disabled}
+          tokenTypeId={group.id}
+          onAddToken={onAddToken}
+          className="mx-miniPlus"
         />
       </div>
     </section>
