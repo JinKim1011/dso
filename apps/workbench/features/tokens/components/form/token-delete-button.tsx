@@ -30,9 +30,13 @@ export function TokenDeleteButton({
       draftModel.tokenTypes.reduce(
         (count, tokenType) =>
           count +
-          tokenType.values.filter((row) =>
-            Object.values(row.references ?? {}).includes(rowId),
-          ).length,
+          tokenType.values.reduce(
+            (total, row) =>
+              total +
+              Object.values(row.references ?? {}).filter((targetId) => targetId === rowId)
+                .length,
+            0,
+          ),
         0,
       ),
     [draftModel, rowId],
