@@ -2,6 +2,7 @@ import type { StagedImpactGroup } from "@/features/tokens/model/staged/change/st
 import {
   findRowById,
   removeRowFromModel,
+  removeTokenAndClearIncomingReferences,
   replaceRowInModel,
   restoreRowInModel,
 } from "@/features/tokens/model/staged/draft/staged-graph-model";
@@ -160,9 +161,14 @@ export function useStagedDraftActions({
         if (!findRowById(current.baseModel, rowId)) {
           return {
             ...current,
-            draftModel: removeRowFromModel(current.draftModel, rowId),
+            draftModel: removeTokenAndClearIncomingReferences(
+              current.draftModel,
+              rowId,
+            ),
             impactGroups: current.impactGroups.filter(
-              (group) => group.sourceTokenId !== rowId,
+              (group) =>
+                group.sourceTokenId !== rowId &&
+                !group.affectedTokenIds.includes(rowId),
             ),
           };
         }
@@ -235,7 +241,10 @@ export function useStagedDraftActions({
             }
           : {
               ...current,
-              draftModel: removeRowFromModel(current.draftModel, rowId),
+              draftModel: removeTokenAndClearIncomingReferences(
+                current.draftModel,
+                rowId,
+              ),
             };
       });
     },
