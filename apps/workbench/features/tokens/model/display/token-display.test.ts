@@ -119,7 +119,7 @@ describe("token previews across database, editor and staged models", () => {
       referenceOptions,
     );
 
-    expect(update.value).toBeUndefined();
+    expect(update.value).toEqual({ kind: "unresolved" });
     expect(update.references).toEqual({ value: replacement.value });
     expect(editorState).toMatchObject({
       isDirty: true,
@@ -204,6 +204,26 @@ describe("token previews across database, editor and staged models", () => {
       } else {
         expect(state.missingReference).toBe(false);
         expect(state.incomplete).toBe(true);
+        expect(state.previewValue).toMatchObject({
+          meta: "unset",
+          preview: undefined,
+        });
+
+        const stagedUpdate = buildTokenEditorUpdate(type.category, draft);
+        expect(stagedUpdate.value).toEqual({ kind: "unresolved" });
+        expect(stagedUpdate.references).toEqual({ value: undefined });
+
+        const stagedRow = { ...row, ...stagedUpdate };
+        const stagedChange = buildStagedTokenChange(row, stagedRow);
+        expect(stagedChange?.value).toEqual({
+          before: row.value,
+          after: { kind: "unresolved" },
+        });
+        expect(stagedChange?.references).toContainEqual({
+          slot: "value",
+          beforeTokenId: row.references?.value ?? null,
+          afterTokenId: null,
+        });
       }
     }
   });
