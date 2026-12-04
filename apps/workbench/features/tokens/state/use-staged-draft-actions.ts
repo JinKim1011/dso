@@ -1,14 +1,14 @@
 import type { StagedImpactGroup } from "@/features/tokens/model/staged/change/staged-change";
-import type {
-  TokenGraphViewModel,
-  TokenValueViewModel,
-} from "@/features/tokens/model/token/token-graph";
 import {
   findRowById,
   removeRowFromModel,
   replaceRowInModel,
   restoreRowInModel,
 } from "@/features/tokens/model/staged/draft/staged-graph-model";
+import type {
+  TokenGraphViewModel,
+  TokenValueViewModel,
+} from "@/features/tokens/model/token/token-graph";
 import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 
@@ -71,10 +71,10 @@ export function useStagedDraftActions({
       const existingNames = new Set(
         tokenType.values.map((row) => row.name.toLowerCase()),
       );
-      let defaultName = "new token";
+      let defaultName = "new-token";
       let suffix = 2;
       while (existingNames.has(defaultName)) {
-        defaultName = `new token ${suffix}`;
+        defaultName = `new-token-${suffix}`;
         suffix += 1;
       }
 
