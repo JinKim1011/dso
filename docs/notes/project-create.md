@@ -129,6 +129,104 @@ Publish, API key, staged-change, release, and settings requests must validate th
 
 ## Implementation plan
 
+### Required decision gates before implementation
+
+Implementation must not begin or choose an unresolved policy by inference. Before each gate is started, the implementing agent must present the options, their tradeoffs, and a recommended default to the user. The agent must wait for the user's decision and record the result in this document before changing code.
+
+The implementing agent may correct documentation links or factual errors found by reading the repository, but it must not independently finalize any item listed in this section.
+
+The following decisions are required:
+
+1. Canonical default token-type template location.
+   - Option A: `packages/seed-data/default-token-types.ts`
+   - Option B: `packages/contracts/seed/default-token-types.ts`
+   - Option C: `packages/db/src/seed/default-token-types.ts`
+   - Recommendation: Option A with a new package-level template contract, unless template creation is placed under an existing domain package. Option A keeps demo seed data and reusable project scaffolding in one package, but package responsibilities must prevent runtime application code from importing seed-only fixtures.
+
+2. Dynamic route migration and Next.js 16 route parameters.
+   - The decision is whether to migrate all project-scoped routes in one Stage 2 delivery or in smaller route slices.
+   - Recommendation: migrate the project layout and token routes first, then settings routes, while preserving no alternate fixed-project loader.
+
+3. Project creation UI location and entry flow.
+   - Option A: add the creation form to `apps/workbench/features/projects/components/project-create-button.tsx` and `project-create-popover.tsx`, then add the trigger to `ProjectList`.
+   - Option B: add a dedicated `/projects/new` route and create view.
+   - Recommendation: Option A for the first scope. It keeps project creation on the existing project-selection page and avoids a route that only supports creation.
+
+4. Name editing and member viewing delivery.
+   - Option A: include both in Stage 2 before project switching is verified.
+   - Option B: verify project creation and switching first, then add Settings as a separate Stage 3.
+   - Recommendation: Option B. Project routing and project isolation are more important blockers; Settings features should start only after dynamic project context is stable.
+
+5. Project creation response redirect timing.
+   - Option A: redirect to `/projects/[projectId]/tokens/color` immediately after creation.
+   - Option B: use `/projects` until Stage 2 dynamic routing is complete, then switch to the token route.
+   - Recommendation: Option A as final behavior. Option B may be a temporary compatibility step, but the resulting intermediate behavior must be explicitly recorded and must not remain after Stage 2.
+
+Each decision must record:
+
+- The selected option
+- The reason for the decision
+- The files affected
+- The migration or fallback behavior
+- Whether a later policy change is expected
+
+### Canonical template location
+
+Before implementation begins, the user must decide the template location. The recommended location is a reusable template module under `packages/seed-data/`, for example:
+
+- `packages/seed-data/default-project-token-types.ts`
+- `packages/seed-data/default-project-token-types.test.ts`
+
+The module must export a function that clones the canonical token-type hierarchy for a project ID and generates fresh token-type IDs.
+
+The module must not import the seeded Demo project, users, tokens, references, components, document templates, or releases. It must contain only token-type structure and parent relationships.
+
+`packages/seed-data/valid-seed.ts` must import the same canonical template instead of duplicating token-type definitions. If runtime project creation imports seed-only package code, the template boundary must be moved to a domain package chosen in the decision gate instead.
+
+Demo seed behavior must remain explicit:
+
+- Demo receives demo project data and demo tokens.
+- A newly created project receives cloned token types and no tokens.
+- Both project types use the same canonical hierarchy template.
+
+### Next.js 16 dynamic route parameters
+
+The implementation must use Next.js 16 server-component route parameter handling.
+
+For server layouts and pages, `params` is awaited:
+
+```tsx
+export default async function ProjectLayout({
+  params,
+  children,
+}: {
+  params: Promise<{ projectId: string }>;
+  children: React.ReactNode;
+}) {
+  const { projectId } = await params;
+  // Load project context.
+  return <>{children}</>;
+}
+```
+
+For dynamic page components, use the same pattern:
+
+```tsx
+export default async function ProjectSettingsPage({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
+  // Load or authorize the page.
+  return null;
+}
+```
+
+Do not read `params.projectId` synchronously, pass `params` directly to a client component, or use a legacy synchronous params cast.
+
+The project layout must call `requireProjectAccess` or a shared project loader once for the shared project shell. Token and settings layouts must consume shared project context or pass the route project ID explicitly. They must not reload the project membership for the same layout boundary.
+
 ### Delivery stages
 
 The first delivery is split into two sequential stages:
@@ -142,6 +240,25 @@ The first delivery is split into two sequential stages:
 
 Stage 1 may continue to use the fixed project layout after creation for compatibility, but it must redirect a newly created project to the first token route only after Stage 2 is available.
 
+Stage 1 implementation tasks must be separated into independently runnable commits or sessions:
+
+- Contract and validation task
+- Repository and application transaction task
+- API route task
+- Project creation UI task
+- Verification task
+
+Stage 1 is complete only when all of the following are true:
+
+- An authenticated user can create a project.
+- The creator receives `admin` membership atomically.
+- The project contains the canonical token-type hierarchy.
+- The project contains no demo tokens or references.
+- A duplicate name or slug is rejected.
+- Creation returns the project ID and redirects according to the selected entry behavior.
+
+Before changing Stage 1 code, the implementing agent must ask the user for the canonical template location and project creation UI location.
+
 **Stage 2 - Project isolation and switching**
 
 1. Replace `DSO_WORKBENCH_PROJECT_ID` with project route IDs.
@@ -152,6 +269,16 @@ Stage 1 may continue to use the fixed project layout after creation for compatib
 6. Verify project-scoped loading, staged drafts, publishing, API keys, and settings.
 
 Do not add General name editing or read-only member settings inside Stage 1 unless both project routing and project membership context are already available. Stage 1 is still responsible for the creator receiving `admin`, while name editing and member viewing belong to the project-settings work in Stage 2.
+
+Stage 2 implementation tasks must be separated:
+
+- Dynamic project layout and route migration task
+- Token layout and staged context migration task
+- Project list and header switch task
+- Settings layout and navigation migration task
+- Project isolation verification task
+
+A separate Stage 3 is allowed for project name editing and read-only member settings. The name editing and member listing decisions must be confirmed before Stage 3 starts.
 
 ### Step dependencies
 
@@ -257,6 +384,28 @@ Add `project-create` and, if rename is implemented, `project-rename` to `RateLim
 
 ### 4. Workbench routing
 
+Project creation UI must not be implemented in a server-only project page or an unrelated settings route. The recommended files are:
+
+- `apps/workbench/features/projects/components/project-create-button.tsx`
+- `apps/workbench/features/projects/components/project-create-popover.tsx`
+- `apps/workbench/features/projects/components/project-list.tsx`
+- `apps/workbench/features/projects/views/projects-view.tsx`
+- `apps/workbench/features/projects/hooks/use-create-project.ts`
+- `apps/workbench/app/api/projects/route.ts`
+
+The UI must be a client component when it opens a popover and submits the mutation. The project page remains a server component that loads the authenticated user's accessible projects.
+
+The creation flow must be:
+
+1. The user opens the project create button on `/projects`.
+2. The user enters a project name.
+3. The client submits `POST /api/projects` with `{ name }` only.
+4. The response returns the created project ID.
+5. The client redirects to `/projects/[projectId]/tokens/color` according to final Stage 2 routing.
+6. The project list is refreshed or reloaded after creation if the temporary redirect remains `/projects`.
+
+Do not send a user ID, role, slug, or project ID in the creation body. Slug generation and creator membership are server responsibilities.
+
 Replace `DSO_WORKBENCH_PROJECT_ID` project selection with project ID routing.
 
 Update:
@@ -280,6 +429,28 @@ The project switch and project list must stop using `configuredProjectId`. They 
 The settings links in `settingsNavigationItems` must include the dynamic project ID rather than fixed `/settings/*` paths.
 
 ### 5. Settings
+
+Name editing and read-only member viewing must be separate implementation tasks.
+
+**Name editing task**
+
+- Add a project rename mutation under `PATCH /api/projects/[projectId]`.
+- Add the form to `apps/workbench/features/settings/views/settings-view.tsx` or a dedicated `general-project-settings-view.tsx`.
+- Add a client hook only if API mutation state is needed.
+- Render the form only for `admin`.
+- Preload the selected project name from the dynamic project layout or General settings page.
+- On success, refresh or navigate with the unchanged project ID and new project name.
+
+**Read-only member task**
+
+- Add `listProjectMembersWithUsers` to the memberships repository.
+- Add a read-only application query or service.
+- Add `GET /api/projects/[projectId]/members`.
+- Add `apps/workbench/app/projects/[projectId]/settings/members/page.tsx`.
+- Add a Members view and table component under `apps/workbench/features/settings/members/`.
+- Add only email and role columns, or add a clearly confirmed membership-created timestamp.
+- Do not add add, remove, invite, or role-change controls.
+- Do not mutate membership in this task.
 
 Add project name editing to General settings.
 
@@ -322,6 +493,11 @@ Required unit and integration coverage:
 - Existing flat routes do not bypass project membership or continue loading the fixed environment project.
 - Settings routes do not load or initialize token graph and staged draft state.
 - Switching project IDs remounts the token layout and staged context for the selected project.
+- The project creation button submits only the project name and shows a success or conflict state.
+- Creation redirects to the first token screen after dynamic routing is complete.
+- Project list entry behavior refreshes or navigates according to the confirmed Stage 1 or Stage 2 behavior.
+- Settings name editing is unavailable to editor and publisher roles.
+- Members settings renders only read-only membership rows.
 
 ## Explicit exclusions
 
