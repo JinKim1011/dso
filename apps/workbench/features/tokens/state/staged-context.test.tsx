@@ -122,6 +122,41 @@ describe("staged draft reload", () => {
     expect(current.result.current.impactGroups).toHaveLength(0);
   });
 
+  it.each([
+    { name: "deleteToken", action: "deleteToken" as const },
+    { name: "discardRow", action: "discardRow" as const },
+  ])("clears incoming references when $name removes a draft-only token", ({ action }) => {
+    const primitiveType = baseModel.tokenTypes.find(
+      (type) => type.kind === "primitive",
+    )!;
+    const semanticType = baseModel.tokenTypes.find(
+      (type) =>
+        type.kind === "semantic" &&
+        (type.category === "color" || type.category === "shadow"),
+    )!;
+    const semantic = semanticType.values[0]!;
+    const current = renderHook(() => useStagedContext(), { wrapper });
+
+    let primitiveId = "";
+    act(() => {
+      primitiveId = current.result.current.addToken(primitiveType.id);
+      current.result.current.updateRow(semantic.id, {
+        references: { ...semantic.references, light: primitiveId },
+      });
+    });
+
+    expect(
+      findRowById(current.result.current.draftModel, semantic.id)?.references?.light,
+    ).toBe(primitiveId);
+
+    act(() => current.result.current[action](primitiveId));
+
+    expect(findRowById(current.result.current.draftModel, primitiveId)).toBeUndefined();
+    expect(
+      findRowById(current.result.current.draftModel, semantic.id)?.references?.light,
+    ).toBeUndefined();
+  });
+
   it("stages deletion and all incoming clears as one persisted impact group", async () => {
     const reference = validSeed.tokenReferences.find((item) => item.slot === "light")!;
     const target = reference.referencedTokenId;
