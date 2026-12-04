@@ -59,6 +59,40 @@ export async function findProjectById(
   return row ? mapProjectRow(row) : null;
 }
 
+export async function findProjectByName(
+  database: Queryable,
+  name: string,
+): Promise<Project | null> {
+  const result = await database.query<ProjectRow>(
+    `
+      SELECT id, name, slug, created_at
+      FROM projects
+      WHERE name = $1
+    `,
+    [name],
+  );
+
+  const row = result.rows[0];
+  return row ? mapProjectRow(row) : null;
+}
+
+export async function findProjectBySlug(
+  database: Queryable,
+  slug: string,
+): Promise<Project | null> {
+  const result = await database.query<ProjectRow>(
+    `
+      SELECT id, name, slug, created_at
+      FROM projects
+      WHERE slug = $1
+    `,
+    [slug],
+  );
+
+  const row = result.rows[0];
+  return row ? mapProjectRow(row) : null;
+}
+
 export async function listProjectsByUserId(
   database: Queryable,
   userId: string,
