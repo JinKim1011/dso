@@ -20,7 +20,6 @@ export function AddTokenButton({
   return (
     <button
       type="button"
-      aria-label="add-child-token"
       disabled={disabled}
       onClick={() => onAddToken(tokenTypeId)}
       className={cn(
