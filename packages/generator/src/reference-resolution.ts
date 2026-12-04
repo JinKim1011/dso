@@ -83,7 +83,7 @@ function withOptionalReference(
 function resolveValue(
   index: TokenGraphIndex,
   token: Token,
-  kind: TokenType["kind"],
+  tokenType: TokenType,
 ): GeneratedTokenValue {
   if (token.value.kind === "unresolved") {
     throw new TokenResolutionError(
@@ -94,7 +94,7 @@ function resolveValue(
   }
 
   if (token.value.kind === "single") {
-    if (kind === "primitive") {
+    if (tokenType.kind === "primitive") {
       return token.value;
     }
 
