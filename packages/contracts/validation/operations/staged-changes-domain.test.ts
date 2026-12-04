@@ -908,6 +908,76 @@ describe("validateSaveStagedChanges", () => {
     });
   });
 
+  it("rejects duplicate assigned typography class names in the final state", () => {
+    const semanticType: TokenType = {
+      ...semanticTokenType,
+      id: "00000000-0000-4000-8000-000000000020",
+      category: "typography",
+    };
+    const fontSizeType: TokenType = {
+      ...primitiveTokenType,
+      id: "00000000-0000-4000-8000-000000000021",
+      category: "typography",
+      name: "font-size",
+    };
+    const existing: Token = {
+      ...modeToken,
+      id: "00000000-0000-4000-8000-000000000022",
+      tokenTypeId: semanticType.id,
+      name: "body",
+      value: { kind: "typography" },
+    };
+    const created: Token = {
+      ...existing,
+      id: "00000000-0000-4000-8000-000000000023",
+    };
+    const size: Token = {
+      ...baseColorToken,
+      id: "00000000-0000-4000-8000-000000000024",
+      tokenTypeId: fontSizeType.id,
+      name: "body-size",
+      value: { kind: "single", value: "16px" },
+    };
+    const result = validate(
+      {
+        projectId: fixtureIds.project,
+        changes: [
+          {
+            operation: "create",
+            tokenId: created.id,
+            tokenTypeId: semanticType.id,
+            name: "body",
+            value: { kind: "typography" },
+            references: [
+              { slot: "fontSize", beforeTokenId: null, afterTokenId: size.id },
+            ],
+          },
+        ],
+      },
+      [existing, size],
+      [semanticType, fontSizeType],
+      [
+        {
+          projectId: fixtureIds.project,
+          referencingTokenId: existing.id,
+          referencedTokenId: size.id,
+          slot: "fontSize",
+        },
+      ],
+    );
+
+    expect(result).toMatchObject({
+      success: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({
+          code: "duplicate-typography-class-name",
+          tokenId: created.id,
+          field: "name",
+        }),
+      ]),
+    });
+  });
+
   it("checks typography targets against the specific primitive type for each slot", () => {
     const semanticType: TokenType = {
       ...semanticTokenType,
