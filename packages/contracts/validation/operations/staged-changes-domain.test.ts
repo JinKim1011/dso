@@ -58,6 +58,87 @@ function validate(
 }
 
 describe("validateSaveStagedChanges", () => {
+  it("allows semantic single reference assignment and clearing", () => {
+    const spacingPrimitiveType: TokenType = {
+      ...primitiveTokenType,
+      id: "00000000-0000-4000-8000-000000000010",
+      category: "spacing",
+      name: "Spacing",
+    };
+    const spacingSemanticType: TokenType = {
+      ...semanticTokenType,
+      id: "00000000-0000-4000-8000-000000000011",
+      category: "spacing",
+      name: "Spacing",
+    };
+    const spacingPrimitive: Token = {
+      ...baseColorToken,
+      id: "00000000-0000-4000-8000-000000000012",
+      tokenTypeId: spacingPrimitiveType.id,
+      name: "spacing-2",
+      value: { kind: "single", value: "2rem" },
+    };
+    const spacingSemantic: Token = {
+      ...modeToken,
+      id: "00000000-0000-4000-8000-000000000013",
+      tokenTypeId: spacingSemanticType.id,
+      name: "small",
+      value: { kind: "single", value: "1rem" },
+    };
+    const reference: TokenReference = {
+      projectId: fixtureIds.project,
+      referencingTokenId: spacingSemantic.id,
+      referencedTokenId: spacingPrimitive.id,
+      slot: "value",
+    };
+
+    const assigned = validate(
+      {
+        projectId: fixtureIds.project,
+        changes: [
+          {
+            operation: "update",
+            tokenId: spacingSemantic.id,
+            value: {
+              before: { kind: "single", value: "1rem" },
+              after: { kind: "unresolved" },
+            },
+            references: [
+              { slot: "value", beforeTokenId: null, afterTokenId: spacingPrimitive.id },
+            ],
+          },
+        ],
+      },
+      [spacingSemantic, spacingPrimitive],
+      [spacingPrimitiveType, spacingSemanticType],
+      [],
+    );
+    expect(assigned.success).toBe(true);
+
+    const cleared = validate(
+      {
+        projectId: fixtureIds.project,
+        changes: [
+          {
+            operation: "update",
+            tokenId: spacingSemantic.id,
+            value: {
+              before: { kind: "single", value: "1rem" },
+              after: { kind: "unresolved" },
+            },
+            references: [
+              { slot: "value", beforeTokenId: spacingPrimitive.id, afterTokenId: null },
+            ],
+          },
+        ],
+      },
+      [spacingSemantic, spacingPrimitive],
+      [spacingPrimitiveType, spacingSemanticType],
+      [reference],
+    );
+    expect(cleared.success).toBe(true);
+  });
+
   it("rejects non-canonical names on the proposed state", () => {
     const request: SaveStagedChangesRequest = {
       projectId: fixtureIds.project,
