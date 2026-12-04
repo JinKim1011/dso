@@ -90,6 +90,7 @@ export function buildTokenEditorUpdate(
     case "single-reference":
       return {
         name: draft.name,
+        value: { kind: "unresolved" },
         references: { value: draft.valueReferencedTokenId },
       };
 
