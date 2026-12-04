@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@repo/release-protocol": "*",
+    "@repo/seed-data": "*",
     "argon2": "^0.45.2",
     "pg": "^8.16.0"
   },
