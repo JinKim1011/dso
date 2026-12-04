@@ -18,6 +18,7 @@ export type StagedChangesDomainIssue = {
     | "invalid-value"
     | "invalid-name"
     | "duplicate-css-variable"
+    | "duplicate-typography-class-name"
     | "unsupported-slot"
     | "duplicate-reference"
     | "no-changes"
