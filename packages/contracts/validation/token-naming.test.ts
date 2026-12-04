@@ -2,6 +2,7 @@ import type { Token, TokenType } from "@repo/contracts/type";
 import {
   deriveTokenCssVariable,
   findTokenCssVariableConflicts,
+  findTypographyClassNameConflicts,
   validateTokenName,
 } from "@repo/contracts/validation/token-naming";
 import { describe, expect, it } from "vitest";
@@ -79,5 +80,72 @@ describe("token naming", () => {
     expect(findTokenCssVariableConflicts(tokens, typeIndex)).toEqual(
       new Map([["--radius-component-modal-small", ["a", "b"]]]),
     );
+  });
+
+  it("reports duplicate assigned typography class names", () => {
+    const typographyType: TokenType = {
+      id: "typography",
+      projectId: "project",
+      parentTypeId: null,
+      category: "typography",
+      name: "typography",
+      kind: "semantic",
+    };
+    const bodyA = {
+      ...token("a", typographyType.id, "body"),
+      value: { kind: "typography" } as const,
+    };
+    const bodyB = {
+      ...token("b", typographyType.id, "body"),
+      value: { kind: "typography" } as const,
+    };
+
+    expect(
+      findTypographyClassNameConflicts(
+        [bodyA, bodyB],
+        new Map([[typographyType.id, typographyType]]),
+        [
+          {
+            projectId: "project",
+            referencingTokenId: "a",
+            referencedTokenId: "font-size",
+            slot: "fontSize",
+          },
+          {
+            projectId: "project",
+            referencingTokenId: "b",
+            referencedTokenId: "font-size",
+            slot: "fontSize",
+          },
+        ],
+      ),
+    ).toEqual(new Map([["text-body", ["a", "b"]]]));
+  });
+
+  it("ignores unassigned typography tokens", () => {
+    const typographyType: TokenType = {
+      id: "typography",
+      projectId: "project",
+      parentTypeId: null,
+      category: "typography",
+      name: "typography",
+      kind: "semantic",
+    };
+    const bodyA = {
+      ...token("a", typographyType.id, "body"),
+      value: { kind: "typography" } as const,
+    };
+    const bodyB = {
+      ...token("b", typographyType.id, "body"),
+      value: { kind: "typography" } as const,
+    };
+
+    expect(
+      findTypographyClassNameConflicts(
+        [bodyA, bodyB],
+        new Map([[typographyType.id, typographyType]]),
+        [],
+      ),
+    ).toEqual(new Map());
   });
 });
