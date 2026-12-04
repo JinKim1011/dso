@@ -11,6 +11,7 @@ import type {
   TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
+import { tokenReferenceSlots } from "@repo/contracts/validation/token-reference-slots";
 
 function buildRowIndex(model: TokenGraphViewModel) {
   const index = new Map<string, TokenValueViewModel>();
@@ -141,6 +142,33 @@ export function removeRowFromModel(
       values: tokenType.values.filter((value) => value.id !== rowId),
     })),
   };
+}
+
+export function removeTokenAndClearIncomingReferences(
+  model: TokenGraphViewModel,
+  rowId: string,
+): TokenGraphViewModel {
+  let draftModel = removeRowFromModel(model, rowId);
+
+  for (const tokenType of model.tokenTypes) {
+    for (const row of tokenType.values) {
+      const clearedSlots = tokenReferenceSlots.filter(
+        (slot) => row.references?.[slot] === rowId,
+      );
+      if (clearedSlots.length === 0) continue;
+
+      const references = { ...row.references };
+      for (const slot of clearedSlots) {
+        references[slot] = undefined;
+      }
+      draftModel = replaceRowInModel(draftModel, row.id, {
+        ...row,
+        references,
+      });
+    }
+  }
+
+  return draftModel;
 }
 
 export function restoreRowInModel(
