@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./empty": {
+      "types": "./empty.ts",
+      "default": "./empty.ts"
+    },
     "./ids": {
       "types": "./ids.ts",
       "default": "./ids.ts"
