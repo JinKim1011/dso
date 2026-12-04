@@ -86,6 +86,18 @@ function resolveValue(
   tokenType: TokenType,
 ): GeneratedTokenValue {
   if (token.value.kind === "unresolved") {
+    if (tokenType.kind === "primitive") {
+      throw new TokenResolutionError(
+        "unresolved-token",
+        `Token "${token.id}" has an unresolved value.`,
+        { tokenId: token.id },
+      );
+    }
+
+    if (["spacing", "radius", "motion"].includes(tokenType.category)) {
+      return { kind: "unresolved" };
+    }
+
     throw new TokenResolutionError(
       "unresolved-token",
       `Token "${token.id}" has an unresolved value.`,
@@ -102,6 +114,12 @@ function resolveValue(
 
     if (referenceValue !== undefined) {
       return { kind: "single", value: referenceValue };
+    }
+
+    if (
+      ["spacing", "radius", "motion"].includes(tokenType.category)
+    ) {
+      return { kind: "unresolved" };
     }
 
     if (containsCssVariable(token.value.value)) {
