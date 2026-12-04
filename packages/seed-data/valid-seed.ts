@@ -7,6 +7,7 @@
 import type { SeedData } from "@repo/contracts/seed";
 import type { Token, TokenType } from "@repo/contracts/type";
 import { seedIds } from "@repo/seed-data/ids";
+import { cloneEmptyProjectTokenTypes } from "@repo/seed-data/empty";
 
 const {
   primitiveColor: primitiveColorTypeId,
@@ -65,21 +66,6 @@ const tokenId = () => {
 
   return id;
 };
-
-const createTokenType = (
-  id: string,
-  name: string,
-  category: TokenType["category"],
-  kind: TokenType["kind"],
-  parentTypeId: string | null = null,
-): TokenType => ({
-  id,
-  projectId: seedIds.project,
-  parentTypeId,
-  category,
-  name,
-  kind,
-});
 
 const primitiveColorValues = [
   ["neutral-0", "oklch(98.5% 0 0)"],
@@ -598,205 +584,10 @@ const typographyReferences = typographySemanticTokens.flatMap((token) => {
   });
 });
 
-const tokenTypes: TokenType[] = [
-  //color
-  createTokenType(primitiveColorTypeId, "Base", "color", "primitive"),
-  createTokenType(semanticSurfaceTypeId, "surface", "color", "semantic"),
-  createTokenType(
-    semanticSurfaceInteractiveTypeId,
-    "interactive",
-    "color",
-    "semantic",
-    semanticSurfaceTypeId,
-  ),
-  createTokenType(
-    semanticSurfaceFeedbackTypeId,
-    "feedback",
-    "color",
-    "semantic",
-    semanticSurfaceTypeId,
-  ),
-  createTokenType(
-    semanticContentTypeId,
-    "content",
-    "color",
-    "semantic",
-  ),
-  createTokenType(
-    semanticContentInteractiveTypeId,
-    "interactive",
-    "color",
-    "semantic",
-    semanticContentTypeId,
-  ),
-  createTokenType(
-    semanticContentFeedbackTypeId,
-    "feedback",
-    "color",
-    "semantic",
-    semanticContentTypeId,
-  ),
-  createTokenType(semanticStrokeTypeId, "stroke", "color", "semantic"),
-  createTokenType(
-    semanticStrokeInteractiveTypeId,
-    "interactive",
-    "color",
-    "semantic",
-    semanticStrokeTypeId,
-  ),
-  createTokenType(
-    semanticStrokeFeedbackTypeId,
-    "feedback",
-    "color",
-    "semantic",
-    semanticStrokeTypeId,
-  ),
-  // typography
-  createTokenType(primitiveFontSizeTypeId, "font-size", "typography", "primitive"),
-  createTokenType(primitiveFontWeightTypeId, "font-weight", "typography", "primitive"),
-  createTokenType(primitiveLineHeightTypeId, "line-height", "typography", "primitive"),
-  createTokenType(semanticTypographyTypeId, "Typography", "typography", "semantic"),
-  createTokenType(primitiveEaseInTypeId, "ease-in", "motion", "primitive"),
-  createTokenType(primitiveEaseOutTypeId, "ease-out", "motion", "primitive"),
-  createTokenType(primitiveEaseInOutTypeId, "ease-in-out", "motion", "primitive"),
-  // spacing
-  createTokenType(primitiveSpacingScaleTypeId, "scale", "spacing", "primitive"),
-  createTokenType(semanticPaddingTypeId, "padding", "spacing", "semantic"),
-  createTokenType(semanticMarginTypeId, "margin", "spacing", "semantic"),
-  createTokenType(semanticGapTypeId, "gap", "spacing", "semantic"),
-  createTokenType(
-    semanticPaddingComponentTypeId,
-    "component",
-    "spacing",
-    "semantic",
-    semanticPaddingTypeId,
-  ),
-  createTokenType(
-    semanticPaddingLayoutTypeId,
-    "layout",
-    "spacing",
-    "semantic",
-    semanticPaddingTypeId,
-  ),
-  createTokenType(
-    semanticPaddingInlineTypeId,
-    "inline",
-    "spacing",
-    "semantic",
-    semanticPaddingTypeId,
-  ),
-  createTokenType(
-    semanticMarginComponentTypeId,
-    "component",
-    "spacing",
-    "semantic",
-    semanticMarginTypeId,
-  ),
-  createTokenType(
-    semanticMarginLayoutTypeId,
-    "layout",
-    "spacing",
-    "semantic",
-    semanticMarginTypeId,
-  ),
-  createTokenType(
-    semanticMarginInlineTypeId,
-    "inline",
-    "spacing",
-    "semantic",
-    semanticMarginTypeId,
-  ),
-  createTokenType(
-    semanticGapComponentTypeId,
-    "component",
-    "spacing",
-    "semantic",
-    semanticGapTypeId,
-  ),
-  createTokenType(
-    semanticGapLayoutTypeId,
-    "layout",
-    "spacing",
-    "semantic",
-    semanticGapTypeId,
-  ),
-  createTokenType(
-    semanticGapInlineTypeId,
-    "inline",
-    "spacing",
-    "semantic",
-    semanticGapTypeId,
-  ),
-  // radius
-  createTokenType(primitiveRadiusScaleTypeId, "scale", "radius", "primitive"),
-  createTokenType(semanticRadiusComponentTypeId, "component", "radius", "semantic"),
-  createTokenType(
-    semanticRadiusModalTypeId,
-    "modal",
-    "radius",
-    "semantic",
-    semanticRadiusComponentTypeId,
-  ),
-  createTokenType(
-    semanticRadiusCardTypeId,
-    "card",
-    "radius",
-    "semantic",
-    semanticRadiusComponentTypeId,
-  ),
-  createTokenType(
-    semanticRadiusButtonTypeId,
-    "button",
-    "radius",
-    "semantic",
-    semanticRadiusComponentTypeId,
-  ),
-  createTokenType(
-    semanticRadiusInputFieldTypeId,
-    "input-field",
-    "radius",
-    "semantic",
-    semanticRadiusComponentTypeId,
-  ),
-  // shadow
-  createTokenType(
-    primitiveLightElevationTypeId,
-    "light-elevation",
-    "shadow",
-    "primitive",
-  ),
-  createTokenType(primitiveDarkElevationTypeId, "dark-elevation", "shadow", "primitive"),
-  createTokenType(semanticShadowComponentTypeId, "component", "shadow", "semantic"),
-  createTokenType(semanticShadowLayoutTypeId, "layout", "shadow", "semantic"),
-  createTokenType(
-    semanticShadowModalTypeId,
-    "modal",
-    "shadow",
-    "semantic",
-    semanticShadowComponentTypeId,
-  ),
-  createTokenType(
-    semanticShadowCardTypeId,
-    "card",
-    "shadow",
-    "semantic",
-    semanticShadowComponentTypeId,
-  ),
-  createTokenType(
-    semanticShadowSidebarTypeId,
-    "sidebar",
-    "shadow",
-    "semantic",
-    semanticShadowLayoutTypeId,
-  ),
-  createTokenType(
-    semanticShadowHeaderTypeId,
-    "header",
-    "shadow",
-    "semantic",
-    semanticShadowLayoutTypeId,
-  ),
-];
+const tokenTypes: TokenType[] = cloneEmptyProjectTokenTypes(
+  seedIds.project,
+  seedIds.tokenTypes,
+);
 
 export const validSeed: SeedData = {
   users: [
