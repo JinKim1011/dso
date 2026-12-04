@@ -92,7 +92,7 @@ export function validatePublishedStagedResult(
     const key = `${reference.referencingTokenId.toLowerCase()}:${reference.slot}`;
 
     if (
-      !survivingIds.has(reference.referencingTokenId.toLowerCase()) ||
+      !submittedIds.has(reference.referencingTokenId.toLowerCase()) ||
       !survivingIds.has(reference.referencedTokenId.toLowerCase()) ||
       reference.projectId.toLowerCase() !== request.projectId.toLowerCase() ||
       slots.has(key)
