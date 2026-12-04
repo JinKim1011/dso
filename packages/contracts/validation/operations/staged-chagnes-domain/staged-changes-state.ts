@@ -73,7 +73,7 @@ export function applyStagedChanges(
     proposedTokens.set(change.tokenId.toLowerCase(), {
       id: change.tokenId,
       projectId,
-      tokenTypeId: change.tokenTypeId,
+      tokenTypeId: change.tokenTypeId.toLocaleLowerCase(),
       name: change.name,
       cssVar: null,
       value: change.value,
