@@ -6,6 +6,7 @@ import { referenceKey } from "@repo/contracts/validation/operations/staged-chagn
 import type { ProposedStagedChangesState } from "@repo/contracts/validation/operations/staged-chagnes-domain/staged-changes-state";
 import {
   findTokenCssVariableConflicts,
+  findTypographyClassNameConflicts,
   validateTokenName,
 } from "@repo/contracts/validation/token-naming";
 import {
@@ -65,6 +66,21 @@ export function validateStagedChangesFinalState(
         tokenId,
         field: "name",
         message: `The generated token path already exists: ${cssVariable}`,
+      });
+    }
+  }
+
+  for (const [className, tokenIds] of findTypographyClassNameConflicts(
+    finalTokens,
+    new Map(tokenTypes.map((type) => [type.id, type])),
+    finalReferences,
+  )) {
+    for (const tokenId of tokenIds) {
+      issues.push({
+        code: "duplicate-typography-class-name",
+        tokenId,
+        field: "name",
+        message: `The generated typography class name already exists: .${className}`,
       });
     }
   }
