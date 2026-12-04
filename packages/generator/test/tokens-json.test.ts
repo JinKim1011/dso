@@ -6,6 +6,7 @@ import {
   buildGeneratedTokenPayload,
   renderTokensJson,
 } from "@repo/generator/tokens-json";
+import { renderTokensCss } from "@repo/generator/tokens-css";
 import { describe, expect, it } from "vitest";
 import {
   generatorReleaseFixture,
@@ -577,6 +578,49 @@ describe("renderTokensJson", () => {
     const actual = renderTokensJson(release, resolveTokenReferences(release));
 
     expect(actual).toBe(expected);
+  });
+
+  it("includes unresolved semantic single values without fallback literals", () => {
+    const release: PublishedReleaseResponse = structuredClone(generatorReleaseFixture);
+    const primitiveType = {
+      id: "00000000-0000-4000-8000-000000000330",
+      projectId: release.release.projectId,
+      parentTypeId: null,
+      category: "spacing" as const,
+      name: "Spacing",
+      kind: "primitive" as const,
+    };
+    const semanticType = {
+      id: "00000000-0000-4000-8000-000000000331",
+      projectId: release.release.projectId,
+      parentTypeId: primitiveType.id,
+      category: "spacing" as const,
+      name: "Small",
+      kind: "semantic" as const,
+    };
+    const semantic = {
+      id: "00000000-0000-4000-8000-000000000332",
+      projectId: release.release.projectId,
+      tokenTypeId: semanticType.id,
+      name: "small",
+      cssVar: "--spacing-small",
+      value: { kind: "single" as const, value: "1rem" },
+    };
+
+    release.tokenTypes.push(primitiveType, semanticType);
+    release.tokens.push(semantic);
+
+    const resolved = resolveTokenReferences(release);
+    const output = JSON.parse(
+      renderTokensJson(release, resolved),
+    ) as { categories: Array<{ category: string; tokenTypes: unknown[] }> };
+    const serialized = JSON.stringify(output);
+
+    expect(serialized).not.toContain("1rem");
+    expect(serialized).toContain('"kind":"unresolved"');
+
+    const css = renderTokensCss(resolved);
+    expect(css).not.toContain("--spacing-small:");
   });
 
   it("emits exactly one trailing newline", () => {
