@@ -39,6 +39,16 @@ function resolveTokenDisplay(
     draftRows: rows.draftRows,
   };
 
+  if (isSemanticSingleReference(type.category, type.kind)) {
+    const { meta, preview, incomplete, missing } = resolveSingleReference(context);
+
+    return {
+      value: { ...row, meta, preview },
+      missingReference: missing,
+      incomplete,
+    };
+  }
+
   switch (row.value.kind) {
     case "single": {
       if (isSemanticSingleReference(type.category, type.kind)) {
