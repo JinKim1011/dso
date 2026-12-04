@@ -124,8 +124,16 @@ export function validateStagedChangesFinalState(
       }
 
       const expectedKind = expectedValueKind(tokenType);
+      const isSemanticSingleReference =
+        tokenType.kind === "semantic" &&
+        ["spacing", "radius", "motion"].includes(tokenType.category) &&
+        token.value.kind === "unresolved";
 
-      if (expectedKind && token.value.kind !== expectedKind) {
+      if (
+        expectedKind &&
+        token.value.kind !== expectedKind &&
+        !isSemanticSingleReference
+      ) {
         issues.push({
           code: "invalid-value",
           tokenId: token.id,
