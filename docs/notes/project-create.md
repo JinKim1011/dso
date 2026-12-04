@@ -141,16 +141,23 @@ The following decisions are required:
    - Option A: `packages/seed-data/default-token-types.ts`
    - Option B: `packages/contracts/seed/default-token-types.ts`
    - Option C: `packages/db/src/seed/default-token-types.ts`
-   - Recommendation: Option A with a new package-level template contract, unless template creation is placed under an existing domain package. Option A keeps demo seed data and reusable project scaffolding in one package, but package responsibilities must prevent runtime application code from importing seed-only fixtures.
+   - Selected: Option A.
+   - Selected file name: `packages/seed-data/empty.ts`
+   - The file contains the canonical empty-project token-type template and must not contain demo projects or demo tokens.
+   - Runtime project creation may import this template only if the package boundary remains acceptable. Otherwise, the shared template domain must be moved and `valid-seed.ts` must consume the same implementation.
 
 2. Dynamic route migration and Next.js 16 route parameters.
    - The decision is whether to migrate all project-scoped routes in one Stage 2 delivery or in smaller route slices.
    - Recommendation: migrate the project layout and token routes first, then settings routes, while preserving no alternate fixed-project loader.
 
 3. Project creation UI location and entry flow.
-   - Option A: add the creation form to `apps/workbench/features/projects/components/project-create-button.tsx` and `project-create-popover.tsx`, then add the trigger to `ProjectList`.
+   - Option A: add the creation form to `apps/workbench/features/projects/components/project-create-button.tsx` and `project-create-popover.tsx`, then assemble the trigger in `ProjectsView`.
    - Option B: add a dedicated `/projects/new` route and create view.
-   - Recommendation: Option A for the first scope. It keeps project creation on the existing project-selection page and avoids a route that only supports creation.
+   - Selected: Option A.
+   - `ProjectsView` assembles the create button and `ProjectList`.
+   - `ProjectList` remains responsible only for listing and selecting projects.
+   - The popover receives only a project name field.
+   - The UI uses existing success and failure toast patterns after creation completes.
 
 4. Name editing and member viewing delivery.
    - Option A: include both in Stage 2 before project switching is verified.
@@ -160,7 +167,10 @@ The following decisions are required:
 5. Project creation response redirect timing.
    - Option A: redirect to `/projects/[projectId]/tokens/color` immediately after creation.
    - Option B: use `/projects` until Stage 2 dynamic routing is complete, then switch to the token route.
-   - Recommendation: Option A as final behavior. Option B may be a temporary compatibility step, but the resulting intermediate behavior must be explicitly recorded and must not remain after Stage 2.
+   - Selected behavior: Option B for Stage 1, with final behavior Option A after Stage 2.
+   - Stage 1 has no project-specific route yet, so project creation returns the created project and Stage 1 UI can remain on `/projects`.
+   - This is a temporary compatibility behavior, not the final product behavior.
+   - Stage 2 removes the compatibility behavior and changes successful creation to redirect directly to `/projects/[projectId]/tokens/color`.
 
 Each decision must record:
 
