@@ -182,10 +182,10 @@ Each decision must record:
 
 ### Canonical template location
 
-Before implementation begins, the user must decide the template location. The recommended location is a reusable template module under `packages/seed-data/`, for example:
+The selected template location is `packages/seed-data/empty.ts`.
 
-- `packages/seed-data/default-project-token-types.ts`
-- `packages/seed-data/default-project-token-types.test.ts`
+- `packages/seed-data/empty.ts`
+- `packages/seed-data/empty.test.ts` may be added for cloning behavior
 
 The module must export a function that clones the canonical token-type hierarchy for a project ID and generates fresh token-type IDs.
 
@@ -248,7 +248,7 @@ The first delivery is split into two sequential stages:
 3. Add the atomic project creation service and API route.
 4. Add the project creation UI.
 
-Stage 1 may continue to use the fixed project layout after creation for compatibility, but it must redirect a newly created project to the first token route only after Stage 2 is available.
+Stage 1 may continue to use the fixed project layout after creation for compatibility. After a successful creation, Stage 1 must keep the user on `/projects` or refresh the project list instead of navigating to a project route that does not exist yet.
 
 Stage 1 implementation tasks must be separated into independently runnable commits or sessions:
 
@@ -411,8 +411,11 @@ The creation flow must be:
 2. The user enters a project name.
 3. The client submits `POST /api/projects` with `{ name }` only.
 4. The response returns the created project ID.
-5. The client redirects to `/projects/[projectId]/tokens/color` according to final Stage 2 routing.
-6. The project list is refreshed or reloaded after creation if the temporary redirect remains `/projects`.
+5. Stage 1 refreshes the accessible project list and shows a success toast. The user remains on `/projects`.
+6. Stage 2 changes successful creation to navigate directly to `/projects/[projectId]/tokens/color`.
+7. Stage 1 and Stage 2 both show a failure toast for duplicate name, duplicate slug, validation failure, and request failure.
+
+The project create button and popover are assembled in `ProjectsView`, not in `ProjectList`. `ProjectList` receives no project creation UI composition.
 
 Do not send a user ID, role, slug, or project ID in the creation body. Slug generation and creator membership are server responsibilities.
 
