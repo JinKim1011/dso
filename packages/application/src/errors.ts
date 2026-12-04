@@ -16,6 +16,22 @@ export class ProjectAccessDeniedError extends Error {
   }
 }
 
+export class ProjectNameConflictError extends Error {
+  readonly code = "project-name-conflict";
+
+  constructor() {
+    super("A project with this name already exists.");
+  }
+}
+
+export class ProjectSlugConflictError extends Error {
+  readonly code = "project-slug-conflict";
+
+  constructor() {
+    super("A project with this slug already exists.");
+  }
+}
+
 export class DomainValidationError extends Error {
   readonly code = "domain-validation";
 
