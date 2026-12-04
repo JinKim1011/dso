@@ -196,16 +196,6 @@ export function resolveTokenReferencesFromIndex(
 ): readonly GeneratedToken[] {
   assertUniqueCssVariables([...index.tokenById.values()], index.tokenTypeById);
 
-  for (const token of index.tokenById.values()) {
-    if (token.value.kind === "unresolved") {
-      throw new TokenResolutionError(
-        "unresolved-token",
-        `Token "${token.id}" has an unresolved value.`,
-        { tokenId: token.id },
-      );
-    }
-  }
-
   return [...index.tokenById.values()].map((token) => {
     const tokenType = index.tokenTypeById.get(token.tokenTypeId)!;
 
@@ -228,7 +218,7 @@ export function resolveTokenReferencesFromIndex(
       category: tokenType.category,
       type: tokenType.name,
       kind: tokenType.kind,
-      value: resolveValue(index, token, tokenType.kind),
+      value: resolveValue(index, token, tokenType),
     };
   });
 }
