@@ -8,6 +8,8 @@ import {
   InvalidApiKeyCredentialError,
   InvalidCredentialsError,
   ProjectAccessDeniedError,
+  ProjectNameConflictError,
+  ProjectSlugConflictError,
   PublishRequestConflictError,
   ResourceNotFoundError,
   SessionExpiredError,
@@ -70,6 +72,13 @@ export function mapApiError(error: unknown): Response {
   }
 
   if (error instanceof ApiKeyNameConflictError) {
+    return failure(409, { code: error.code, message: error.message });
+  }
+
+  if (
+    error instanceof ProjectNameConflictError ||
+    error instanceof ProjectSlugConflictError
+  ) {
     return failure(409, { code: error.code, message: error.message });
   }
 
