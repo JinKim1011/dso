@@ -23,7 +23,7 @@ export function ProjectList({
       {projects.length === 0 ? (
         <Text variant="input-helper-sm">No projects yet.</Text>
       ) : (
-        <ul aria-label="Your projects" className="px-miniPlus gap-microPlus flex flex-col">
+        <ul aria-label="MY PROJECTS" className="gap-micro flex flex-col">
           {projects.map((project) => (
             <ProjectListItem
               key={project.id}
