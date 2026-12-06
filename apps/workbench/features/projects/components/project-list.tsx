@@ -1,11 +1,10 @@
-// work in progress
-
 "use client";
 
+import { ProjectListItem } from "@/features/projects/components/project-list-item";
+import { useProjectAccessDeniedToast } from "@/features/projects/hooks/use-project-access-denied-toast";
 import type { Project } from "@repo/contracts/type";
-import { List, Text, Toaster } from "@repo/ui";
+import { Text } from "@repo/ui";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 
 export function ProjectList({
   projects,
@@ -15,44 +14,32 @@ export function ProjectList({
   configuredProjectId: string | null;
 }) {
   const router = useRouter();
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-
-    if (url.searchParams.get("reason") !== "project-access-denied") return;
-
-    url.searchParams.delete("reason");
-
-    window.history.replaceState(window.history.state, "", url);
-
-    Toaster.toast.error("Don't have access to this project.", {
-      id: "project-autorization-denied",
-    });
-  }, []);
+  useProjectAccessDeniedToast();
 
   const currentId = configuredProjectId?.toLowerCase();
 
   return (
-    <main className="px-mini bg-dot-pattern flex min-h-dvh w-full justify-center">
-      <Toaster />
-      <div className="gap-regularPlus flex w-full max-w-60 flex-col">
-        {projects.length === 0 ? (
-          <Text variant="input-helper-sm">You do not have access to any projects.</Text>
-        ) : (
-          <List
-            aria-label="Your projects"
-            listItems={projects.map((project) => ({
-              id: project.id,
-              text: project.name,
-              disabled: project.id.toLowerCase() !== currentId,
-              onSelect:
+    <>
+      {projects.length === 0 ? (
+        <Text variant="input-helper-sm">No projects yet.</Text>
+      ) : (
+        <ul aria-label="Your projects" className="px-miniPlus gap-microPlus flex flex-col">
+          {projects.map((project) => (
+            <ProjectListItem
+              key={project.id}
+              id={project.id}
+              text={project.name}
+              subText="00"
+              disabled={project.id.toLowerCase() !== currentId}
+              onSelect={
                 project.id.toLowerCase() === currentId
                   ? () => router.push("/tokens/color")
-                  : undefined,
-            }))}
-          />
-        )}
-      </div>
-    </main>
+                  : undefined
+              }
+            />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
