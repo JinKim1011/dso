@@ -64,10 +64,10 @@ export default function LoginPage() {
       >
         <Text
           as="h1"
-          variant="heading-lg"
+          variant="heading-md"
           className="text-content-primary w-full text-center font-sans"
         >
-          Log in to DSO
+          LOG IN TO DSO
         </Text>
         <div className="gap-mini flex flex-col">
           <Input
