@@ -18,7 +18,7 @@ export type MenuItem =
       type: "action";
       id: string;
       label: string;
-      onSelect: () => void;
+      onSelect: (anchorElement: HTMLElement) => void;
       disabled?: boolean;
       closeOnSelect?: boolean;
       rightIcon?: MenuIcon;
