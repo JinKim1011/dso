@@ -1,4 +1,4 @@
-import { SettingsLayout } from "@/features/settings/components/settings-layout";
+import { SettingsWorkbenchShell } from "@/features/settings/components/settings-workbench-shell";
 import type { ReactNode } from "react";
 
 export default async function ProjectSettingsLayout({
@@ -8,6 +8,6 @@ export default async function ProjectSettingsLayout({
   children: ReactNode;
   params: Promise<{ projectId: string }>;
 }) {
-  const { projectId } = await params;
-  return <SettingsLayout projectId={projectId}>{children}</SettingsLayout>;
+  await params;
+  return <SettingsWorkbenchShell>{children}</SettingsWorkbenchShell>;
 }
