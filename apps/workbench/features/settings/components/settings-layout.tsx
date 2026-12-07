@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 
 type SettingsLayoutProps = {
   children: ReactNode;
+  projectId: string;
 };
 
-export function SettingsLayout({ children }: SettingsLayoutProps) {
+export function SettingsLayout({ children, projectId }: SettingsLayoutProps) {
   return (
     <div className="mx-auto flex h-full w-full overflow-hidden">
       <aside className="flex w-full max-w-72 flex-col">
-        <SettingsNavigation />
+        <SettingsNavigation projectId={projectId} />
       </aside>
       <div className="min-w-0 flex-1 overflow-y-auto">{children}</div>
     </div>
