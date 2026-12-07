@@ -15,6 +15,13 @@ type ProjectSwitchProps = {
 export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) {
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
+  const [createReferenceElement, setCreateReferenceElement] =
+    useState<HTMLElement | null>(null);
+
+  const handleCreateOpenChange = (open: boolean) => {
+    setCreateOpen(open);
+    if (!open) setCreateReferenceElement(null);
+  };
 
   const items: MenuItem[] = projects.map((project) => {
     const isCurrent = project.id === currentProject.id;
@@ -41,16 +48,20 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
     divider: true,
     className: "text-content-accent",
     closeOnSelect: false,
-    onSelect: () => setCreateOpen(true),
+    onSelect: (anchorElement) => {
+      setCreateReferenceElement(anchorElement);
+      setCreateOpen(true);
+    },
   });
 
   return (
     <>
       <ProjectCreatePopover
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={handleCreateOpenChange}
         onCreated={() => router.refresh()}
         placement="bottom"
+        referenceElement={createReferenceElement}
         trigger={<span aria-hidden="true" className="block size-px" />}
       />
       <DropdownMenu label={currentProject.name} rightIcon={CaretSortIcon} items={items} />
