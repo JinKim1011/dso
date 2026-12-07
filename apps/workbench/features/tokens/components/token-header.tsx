@@ -1,6 +1,6 @@
 "use client";
 
-import { tokenNavigationItems } from "@/features/tokens/navigation/token-navigation-items";
+import { buildTokenNavigationItems } from "@/features/tokens/navigation/token-navigation-items";
 import { useStagedContext } from "@/features/tokens/state/staged-context";
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button, Text, Tooltip } from "@repo/ui";
@@ -11,9 +11,14 @@ import type { ReactNode } from "react";
 type TokensHeaderProps = {
   stagedHref: string;
   projectSwitch: ReactNode;
+  projectId: string;
 };
 
-export function TokensHeader({ stagedHref, projectSwitch }: TokensHeaderProps) {
+export function TokensHeader({
+  stagedHref,
+  projectSwitch,
+  projectId,
+}: TokensHeaderProps) {
   const path = usePathname();
   const router = useRouter();
   const { changedRowCount } = useStagedContext();
@@ -55,7 +60,7 @@ export function TokensHeader({ stagedHref, projectSwitch }: TokensHeaderProps) {
         {projectSwitch}
       </div>
       <div className={centerWrapperClasses}>
-        {tokenNavigationItems.map((menu) => {
+        {buildTokenNavigationItems(projectId).map((menu) => {
           const isActive = path === menu.href;
           const Icon = menu.icon;
           return (
