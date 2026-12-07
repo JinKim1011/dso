@@ -23,7 +23,6 @@ export function ProjectCreateButton({ onCreated }: ProjectCreateButtonProps) {
           variant="void"
           label="CREATE PROJECT"
           overrideTextColorClass="text-content-accent hover:text-content-accentStrong active:text-content-accentStrong"
-          // rightIcon={open ? Cross2Icon : PlusIcon}
         />
       }
     />
