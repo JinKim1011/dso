@@ -63,7 +63,7 @@ export function ProjectCreatePopover({
       trigger={trigger}
       placement={placement}
       referenceElement={referenceElement}
-      contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs"
+      contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs bg-surface-secondary!"
     >
       <ProjectCreateForm
         name={name}
