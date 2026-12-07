@@ -1,9 +1,11 @@
 "use client";
 
 import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
-import { Project } from "@repo/contracts/type";
+import { ProjectCreatePopover } from "@/features/projects/components/project-create-popover";
+import type { Project } from "@repo/contracts/type";
 import { DropdownMenu, type MenuItem } from "@repo/ui";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 type ProjectSwitchProps = {
   currentProject: Pick<Project, "id" | "name">;
@@ -12,6 +14,7 @@ type ProjectSwitchProps = {
 
 export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) {
   const router = useRouter();
+  const [createOpen, setCreateOpen] = useState(false);
 
   const items: MenuItem[] = projects.map((project) => {
     const isCurrent = project.id === currentProject.id;
@@ -30,7 +33,23 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
     };
   });
 
+  items.push({
+    type: "action",
+    id: "new-project",
+    label: "+ NEW PROJECT",
+    divider: true,
+    onSelect: () => setCreateOpen(true),
+  });
+
   return (
-    <DropdownMenu label={currentProject.name} rightIcon={CaretSortIcon} items={items} />
+    <>
+      <ProjectCreatePopover
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={() => router.refresh()}
+        trigger={<span aria-hidden="true" className="block size-px" />}
+      />
+      <DropdownMenu label={currentProject.name} rightIcon={CaretSortIcon} items={items} />
+    </>
   );
 }
