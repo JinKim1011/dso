@@ -8,15 +8,11 @@ import { useRouter } from "next/navigation";
 
 export function ProjectList({
   projects,
-  configuredProjectId,
 }: {
   projects: Project[];
-  configuredProjectId: string | null;
 }) {
   const router = useRouter();
   useProjectAccessDeniedToast();
-
-  const currentId = configuredProjectId?.toLowerCase();
 
   return (
     <>
@@ -30,11 +26,8 @@ export function ProjectList({
               id={project.id}
               text={project.name}
               subText="00"
-              disabled={project.id.toLowerCase() !== currentId}
-              onSelect={
-                project.id.toLowerCase() === currentId
-                  ? () => router.push("/tokens/color")
-                  : undefined
+              onSelect={() =>
+                router.push(`/projects/${project.id}/tokens/color`)
               }
             />
           ))}
