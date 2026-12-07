@@ -40,6 +40,7 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
     rightIcon: PlusIcon,
     divider: true,
     className: "text-content-accent",
+    closeOnSelect: false,
     onSelect: () => setCreateOpen(true),
   });
 
