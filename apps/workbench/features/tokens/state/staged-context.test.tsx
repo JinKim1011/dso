@@ -85,11 +85,11 @@ describe("staged draft reload", () => {
     });
 
     expect(findRowById(current.result.current.draftModel, primitiveId)).toMatchObject({
-      name: "new token",
+      name: "new-token",
       value: { kind: "single", value: "" },
     });
     expect(findRowById(current.result.current.draftModel, semanticId)).toMatchObject({
-      name: "new token",
+      name: "new-token",
       value: { kind: "modes" },
     });
     expect(current.result.current.changedRows).toEqual(
