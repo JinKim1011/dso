@@ -2,16 +2,18 @@
 
 import { ProjectCreateForm } from "@/features/projects/components/project-create-form";
 import { useCreateProject } from "@/features/projects/hooks/use-create-project";
+import { type Placement } from "@floating-ui/react";
 import { Popover, Toaster } from "@repo/ui";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 type ProjectCreatePopoverProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
   trigger: ReactNode;
+  placement?: Placement;
 };
 
 export function ProjectCreatePopover({
@@ -19,6 +21,7 @@ export function ProjectCreatePopover({
   onOpenChange,
   onCreated,
   trigger,
+  placement = "bottom-start",
 }: ProjectCreatePopoverProps) {
   const [name, setName] = useState("");
   const { create, submitting, error, clearError } = useCreateProject();
@@ -56,7 +59,7 @@ export function ProjectCreatePopover({
       onOpenChange={handleOpenChange}
       dismissible={!submitting}
       trigger={trigger}
-      placement="bottom-start"
+      placement={placement}
       contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs"
     >
       <ProjectCreateForm
