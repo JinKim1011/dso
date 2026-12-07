@@ -22,7 +22,7 @@ export function ProjectCreatePopover({
   onOpenChange,
   onCreated,
   trigger,
-  placement = "bottom-start",
+  placement = "right",
   referenceElement = null,
 }: ProjectCreatePopoverProps) {
   const [name, setName] = useState("");
