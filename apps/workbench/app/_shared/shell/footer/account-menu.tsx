@@ -9,9 +9,14 @@ import { useState } from "react";
 type AccountMenuProps = {
   email: string;
   projectRole: ProjectMemberRole;
+  projectId: string;
 };
 
-export function AccountMenu({ email, projectRole }: AccountMenuProps) {
+export function AccountMenu({
+  email,
+  projectRole,
+  projectId,
+}: AccountMenuProps) {
   const [loggingOut, setLoggingOut] = useState(false);
   const router = useRouter();
 
@@ -45,7 +50,8 @@ export function AccountMenu({ email, projectRole }: AccountMenuProps) {
       type: "action",
       id: "settings",
       label: "SETTINGS",
-      onSelect: () => router.push("/settings/api-keys"),
+      onSelect: () =>
+        router.push(`/projects/${projectId}/settings/api-keys`),
     });
   }
 
