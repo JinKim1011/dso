@@ -1,12 +1,12 @@
 "use client";
 
 import { WorkbenchShell } from "@/_shared/shell/workbench-shell";
-import { useProjectShellContext } from "@/features/projects/state/project-shell-context";
+import { useProjectContext } from "@/features/projects/context/project-context";
 import { SettingsLayout } from "@/features/settings/components/settings-layout";
 import type { ReactNode } from "react";
 
 export function SettingsWorkbenchShell({ children }: { children: ReactNode }) {
-  const shell = useProjectShellContext();
+  const shell = useProjectContext();
 
   return (
     <WorkbenchShell
