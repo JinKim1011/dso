@@ -31,7 +31,7 @@ export function MenuItem({ item, buttonRef, ...props }: MenuItemProps) {
           <div
             role="separator"
             aria-orientation="horizontal"
-            className="bg-stroke-primary mx-mini h-[0.5px]"
+            className="bg-stroke-primary mx-mini my-microPlus h-[0.5px]"
           />
         )}
         <div role="presentation" className="py-microPlus px-mini">
@@ -50,7 +50,7 @@ export function MenuItem({ item, buttonRef, ...props }: MenuItemProps) {
         <div
           role="separator"
           aria-orientation="horizontal"
-          className="bg-stroke-primary mx-mini h-[0.5px]"
+          className="bg-stroke-primary mx-mini my-microPlus h-[0.5px]"
         />
       )}
       <button
