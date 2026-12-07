@@ -1,6 +1,6 @@
 import { loadWorkbenchProject } from "@/features/projects/server/load-workbench-project";
 import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
-import { StagedContextProvider } from "@/features/tokens/state/staged-context";
+import { TokenWorkbenchShell } from "@/features/tokens/components/token-workbench-shell";
 import { getCurrentSession } from "@/server/current-session";
 import { getDatabasePool } from "@/server/database";
 import { ProjectAccessDeniedError } from "@repo/application/errors";
@@ -22,12 +22,9 @@ export default async function ProjectTokensLayout({
   const { projectId } = await params;
 
   let workbenchProject;
+
   try {
-    workbenchProject = await loadWorkbenchProject(
-      getDatabasePool(),
-      context,
-      projectId,
-    );
+    workbenchProject = await loadWorkbenchProject(getDatabasePool(), context, projectId);
   } catch (error) {
     if (error instanceof ProjectAccessDeniedError) {
       redirect("/projects?reason=project-access-denied");
@@ -42,12 +39,8 @@ export default async function ProjectTokensLayout({
   );
 
   return (
-    <StagedContextProvider
-      key={workbenchProject.project.id}
-      projectId={workbenchProject.project.id}
-      baseManifest={model}
-    >
+    <TokenWorkbenchShell projectId={workbenchProject.project.id} baseManifest={model}>
       {children}
-    </StagedContextProvider>
+    </TokenWorkbenchShell>
   );
 }
