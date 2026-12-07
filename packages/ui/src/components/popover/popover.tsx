@@ -14,6 +14,7 @@ import {
   useRole,
   type Placement,
 } from "@floating-ui/react";
+import { cn } from "@repo/ui/lib/utils";
 import type { ReactNode } from "react";
 
 type PopoverProps = {
@@ -77,10 +78,10 @@ export function Popover({
               ref={refs.setFloating}
               style={floatingStyles}
               {...getFloatingProps()}
-              className={[
-                "rounded-mini shadow-overlay-menu bg-surface-primary z-50",
+              className={cn(
                 contentClassName,
-              ].join(" ")}
+                "rounded-mini shadow-overlay-menu bg-surface-primary z-50",
+              )}
             >
               {children}
             </div>
