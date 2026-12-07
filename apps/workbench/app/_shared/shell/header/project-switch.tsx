@@ -1,7 +1,7 @@
 "use client";
 
 import { ProjectCreatePopover } from "@/features/projects/components/project-create-popover";
-import { CaretSortIcon, CheckIcon, PlusIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, CheckIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import type { Project } from "@repo/contracts/type";
 import { DropdownMenu, type MenuItem } from "@repo/ui";
 import { useRouter } from "next/navigation";
@@ -44,7 +44,7 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
     type: "action",
     id: "new-project",
     label: "NEW PROJECT",
-    rightIcon: PlusIcon,
+    rightIcon: ChevronRightIcon,
     divider: true,
     className: "text-content-accent",
     closeOnSelect: false,
@@ -60,7 +60,7 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
         open={createOpen}
         onOpenChange={handleCreateOpenChange}
         onCreated={() => router.refresh()}
-        placement="bottom"
+        placement="right"
         referenceElement={createReferenceElement}
         trigger={<span aria-hidden="true" className="block size-px" />}
       />
