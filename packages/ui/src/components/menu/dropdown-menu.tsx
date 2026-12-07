@@ -111,9 +111,9 @@ export function DropdownMenu({
                       : -1
                   }
                   {...getItemProps({
-                    onClick: () => {
+                    onClick: (event) => {
                       if (item.type !== "action") return;
-                      item.onSelect();
+                      item.onSelect(event.currentTarget);
                       if (item.closeOnSelect !== false) setOpen(false);
                     },
                   })}
