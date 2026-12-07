@@ -1,7 +1,7 @@
 "use client";
 
 import { WorkbenchShell } from "@/_shared/shell/workbench-shell";
-import { useProjectShellContext } from "@/features/projects/state/project-shell-context";
+import { useProjectContext } from "@/features/projects/context/project-context";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
 import { StagedContextProvider } from "@/features/tokens/state/staged-context";
 import type { ReactNode } from "react";
@@ -15,7 +15,7 @@ export function TokenWorkbenchShell({
   baseManifest: TokenGraphViewModel;
   children: ReactNode;
 }) {
-  const shell = useProjectShellContext();
+  const shell = useProjectContext();
 
   return (
     <StagedContextProvider
