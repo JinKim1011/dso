@@ -19,41 +19,15 @@ export type TokenNavigationItem = {
   icon: IconComponent;
 };
 
-export const tokenNavigationItems: TokenNavigationItem[] = [
-  {
-    id: "color",
-    href: "/tokens/color",
-    iconOnly: true,
-    icon: ColorWheelIcon,
-  },
-  {
-    id: "typography",
-    href: "/tokens/typography",
-    iconOnly: true,
-    icon: TextIcon,
-  },
-  {
-    id: "spacing",
-    href: "/tokens/spacing",
-    iconOnly: true,
-    icon: FrameIcon,
-  },
-  {
-    id: "radius",
-    href: "/tokens/radius",
-    iconOnly: true,
-    icon: CornersIcon,
-  },
-  {
-    id: "shadow",
-    href: "/tokens/shadow",
-    iconOnly: true,
-    icon: ShadowIcon,
-  },
-  {
-    id: "motion",
-    href: "/tokens/motion",
-    iconOnly: true,
-    icon: TransformIcon,
-  },
-];
+export function buildTokenNavigationItems(projectId: string): TokenNavigationItem[] {
+  const basePath = `/projects/${projectId}/tokens`;
+
+  return [
+    { id: "color", href: `${basePath}/color`, iconOnly: true, icon: ColorWheelIcon },
+    { id: "typography", href: `${basePath}/typography`, iconOnly: true, icon: TextIcon },
+    { id: "spacing", href: `${basePath}/spacing`, iconOnly: true, icon: FrameIcon },
+    { id: "radius", href: `${basePath}/radius`, iconOnly: true, icon: CornersIcon },
+    { id: "shadow", href: `${basePath}/shadow`, iconOnly: true, icon: ShadowIcon },
+    { id: "motion", href: `${basePath}/motion`, iconOnly: true, icon: TransformIcon },
+  ];
+}
