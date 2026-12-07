@@ -1,12 +1,19 @@
 "use client";
 
+import { cn } from "@repo/ui/lib/utils";
 import type { ButtonHTMLAttributes, ElementType, Ref } from "react";
 import { Text } from "../Text";
 
 export type MenuIcon = ElementType<{ className?: string; "aria-hidden"?: boolean }>;
 
 export type MenuItem =
-  | { type: "info"; id: string; label: string; divider?: boolean }
+  | {
+      type: "info";
+      id: string;
+      label: string;
+      divider?: boolean;
+      className?: string;
+    }
   | {
       type: "action";
       id: string;
@@ -16,6 +23,7 @@ export type MenuItem =
       closeOnSelect?: boolean;
       rightIcon?: MenuIcon;
       divider?: boolean;
+      className?: string;
     };
 
 type MenuItemProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -34,7 +42,7 @@ export function MenuItem({ item, buttonRef, ...props }: MenuItemProps) {
             className="bg-stroke-primary mx-mini my-microPlus h-[0.5px]"
           />
         )}
-        <div role="presentation" className="py-microPlus px-mini">
+        <div role="presentation" className={cn("py-microPlus px-mini", item.className)}>
           <Text variant="label-xs" className="text-content-tertiary">
             {item.label}
           </Text>
@@ -59,7 +67,10 @@ export function MenuItem({ item, buttonRef, ...props }: MenuItemProps) {
         type="button"
         role="menuitem"
         disabled={item.disabled}
-        className="py-mini px-mini gap-microPlus text-content-primary hover:bg-surface-tertiary flex w-full cursor-pointer items-center text-left disabled:cursor-not-allowed disabled:opacity-50"
+        className={cn(
+          "py-mini px-mini gap-microPlus text-content-primary hover:bg-surface-tertiary flex w-full cursor-pointer items-center text-left disabled:cursor-not-allowed disabled:opacity-50",
+          item.className,
+        )}
       >
         <Text variant="label-xs" as="span" className="flex-1">
           {item.label}
