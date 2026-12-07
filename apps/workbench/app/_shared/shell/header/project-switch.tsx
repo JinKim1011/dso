@@ -50,6 +50,7 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
         open={createOpen}
         onOpenChange={setCreateOpen}
         onCreated={() => router.refresh()}
+        placement="bottom"
         trigger={<span aria-hidden="true" className="block size-px" />}
       />
       <DropdownMenu label={currentProject.name} rightIcon={CaretSortIcon} items={items} />
