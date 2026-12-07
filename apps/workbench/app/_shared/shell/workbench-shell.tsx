@@ -33,7 +33,11 @@ export function WorkbenchShell({
 
         <main className="mx-mini flex-1 overflow-hidden">{children}</main>
 
-        <Footer email={email} projectRole={projectRole} />
+        <Footer
+          email={email}
+          projectRole={projectRole}
+          projectId={currentProject.id}
+        />
       </div>
     </ScreenLock>
   );
