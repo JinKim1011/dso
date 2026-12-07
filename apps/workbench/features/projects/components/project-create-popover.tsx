@@ -5,6 +5,7 @@ import { useCreateProject } from "@/features/projects/hooks/use-create-project";
 import { Popover, Toaster } from "@repo/ui";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 type ProjectCreatePopoverProps = {
   open: boolean;
@@ -21,6 +22,7 @@ export function ProjectCreatePopover({
 }: ProjectCreatePopoverProps) {
   const [name, setName] = useState("");
   const { create, submitting, error, clearError } = useCreateProject();
+  const router = useRouter();
 
   const handleOpenChange = (nextOpen: boolean) => {
     onOpenChange(nextOpen);
@@ -45,6 +47,7 @@ export function ProjectCreatePopover({
     clearError();
     onOpenChange(false);
     onCreated();
+    router.push(`/projects/${outcome.value.project.id}/tokens/color`);
   };
 
   return (
