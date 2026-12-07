@@ -1,9 +1,10 @@
 "use client";
 
+import { ScreenLock } from "@/_shared/shell/screen-lock";
 import { WorkbenchShell } from "@/_shared/shell/workbench-shell";
 import { useProjectContext } from "@/features/projects/context/project-context";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
-import { StagedContextProvider } from "@/features/tokens/state/staged-context";
+import { StagedContextProvider } from "@/features/tokens/state/staged-state";
 import type { ReactNode } from "react";
 
 export function TokenWorkbenchShell({
@@ -23,14 +24,16 @@ export function TokenWorkbenchShell({
       projectId={projectId}
       baseManifest={baseManifest}
     >
-      <WorkbenchShell
-        email={shell.email}
-        projectRole={shell.projectRole}
-        currentProject={shell.currentProject}
-        projects={shell.projects}
-      >
-        {children}
-      </WorkbenchShell>
+      <ScreenLock>
+        <WorkbenchShell
+          email={shell.email}
+          projectRole={shell.projectRole}
+          currentProject={shell.currentProject}
+          projects={shell.projects}
+        >
+          {children}
+        </WorkbenchShell>
+      </ScreenLock>
     </StagedContextProvider>
   );
 }
