@@ -246,3 +246,7 @@ export function useStagedContext() {
     throw new Error("useStagedContext must be used inside StagedContextProvider");
   return context;
 }
+
+export function useOptionalStagedContext() {
+  return useContext(StagedContext);
+}
