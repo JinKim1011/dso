@@ -1,12 +1,11 @@
 "use client";
 
-import { useOptionalStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { TerminalLoading, Text } from "@repo/ui";
 import type { ReactNode } from "react";
 
 export function ScreenLock({ children }: { children: ReactNode }) {
-  const stagedContext = useOptionalStagedContext();
-  const isApplying = stagedContext?.isApplying ?? false;
+  const { isApplying } = useStagedContext();
 
   return (
     <>
