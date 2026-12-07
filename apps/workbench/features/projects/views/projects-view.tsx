@@ -8,10 +8,9 @@ import { useRouter } from "next/navigation";
 
 type ProjectsViewProps = {
   projects: Project[];
-  configuredProjectId: string | null;
 };
 
-export function ProjectsView({ projects, configuredProjectId }: ProjectsViewProps) {
+export function ProjectsView({ projects }: ProjectsViewProps) {
   const router = useRouter();
 
   return (
@@ -25,7 +24,7 @@ export function ProjectsView({ projects, configuredProjectId }: ProjectsViewProp
         >
           MY WORKSPACE
         </Text>
-        <ProjectList projects={projects} configuredProjectId={configuredProjectId} />
+        <ProjectList projects={projects} />
         <div className="gap-small flex items-center">
           <div className="border-stroke-primary h-[0.5px] flex-1 border-b border-dashed" />
           <Text variant="control-sm" className="text-content-primary/50">
