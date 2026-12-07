@@ -1,7 +1,7 @@
 "use client";
 
-import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
 import { ProjectCreatePopover } from "@/features/projects/components/project-create-popover";
+import { CaretSortIcon, CheckIcon, PlusIcon } from "@radix-ui/react-icons";
 import type { Project } from "@repo/contracts/type";
 import { DropdownMenu, type MenuItem } from "@repo/ui";
 import { useRouter } from "next/navigation";
@@ -36,8 +36,10 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
   items.push({
     type: "action",
     id: "new-project",
-    label: "+ NEW PROJECT",
+    label: "NEW PROJECT",
+    rightIcon: PlusIcon,
     divider: true,
+    className: "text-content-accent",
     onSelect: () => setCreateOpen(true),
   });
 
