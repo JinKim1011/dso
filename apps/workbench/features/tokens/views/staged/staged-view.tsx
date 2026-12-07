@@ -4,7 +4,7 @@ import { StagedRowActions } from "@/features/tokens/components/staged/row/staged
 import { StagedRowDetail } from "@/features/tokens/components/staged/row/staged-row-detail";
 import { StagedFilter } from "@/features/tokens/components/staged/staged-filter";
 import { useRowSelection } from "@/features/tokens/navigation/use-row-selection";
-import { useStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { useFilterState } from "@/features/tokens/views/staged/hooks/use-filter-state";
 import { useStagedRowKeyboardNavigation } from "@/features/tokens/views/staged/hooks/use-staged-row-keyboard-navigation";
 import { List, Text, Toaster } from "@repo/ui";

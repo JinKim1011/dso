@@ -22,7 +22,7 @@ import {
   layoutTokenTypeForest,
   type RenderedNodeSize,
 } from "@/features/tokens/model/token/token-type-layout";
-import { useStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import {
   ReactFlow,
   type Node as FlowNode,

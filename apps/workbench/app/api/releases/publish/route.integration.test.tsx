@@ -3,7 +3,7 @@ import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/bu
 import {
   StagedContextProvider,
   useStagedContext,
-} from "@/features/tokens/state/staged-context";
+} from "@/features/tokens/state/staged-state";
 import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { seedProject } from "@repo/application/fixtures";
 import { listTokenReferencesByProjectId } from "@repo/db/repositories/references";

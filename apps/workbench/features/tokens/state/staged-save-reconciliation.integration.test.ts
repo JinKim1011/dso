@@ -2,7 +2,7 @@ import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/bu
 import {
   StagedContextProvider,
   useStagedContext,
-} from "@/features/tokens/state/staged-context";
+} from "@/features/tokens/state/staged-state";
 import {
   loadPersistedPendingPublish,
   persistDraftModel,
