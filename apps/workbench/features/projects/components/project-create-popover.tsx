@@ -14,6 +14,7 @@ type ProjectCreatePopoverProps = {
   onCreated: () => void;
   trigger: ReactNode;
   placement?: Placement;
+  referenceElement?: HTMLElement | null;
 };
 
 export function ProjectCreatePopover({
@@ -22,6 +23,7 @@ export function ProjectCreatePopover({
   onCreated,
   trigger,
   placement = "bottom-start",
+  referenceElement = null,
 }: ProjectCreatePopoverProps) {
   const [name, setName] = useState("");
   const { create, submitting, error, clearError } = useCreateProject();
@@ -60,6 +62,7 @@ export function ProjectCreatePopover({
       dismissible={!submitting}
       trigger={trigger}
       placement={placement}
+      referenceElement={referenceElement}
       contentClassName="px-miniPlus pt-miniPlus pb-small w-2xs"
     >
       <ProjectCreateForm
