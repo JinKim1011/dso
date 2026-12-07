@@ -1,5 +1,5 @@
-import { WorkbenchShell } from "@/_shared/shell/workbench-shell";
 import { listAccessibleProjects } from "@/features/projects/server/list-accessible-projects";
+import { ProjectContextProvider } from "@/features/projects/context/project-context";
 import { getCurrentSession } from "@/server/current-session";
 import { getDatabasePool } from "@/server/database";
 import { ProjectAccessDeniedError } from "@repo/application/errors";
@@ -39,12 +39,15 @@ export default async function ProjectLayout({ children, params }: ProjectLayoutP
       context.userId,
       projectId,
     );
+
     project = await findProjectById(getDatabasePool(), projectId);
+
     role = membership.role;
   } catch (error) {
     if (error instanceof ProjectAccessDeniedError) {
       redirect("/projects?reason=project-access-denied");
     }
+
     throw error;
   }
 
@@ -58,13 +61,15 @@ export default async function ProjectLayout({ children, params }: ProjectLayoutP
   ]);
 
   return (
-    <WorkbenchShell
-      email={user.email}
-      projectRole={role}
-      currentProject={{ id: project.id, name: project.name }}
-      projects={projects.map(({ id, name }) => ({ id, name }))}
+    <ProjectContextProvider
+      value={{
+        email: user.email,
+        projectRole: role,
+        currentProject: { id: project.id, name: project.name },
+        projects: projects.map(({ id, name }) => ({ id, name })),
+      }}
     >
       {children}
-    </WorkbenchShell>
+    </ProjectContextProvider>
   );
 }
