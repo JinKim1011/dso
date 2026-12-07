@@ -23,7 +23,7 @@ export function ProjectsView({ projects, configuredProjectId }: ProjectsViewProp
           variant="heading-md"
           className="text-content-primary w-full text-center font-sans"
         >
-          my workspace
+          MY WORKSPACE
         </Text>
         <ProjectList projects={projects} configuredProjectId={configuredProjectId} />
         <div className="gap-small flex items-center">
