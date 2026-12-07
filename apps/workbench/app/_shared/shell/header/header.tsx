@@ -30,7 +30,7 @@ export function Header({ currentProject, projects }: HeaderProps) {
   const stagedHref = `${stagedPath}?from=${encodeURIComponent(path)}`;
 
   const handleBack = (fallbackPath = "/") => {
-    if (returnTo && returnTo.startsWith("/") && returnTo !== STAGED_PATH) {
+    if (returnTo && returnTo.startsWith("/") && returnTo !== stagedPath) {
       router.push(returnTo);
       return;
     }
@@ -43,12 +43,12 @@ export function Header({ currentProject, projects }: HeaderProps) {
     router.back();
   };
 
-  if (path === SETTINGS_PATH || path.startsWith(`${SETTINGS_PATH}/`)) {
-    return <SettingsHeader onBack={() => handleBack(DEFAULT_WORKBENCH_PATH)} />;
+  if (path === settingsPath || path.startsWith(`${settingsPath}/`)) {
+    return <SettingsHeader onBack={() => handleBack(defaultWorkbenchPath)} />;
   }
 
-  return path === STAGED_PATH ? (
-    <StagedHeader onBack={() => handleBack(DEFAULT_WORKBENCH_PATH)} />
+  return path === stagedPath ? (
+    <StagedHeader onBack={() => handleBack(defaultWorkbenchPath)} />
   ) : (
     <TokensHeader
       stagedHref={stagedHref}
