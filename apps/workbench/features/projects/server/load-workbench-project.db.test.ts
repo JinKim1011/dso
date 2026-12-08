@@ -4,7 +4,10 @@ import { insertProjectMember } from "@repo/db/repositories/memberships";
 import { closeDatabase, resetDatabase, setupDatabase } from "@repo/db/test/database";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadWorkbenchProject } from "./load-workbench-project";
-import { listAccessibleProjects } from "./list-accessible-projects";
+import {
+  listAccessibleProjectEntries,
+  listAccessibleProjects,
+} from "./list-accessible-projects";
 
 let database: Awaited<ReturnType<typeof setupDatabase>>;
 
@@ -43,5 +46,23 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("workbench project authorization
       userId: crypto.randomUUID(),
       sessionId: crypto.randomUUID(),
     })).toEqual([]);
+  });
+
+  it("lists accessible projects with member counts", async () => {
+    const member = await seedProject(database, "editor");
+    const shared = await seedProject(database, "publisher");
+    await insertProjectMember(database, {
+      projectId: shared.project.id,
+      userId: member.user.id,
+      role: "editor",
+      createdAt: new Date().toISOString(),
+    });
+
+    const projects = await listAccessibleProjectEntries(database, member.context);
+    const memberProject = projects.find((project) => project.id === member.project.id);
+    const sharedProject = projects.find((project) => project.id === shared.project.id);
+
+    expect(memberProject?.memberCount).toBe(1);
+    expect(sharedProject?.memberCount).toBe(2);
   });
 });
