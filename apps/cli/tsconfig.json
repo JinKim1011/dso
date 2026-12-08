@@ -4,7 +4,12 @@
     "rootDir": ".",
     "noEmit": true,
     "declaration": true,
-    "types": ["node"]
+    "types": ["node"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@repo/cli/*": ["./src/*"]
+    }
   },
   "include": ["src", "test"],
   "exclude": ["node_modules", "dist"]
