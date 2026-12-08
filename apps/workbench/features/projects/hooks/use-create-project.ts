@@ -9,8 +9,7 @@ function getApiErrorMessage(payload: unknown): string | null {
 
   if (Array.isArray(payload.error.issues)) {
     const nameIssue = payload.error.issues.find(
-      (issue) =>
-        isRecord(issue) && issue.field === "name" && typeof issue.message === "string",
+      (issue) => isRecord(issue) && typeof issue.message === "string",
     );
     if (isRecord(nameIssue) && typeof nameIssue.message === "string") {
       return nameIssue.message;
