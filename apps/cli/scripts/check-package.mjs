@@ -21,7 +21,8 @@ if (packResult.status !== 0) {
   process.exit(packResult.status ?? 1);
 }
 
-const [packed] = JSON.parse(packResult.stdout);
+const parsedPack = JSON.parse(packResult.stdout);
+const packed = Array.isArray(parsedPack) ? parsedPack[0] : parsedPack;
 const filePaths = packed.files.map((file) => file.path);
 const bundleFile = packed.files.find((file) => file.path === "dist/cli.js");
 
