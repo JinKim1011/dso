@@ -122,7 +122,7 @@ export function DropdownMenu({
                     onClick: (event) => {
                       if (item.type !== "action") return;
                       item.onSelect(event.currentTarget);
-                      if (item.closeOnSelect !== false) setOpen(false);
+                      if (item.closeOnSelect !== false && !keepOpen) setOpen(false);
                     },
                   })}
                 />
