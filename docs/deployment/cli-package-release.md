@@ -213,6 +213,17 @@ This package distribution step must not teach clients to obtain trust anchors fr
 
 ### 6. Add npm publication CI
 
+Implementation status: completed for workflow automation. `cli-v*` tags trigger [npm-cli-release.yml](../../.github/workflows/npm-cli-release.yml), require npm CLI trusted publishing setup, and publish only after tests and tarball smoke checks. Initial package ownership and trusted-publisher configuration remain operator prerequisites.
+
+Before enabling automated publication:
+
+1. Authenticate the npm operator account and confirm ownership of the public `dso-cli` package name.
+2. Configure npm trusted publishing for `JinKim1011/dso`, workflow `npm-cli-release.yml`, and the npm package `dso-cli`.
+3. For the first ever package publication, follow npm's package-claim or initial-publication requirement before trusted-publisher automation can be configured. Do not add a persistent npm token to repository secrets unless a separately approved fallback is adopted.
+4. Use only the `cli-v<package-version>` tag format. Example: package `0.1.0` is released by tag `cli-v0.1.0`.
+
+The publication workflow cannot create or claim package ownership. It only publishes an already approved package version after repository CI checks pass.
+
 1. Extend CI to run CLI tests and the standalone package smoke test.
 2. Add a separate publication workflow that is runnable only for approved release tags or GitHub Releases.
 3. Use OIDC trusted publishing or narrowly scoped short-lived npm credentials.
