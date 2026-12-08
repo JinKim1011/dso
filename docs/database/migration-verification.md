@@ -25,7 +25,7 @@ Migration `011_add_project_audit_scope.sql` adds the `project.created`audit scop
 
 ## Verified result
 
-- 15 public tables, including `migration_history`
+- 14 domain tables plus `migration_history`, for 15 public tables in total
 - 23 foreign-key constraints
 - 37 indexes
 - 46 database integration tests passed
