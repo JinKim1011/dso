@@ -107,9 +107,21 @@ npm --workspace @repo/db test
 npm --workspace @repo/application test
 npm --workspace @repo/release-protocol test
 npm --workspace @repo/generator test
-npm --workspace @repo/cli test
+npm --workspace @jin_kim/dso-cli test
 npm --workspace workbench test
 ```
+
+Consumer repositories can install the published CLI package and verify the executable:
+
+```bash
+npm install --save-dev @jin_kim/dso-cli
+npx dso --version
+```
+
+Using `dso pull` also requires `DSO_API_URL`, a project-scoped `DSO_API_KEY`,
+and an independent `DSO_RELEASE_TRUST_FILE` containing the production Ed25519
+public signing key. See [CLI usage](./apps/cli/README.md) for pull, generate,
+trust-file, and key-rotation setup.
 
 Database integration tests require separate development and test databases. See [migration verification](./docs/database/migration-verification.md).
 
