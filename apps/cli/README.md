@@ -5,7 +5,7 @@ The CLI downloads and verifies signed published releases, then generates verifie
 ## Install
 
 ```bash
-npm install --save-dev dso-cli
+npm install --save-dev @jin_kim/dso-cli
 ```
 
 The executable is `dso`.
@@ -13,7 +13,7 @@ The executable is `dso`.
 Repository contributors can build from source:
 
 ```bash
-npm run build --workspace dso-cli
+npm run build --workspace @jin_kim/dso-cli
 ```
 
 ## Configuration
