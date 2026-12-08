@@ -25,11 +25,11 @@ const [packed] = JSON.parse(packResult.stdout);
 const filePaths = packed.files.map((file) => file.path);
 const bundleFile = packed.files.find((file) => file.path === "dist/cli.js");
 
-if (packageJson.name !== "dso-cli") {
-  throw new Error("Package name must be dso-cli.");
+if (packageJson.name !== "@jin_kim/dso-cli") {
+  throw new Error("Package name must be @jin_kim/dso-cli.");
 }
 
-if (packageJson.bin?.dso !== "./dist/cli.js") {
+if (packageJson.bin?.dso !== "dist/cli.js") {
   throw new Error("The dso executable must point to dist/cli.js.");
 }
 
