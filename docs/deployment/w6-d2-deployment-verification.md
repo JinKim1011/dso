@@ -10,7 +10,7 @@ Find relevant reads in:
 
 ## Deployment
 
-- Production URL: `https://dso-jin-personal-proj.vercel.app`
+- Production URL: `https://design-system-semantic-origin.com`
 - Platform: Vercel
 - Git repository: `JinKim1011/dso`
 - Production branch: `master`
@@ -78,7 +78,7 @@ Production currently uses:
 | `DB_POOL_MAX`                | Vercel Production       | Initial pool maximum of 5                   |
 | `DSO_WORKBENCH_PROJECT_ID`   | Vercel Production       | Seeded project loaded by the Workbench      |
 | `DSO_WORKBENCH_AUTH_ENABLED` | Vercel Production       | Explicit Production login/logout enablement |
-| `DSO_WORKBENCH_ORIGIN`       | Vercel Production       | Production HTTPS mutation origin            |
+| `DSO_WORKBENCH_ORIGIN`       | Vercel Production       | `https://design-system-semantic-origin.com` |
 | `DIRECT_DATABASE_URL`        | Migration operator only | Direct URL consumed by `npm run db:migrate` |
 | `DSO_SEED_USER_PASSWORD`     | Migration operator only | Seed password hashing input                 |
 
