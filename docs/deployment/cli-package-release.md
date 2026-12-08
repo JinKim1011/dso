@@ -159,6 +159,8 @@ Acceptance criteria:
 
 ### 3. Separate package release from monorepo build release
 
+Implementation status: completed. The CLI now has package-only build and tarball validation scripts, plus CI tarball validation. npm publication remains separate.
+
 1. Add a package-only build script.
 2. Add a `prepack` hook that builds and verifies the distributable.
 3. Add a `pack:check` or equivalent script that inspects the tarball.
