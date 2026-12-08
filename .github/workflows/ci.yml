@@ -46,3 +46,6 @@ jobs:
 
       - name: Build and validate package tarball
         run: npm run pack:check --workspace dso-cli
+
+      - name: Smoke test installed package
+        run: npm run smoke:installed --workspace dso-cli
