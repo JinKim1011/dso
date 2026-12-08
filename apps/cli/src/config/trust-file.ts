@@ -1,4 +1,4 @@
-import { CliConfigurationError } from "@repo/cli/errors";
+import { CliConfigurationError } from "dso-cli/errors";
 import { toEd25519PublicKey } from "@repo/release-protocol/keys";
 import type { KeyObject } from "node:crypto";
 import { readFile } from "node:fs/promises";

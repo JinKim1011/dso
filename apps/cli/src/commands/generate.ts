@@ -1,13 +1,13 @@
-import { readVerifiedReleaseCache } from "@repo/cli/cache/read-release-cache";
+import { readVerifiedReleaseCache } from "dso-cli/cache/read-release-cache";
 import {
   loadGenerateConfiguration,
   type GenerateConfiguration,
-} from "@repo/cli/config/generate-environment";
-import { parseGenerateArguments } from "@repo/cli/options/generate-options";
+} from "dso-cli/config/generate-environment";
+import { parseGenerateArguments } from "dso-cli/options/generate-options";
 import {
   installGeneratedArtifacts,
   type GeneratedArtifactContents,
-} from "@repo/cli/output/atomic-artifacts";
+} from "dso-cli/output/atomic-artifacts";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { generateTokenArtifacts } from "@repo/generator/generator";
 

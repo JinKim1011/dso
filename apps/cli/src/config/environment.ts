@@ -1,10 +1,10 @@
-import { formatApiBaseUrl, parseApiUrl } from "@repo/cli/config/api-url";
+import { formatApiBaseUrl, parseApiUrl } from "dso-cli/config/api-url";
 import {
   defaultCachePath,
   defaultTrustFilePath,
   resolvePath,
-} from "@repo/cli/config/path";
-import { CliConfigurationError } from "@repo/cli/errors";
+} from "dso-cli/config/path";
+import { CliConfigurationError } from "dso-cli/errors";
 
 export type CliConfiguration = Readonly<{
   apiKey: string;

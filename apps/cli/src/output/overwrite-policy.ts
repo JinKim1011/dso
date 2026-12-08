@@ -1,7 +1,7 @@
 import {
   createOverwritePrompt,
   type OverwritePrompt,
-} from "@repo/cli/output/confirm-overwrite";
+} from "dso-cli/output/confirm-overwrite";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 

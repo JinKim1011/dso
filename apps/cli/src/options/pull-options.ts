@@ -1,5 +1,5 @@
-import { requireReleaseId } from "@repo/cli/cache/cache-path";
-import { CliUsageError } from "@repo/cli/errors";
+import { requireReleaseId } from "dso-cli/cache/cache-path";
+import { CliUsageError } from "dso-cli/errors";
 
 type PullArguments = Readonly<{
   releaseId: string;

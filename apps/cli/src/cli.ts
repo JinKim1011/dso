@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { runPull } from "@repo/cli/commands/pull";
-import { runGenerate } from "@repo/cli/commands/generate";
-import { CliUsageError } from "@repo/cli/errors";
+import { runPull } from "dso-cli/commands/pull";
+import { runGenerate } from "dso-cli/commands/generate";
+import { CliUsageError } from "dso-cli/errors";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

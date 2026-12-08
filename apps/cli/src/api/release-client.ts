@@ -3,8 +3,8 @@ import {
   ReleaseApiNetworkError,
   ReleaseApiResponseError,
   ReleaseApiTimeoutError,
-} from "@repo/cli/api/errors";
-import { readReleaseResponse } from "@repo/cli/api/read-response";
+} from "dso-cli/api/errors";
+import { readReleaseResponse } from "dso-cli/api/read-response";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
