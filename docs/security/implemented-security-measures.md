@@ -27,6 +27,8 @@ Evidence:
 
 - Protected operations require an authenticated authorization context.
 - Workbench release reads and writes verify project membership.
+- Dynamic project routes verify membership before loading project data.
+- Project creation requires authentication and creates the creator as `admin`.
 - Publishing is restricted to publisher and administrator roles.
 - API-key creation and revocation are restricted to administrators.
 - API-key create/revoke have a browser settings UI for project administrators.
@@ -38,6 +40,8 @@ Evidence:
 - [`authorization.ts`](../../packages/application/src/services/authorization.ts)
 - [`download-release.ts`](../../packages/application/src/services/download-release.ts)
 - [`published-releases.ts`](../../packages/application/src/services/published-releases.ts)
+- [`project layout`](../../apps/workbench/app/projects/[projectId]/layout.tsx)
+- [`project creation route`](../../apps/workbench/app/api/projects/route.ts)
 - [`api-keys-view.tsx`](../../apps/workbench/features/settings/api-keys/views/api-keys-view.tsx)
 - [`use-create-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-create-api-key.ts)
 - [`use-revoke-api-key.ts`](../../apps/workbench/features/settings/api-keys/hooks/use-revoke-api-key.ts)
@@ -61,6 +65,7 @@ Evidence:
   - Login attempts use a shared Upstash sliding-window limiter keyed by hashed IP and normalized email.
   - Publishing uses a project/user sliding-window limiter.
   - API-key creation and revocation use project/user sliding-window limiters.
+  - Project creation uses a user sliding-window limiter.
   - Release downloads use project/key identifiers for API-key access and user/release identifiers for session access.
   - Rejected requests return `429` with `Retry-After`.
   - Redis or limiter timeout fails closed with a generic `503` and correlation ID.
@@ -73,6 +78,7 @@ Evidence:
   - [`API-key create route`](../../apps/workbench/app/api/api-keys/route.ts)
   - [`API-key revoke route`](../../apps/workbench/app/api/api-keys/[apiKeyId]/revoke/route.ts)
   - [`release download route`](../../apps/workbench/app/api/releases/[releaseId]/route.ts)
+  - [`project create route`](../../apps/workbench/app/api/projects/route.ts)
   - Route and limiter unit tests
 
   The limiter implementation is verified in code and tests. Production Upstash availability, thresholds, and monitoring remain deployment evidence.
@@ -89,6 +95,7 @@ Evidence:
 - Schema constraints enforce project ownership, valid states, uniqueness, relationships, and audit scope.
 - Token and reference writes use a project lock in a `READ COMMITTED` transaction.
 - Staged changes, release creation, snapshot creation, publication, and audit writes roll back together on failure.
+- Project creation, creator membership, default token types, and the project-created audit event roll back together on failure.
 - Publish replay is protected by `publish_requests`; identical request IDs replay the stored result, and conflicting payload hashes are rejected.
 - The submitter, project, request ID, payload hash, release ID, and response are stored atomically with publication.
 - The CLI has no PostgreSQL dependency and receives release data only through the API.
@@ -175,12 +182,14 @@ Implemented audit actions:
 | `release.published` | User    | Required | `release`     | Release ID               | None       |
 | `api_key.created`   | User    | Required | `api_key`     | API key ID               | None       |
 | `api_key.revoked`   | User    | Required | `api_key`     | API key ID               | None       |
+| `project.created`   | User    | Required | `project`     | Project ID               | None       |
 
 Successful domain actions and their audit records commit in the same transaction. Failed-login audit behavior follows its dedicated authentication transaction policy. `tokenIds` contains only unique IDs of actually changed tokens. Secrets and sensitive token content are excluded.
 
 Evidence:
 
 - [`007_add_constraints.sql`](../../database/migrations/007_add_constraints.sql)
+- [`011_add_project_audit_scope.sql`](../../database/migrations/011_add_project_audit_scope.sql)
 - Audit-event repository and application integration tests
 
 ## Not included as implemented

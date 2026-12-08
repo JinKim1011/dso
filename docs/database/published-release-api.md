@@ -31,6 +31,9 @@ Authorization: Bearer dso_<keyIdentifier>_<secret>
 
 The server verifies project scope and key validity, and returns `404` for an inaccessible release. Remote API URLs require HTTPS. Plain HTTP is allowed only for loopback hosts in development.
 
+Workbench sessions resolve project access from project membership and the
+selected project route.
+
 ## Success response
 
 ```json

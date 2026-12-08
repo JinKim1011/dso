@@ -64,13 +64,12 @@ Create `apps/workbench/.env.local`:
 ```env
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/dso
 DB_POOL_MAX=10
-DSO_WORKBENCH_PROJECT_ID=00000000-0000-4000-8000-000000000102
 DSO_WORKBENCH_ORIGIN=http://localhost:3000
 DSO_RELEASE_SIGNING_KEY_ID=release-key-2026-01
 DSO_RELEASE_SIGNING_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n
 ```
 
-`DSO_WORKBENCH_PROJECT_ID` matches the fixed seed project ID. `DSO_WORKBENCH_ORIGIN` must be an origin without a path.
+`DSO_WORKBENCH_ORIGIN` must be an origin without a path.
 
 The signing private key must be an Ed25519 PKCS#8 PEM value. Represent newlines as `\n` in a one-line environment file. Never commit a real private key.
 
@@ -105,6 +104,10 @@ npm run dev
 ```
 
 Open `http://localhost:3000` and log in with a seeded email and the password supplied to `DSO_SEED_USER_PASSWORD`.
+
+The root route redirects to `/projects`. From that page, create a project or
+select an accessible project, then open its project-scoped token route
+`/projects/:projectId/tokens/color`.
 
 Restart the development server after environment changes.
 

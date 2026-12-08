@@ -13,6 +13,8 @@ The current release flow is:
 ## Implemented use cases
 
 - Authenticate Workbench users with database-backed sessions.
+- Create projects and automatically grant the creator the `admin` role.
+- Select projects from `/projects` and switch them from project-scoped token and settings routes.
 - Stage, save, and publish authorized token changes atomically.
 - Store and serve immutable, signed release snapshots.
 - Download project-scoped releases with expiring, revocable API keys.
@@ -133,4 +135,4 @@ Production signing also requires `DSO_RELEASE_SIGNING_KEY_ID`, `DSO_RELEASE_SIGN
 
 ## Status
 
-DSO is under active development. The core Workbench, publishing, API-key, and CLI flows are implemented and verified in a deployed environment. Production enablement and operational hardening remain in progress.
+DSO is under active development. The core Workbench, project creation and switching, publishing, API-key, and CLI flows are implemented. Production enablement and operational hardening remain in progress.
