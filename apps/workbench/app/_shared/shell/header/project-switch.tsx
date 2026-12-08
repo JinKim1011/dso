@@ -64,7 +64,12 @@ export function ProjectSwitch({ currentProject, projects }: ProjectSwitchProps) 
         referenceElement={createReferenceElement}
         trigger={<span aria-hidden="true" className="block size-px" />}
       />
-      <DropdownMenu label={currentProject.name} rightIcon={CaretSortIcon} items={items} />
+      <DropdownMenu
+        label={currentProject.name}
+        rightIcon={CaretSortIcon}
+        items={items}
+        keepOpen={createOpen}
+      />
     </>
   );
 }
