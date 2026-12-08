@@ -116,6 +116,7 @@ The following items require an explicit project decision. They are not implement
 - Registry: npm public registry
 - Initial version: `0.1.0`
 - License: MIT
+- Trust-key distribution: private operator-controlled approval channel; consumers install public keys locally
 
 These decisions are the minimum package contract established for the first implementation step. The remaining npm publication, Node support, trust-key distribution, authentication, provenance, and operating decisions remain open.
 
@@ -193,6 +194,8 @@ Acceptance criteria:
 - Cache and generated-artifact behavior matches the existing CLI integration tests.
 
 ### 5. Define production trust-key distribution
+
+Implementation status: completed. Trust keys are distributed by an approved operator-controlled channel and installed as a local consumer trust file. The package does not contain trust anchors or private signing keys.
 
 1. Define how consumers receive the public trust file.
 2. Publish the key ID and PEM public key through an operator-controlled channel separate from the release response.
