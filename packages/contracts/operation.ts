@@ -34,6 +34,10 @@ export type CreateProjectResponse = {
   project: Project;
 };
 
+export type ProjectListEntry = Project & {
+  memberCount: number;
+};
+
 export type SessionLookupResponse = {
   user: AuthenticatedUser;
 };
