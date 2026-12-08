@@ -1,5 +1,5 @@
-import { releaseCachePath, requireReleaseId } from "dso-cli/cache/cache-path";
-import { loadReleaseTrustFile } from "dso-cli/config/trust-file";
+import { releaseCachePath, requireReleaseId } from "./cache-path";
+import { loadReleaseTrustFile } from "../config/trust-file";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { parseSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import type { ReleasePublicKey } from "@repo/release-protocol/keys";

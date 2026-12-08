@@ -1,12 +1,12 @@
-import { fetchSignedRelease } from "dso-cli/api/release-client";
-import { releaseCachePath } from "dso-cli/cache/cache-path";
-import { writeVerifiedReleaseCache } from "dso-cli/cache/release-cache";
+import { fetchSignedRelease } from "../api/release-client";
+import { releaseCachePath } from "../cache/cache-path";
+import { writeVerifiedReleaseCache } from "../cache/release-cache";
 import {
   loadCliConfiguration,
   type CliConfiguration,
-} from "dso-cli/config/environment";
-import { loadReleaseTrustFile } from "dso-cli/config/trust-file";
-import { parsePullArguments } from "dso-cli/options/pull-options";
+} from "../config/environment";
+import { loadReleaseTrustFile } from "../config/trust-file";
+import { parsePullArguments } from "../options/pull-options";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { parseSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import type { ReleasePublicKey } from "@repo/release-protocol/keys";

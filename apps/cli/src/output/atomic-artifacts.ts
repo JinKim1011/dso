@@ -1,9 +1,9 @@
-import { acquireOutputLock } from "dso-cli/output/output-lock";
+import { acquireOutputLock } from "./output-lock";
 import {
   resolveOutputRoot,
   resolveOwnedArtifactPath,
-} from "dso-cli/output/output-path";
-import { applyOverwritePolicy } from "dso-cli/output/overwrite-policy";
+} from "./output-path";
+import { applyOverwritePolicy } from "./overwrite-policy";
 import { randomUUID } from "node:crypto";
 import { chmod, lstat, mkdir, open, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";

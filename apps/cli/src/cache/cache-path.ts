@@ -1,4 +1,4 @@
-import { CliUsageError } from "dso-cli/errors";
+import { CliUsageError } from "../errors";
 import { validateUuidField } from "@repo/contracts/validation/operations/common";
 import { join, resolve } from "node:path";
 

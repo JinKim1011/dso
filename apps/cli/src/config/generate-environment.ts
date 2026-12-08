@@ -2,7 +2,7 @@ import {
   defaultCachePath,
   defaultTrustFilePath,
   resolvePath,
-} from "dso-cli/config/path";
+} from "./path";
 
 export type GenerateConfiguration = Readonly<{
   outputPath: string;

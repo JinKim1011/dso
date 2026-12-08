@@ -1,4 +1,4 @@
-import { CliConfigurationError } from "dso-cli/errors";
+import { CliConfigurationError } from "../errors";
 
 function isLoopbackHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/gu, "");
