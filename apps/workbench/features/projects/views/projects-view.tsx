@@ -2,12 +2,12 @@
 
 import { ProjectCreateButton } from "@/features/projects/components/project-create-button";
 import { ProjectList } from "@/features/projects/components/project-list";
-import type { Project } from "@repo/contracts/type";
+import type { ProjectListEntry } from "@repo/contracts/operation";
 import { Text, Toaster } from "@repo/ui";
 import { useRouter } from "next/navigation";
 
 type ProjectsViewProps = {
-  projects: Project[];
+  projects: ProjectListEntry[];
 };
 
 export function ProjectsView({ projects }: ProjectsViewProps) {
