@@ -11,7 +11,7 @@
   "homepage": "https://github.com/JinKim1011/dso/tree/master/apps/cli",
   "type": "module",
   "files": [
-    "dist",
+    "dist/cli.js",
     "README.md"
   ],
   "publishConfig": {
@@ -20,31 +20,22 @@
   "engines": {
     "node": ">=18"
   },
-  "exports": {
-    "./*": {
-      "types": "./src/*.ts",
-      "default": "./dist/*.js"
-    }
-  },
   "bin": {
     "dso": "./dist/cli.js"
   },
   "scripts": {
     "prebuild": "npm run build --workspace @repo/generator && npm run build --workspace @repo/release-protocol",
-    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-package.mjs",
+    "build:types": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit -p tsconfig.json",
     "pretest": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "dependencies": {
-    "@repo/contracts": "*",
-    "@repo/generator": "*",
-    "@repo/release-protocol": "*"
-  },
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
     "typescript": "5.9.2",
     "vitest": "^4.1.4"
   }
