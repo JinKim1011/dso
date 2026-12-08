@@ -24,11 +24,13 @@
     "dso": "./dist/cli.js"
   },
   "scripts": {
-    "prebuild": "npm run build --workspace @repo/generator && npm run build --workspace @repo/release-protocol",
-    "build": "tsc -p tsconfig.build.json && node scripts/build-package.mjs",
+    "build": "npm run check-types && npm run build:package",
+    "build:package": "node scripts/build-package.mjs",
     "build:types": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit -p tsconfig.json",
-    "pretest": "npm run build",
+    "pack:check": "node scripts/check-package.mjs",
+    "prepack": "npm run build:package && npm run pack:check",
+    "pretest": "npm run build:package",
     "test": "vitest run",
     "test:watch": "vitest"
   },
