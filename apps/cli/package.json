@@ -1,6 +1,6 @@
 {
   "name": "@jin_kim/dso-cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Download, verify, and generate design tokens from published DSO releases",
   "license": "MIT",
   "repository": {
