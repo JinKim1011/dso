@@ -41,6 +41,10 @@ Document but do not build:
 - The CLI communicates with the API only. It never connects directly to PostgreSQL.
 - Published releases are signed with Ed25519 and verified by the CLI before generation.
 - Release public keys are distributed through a local CLI trust file, not accepted from the release response. The trust file may contain multiple key IDs during signing-key rotation. Signature failure always stops the workflow.
+- Consumer CLI packages are distributed from npm as standalone executables with provenance.
+- npm publication uses GitHub Trusted Publishing instead of long-lived repository npm secrets.
+- Package release tags must match the package version and must pass tests, tarball validation, and installed-package smoke tests.
+- The published package contains no signing private keys or public trust anchors; public trust is installed by the operator and consumer separately.
 - PostgreSQL is private; only the web/API service is exposed.
 - The first version generation is limited to `tokens.json` and `tokens.css`. Components and document templates remain part of the stored and downloaded snapshot for compatibility, but doesn't render Markdown from them.
 - Generation is all-or-nothing for its two owned artifacts. Existing output is preserved unless the user confirms an interactive prompt or passes `--force`. Non-interactive conflicts fail with `--force` guidance. Unrelated files are preserved.
@@ -195,6 +199,7 @@ Delivered:
 
 - Workbench data comes from PostgreSQL through authenticated, project-scoped loading. The legacy manifest is no longer read or written.
 - Staged token/reference saving and release publication are one atomic operation (`POST /api/releases/publish`): session, CSRF policy, publisher role, project lock, final-state validation, and audit events in one transaction. There is no standalone save endpoint.
+- Publish requests use an idempotency request ID, payload hash, and atomically stored replay response.
 - Login, logout, and session routes use the configured session cookie and map sessions to the application authorization context. Pages redirect unauthenticated users; APIs return `401`.
 - Roles: editor reads project resources and edits client-side drafts; publisher adds saving and publishing; admin adds API-key management (service level). Cross-project access is rejected by membership checks.
 - The [CSRF policy](./threat-model.md#csrf-policy) applies to login, logout, and publishing. Security headers are set and the CSP is report-only.
@@ -204,11 +209,8 @@ Delivered:
 
 Deferred:
 
-- Production enablement: login, logout, and publishing work only in development.
-- W6: rate limiting, CSP enforcement, and CSP violation reporting.
-- W5 Day 3: token generation and the `dso generate` command. Published-release reads, API-key create/revoke routes, release signing, `dso pull`, trust-file verification, and atomic verified caching are implemented.
-- After W5: workbench persistence for token-type hierarchy, components, and templates, including React Flow updates.
-- Request-ID duplicate-publish protection (see below).
+- Remaining W6 deployment evidence: CSP enforcement, CSP violation reporting, and provider monitoring.
+- Workbench persistence for components, templates, and token-type hierarchy is not part of the current W5 generator scope.
 - Editor-only saving without publishing.
 
 #### Known issue: Lost publication responses
@@ -296,7 +298,7 @@ The documented failure policy is verified:
 - Component Markdown generation and template placeholder rendering.
 - Workbench editing for components, templates, or token-type hierarchy.
 - Automatic component-token discovery or source-code scanning.
-- API-key management UI, managed signing-key infrastructure, HSMs, or automatic key rotation. Operators distribute public trust files and keep private signing keys in deployment configuration.
+- Managed signing-key infrastructure, HSMs, or automatic key rotation. Operators distribute public trust files and keep private signing keys in deployment configuration.
 - Rate limiting, CSP enforcement, production enablement, and final deployment evidence; these remain W6 work.
 
 ### W6: Performance, deployment security, documentation, and final verification
@@ -308,6 +310,8 @@ This week completes evidence, hardening, and the clean end-to-end run.
 - Run `EXPLAIN ANALYZE` on representative release, token-type, token-reference, reverse-reference, hierarchy, and complete-release queries.
 - Document connection pooling, caching, read replicas, API statelessness, larger releases, migration management, scaling limits, and raw SQL versus ORM/data-mapper choices.
 - Document HTTPS, private PostgreSQL networking, separate migration/runtime credentials, least privilege, request/rate limits, dependency scanning, secret scanning, log redaction, key rotation, backups, and incident limits.
+- Verify npm package publication with GitHub Trusted Publishing and provenance.
+- Document public signing-key distribution and overlap behavior for consumer trust files.
 - Complete the authentication, authorization, input-validation, TLS, signing, key-management, web-threat, and secure-SDLC evidence.
 - Complete setup, CLI, use-case, threat-model, and implemented/open/excluded risk documentation.
 - Run from an empty database: migrations, seed, login, editing, publishing, API-key creation, CLI pull, signature verification, token generation, output inspection, tests, typecheck, lint, security scans, and smoke checks.
