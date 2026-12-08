@@ -30,6 +30,24 @@ afterEach(async () => {
 });
 
 describe("release trust file", () => {
+  it("accepts the old and new key IDs during signing-key rotation", async () => {
+    const oldKeyId = "release-key-2026-01";
+    const newKeyId = "release-key-2026-07";
+    const path = await trustFile(
+      JSON.stringify({
+        keys: {
+          [oldKeyId]: publicPem(),
+          [newKeyId]: publicPem(),
+        },
+      }),
+    );
+
+    const trusted = await loadReleaseTrustFile(path);
+
+    expect(trusted.has(oldKeyId)).toBe(true);
+    expect(trusted.has(newKeyId)).toBe(true);
+  });
+
   it("loads multiple Ed25519 key IDs", async () => {
     const path = await trustFile(
       JSON.stringify({
