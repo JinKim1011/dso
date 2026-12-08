@@ -10,7 +10,7 @@ Find relevant reads in:
 
 ## Production Deployment Observations
 
-Production URL: `https://design-system-semantic-origin.com`
+Production URL: `https://www.design-system-semantic-origin.com`
 
 The deployed Workbench returned:
 
