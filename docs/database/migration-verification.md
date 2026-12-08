@@ -10,8 +10,8 @@ Find relevant reads in:
 
 ## Latest verification
 
-- Updated: `2026-12-01`
-- Database: `dso_test`
+- Updated: `2026-12-08`
+- Database: `dso_index_check`
 - Starting state: empty database
 - PostgreSQL: `16.15`
 - PostgreSQL client: `18.6`
@@ -19,9 +19,8 @@ Find relevant reads in:
 - Status: passed
 
 Migrations `001_create_base_schema.sql` through
-`010_add_api_key_name.sql` applied successfully to the empty database.
-
-Migration `011_add_project_audit_scope.sql` adds the `project.created`audit scope.
+`011_add_project_audit_scope.sql` applied successfully to the empty database.
+Migration `011_add_project_audit_scope.sql` adds the `project.created` audit scope.
 
 ## Verified result
 
@@ -53,12 +52,43 @@ npm --workspace @repo/db test
 Apply pending migrations without reseeding:
 
 ```bash
-DIRECT_DATABASE_URL=postgres://postgres:postgres@localhost:5432/dso \
+docker exec dso-postgres dropdb -U postgres --if-exists dso_index_check
+docker exec dso-postgres createdb -U postgres dso_index_check
+
+DIRECT_DATABASE_URL=postgres://postgres:postgres@localhost:5432/dso_index_check \
+DB_POOL_MAX=10 \
 npm run db:migrate
 ```
 
 `DIRECT_DATABASE_URL` must use a direct migration connection. The Workbench
 runtime must continue to use its pooled `DATABASE_URL`.
+
+Verify the complete public-schema index set after migration:
+
+```sql
+SELECT
+  count(*)
+FROM
+  pg_indexes
+WHERE
+  schemaname = 'public';
+
+SELECT
+  tablename,
+  indexname,
+  indexdef
+FROM
+  pg_indexes
+WHERE
+  schemaname = 'public'
+ORDER BY
+  tablename,
+  indexname;
+```
+
+The verification returned 37 indexes, including primary-key and unique
+constraint indexes. The [ER model](./er-model.md#indexes) documents the
+table, columns or expression, kind, and purpose of each index.
 
 ## Publish idempotency verification
 
