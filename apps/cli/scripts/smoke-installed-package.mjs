@@ -39,7 +39,8 @@ try {
     ["pack", "--ignore-scripts", "--pack-destination", root, "--json"],
     { cwd: cliRoot },
   );
-  const [packed] = JSON.parse(packResult.stdout);
+  const parsedPack = JSON.parse(packResult.stdout);
+  const packed = Array.isArray(parsedPack) ? parsedPack[0] : parsedPack;
   const tarballPath = join(root, packed.filename);
   const consumerRoot = join(root, "consumer");
   await mkdir(consumerRoot);
