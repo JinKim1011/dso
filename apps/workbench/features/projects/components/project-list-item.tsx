@@ -10,7 +10,7 @@ export interface ProjectListItemProps extends Omit<
 > {
   id: string;
   text?: string;
-  subText?: string;
+  memberCount: number;
   onSelect?: () => void;
   onClick?: ButtonHTMLAttributes<HTMLButtonElement>["onClick"];
   onKeyDown?: ButtonHTMLAttributes<HTMLButtonElement>["onKeyDown"];
@@ -33,7 +33,7 @@ const nameClasses = [
 export const ProjectListItem = ({
   id,
   text,
-  subText,
+  memberCount,
   onSelect,
   onClick,
   onKeyDown,
@@ -71,7 +71,7 @@ export const ProjectListItem = ({
           <div className="text-content-primary/20 flex w-fit items-center gap-0.5">
             <PersonIcon className="size-3 shrink-0" />
             <Text variant="meta-xs" as="span">
-              {subText}
+              {memberCount}
             </Text>
           </div>
           <ChevronRightIcon className="size-3 shrink-0" />
