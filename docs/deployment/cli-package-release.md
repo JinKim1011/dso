@@ -242,7 +242,7 @@ The existing CI workflow currently runs type checks only. CLI tests, package bui
 
 ### 7. Publish and smoke-test the package
 
-Publication status: `@jin_kim/dso-cli@0.1.0` is publicly available and verified. The next release is `0.1.1`, pending a `cli-v0.1.1` tag and GitHub Trusted Publishing verification. Production `dso pull` remains a separate smoke test requiring an authorized API key and the distributed public trust file.
+Publication status: verified. GitHub Actions run [48071999408](https://github.com/JinKim1011/dso/actions/runs/48071999408) published `@jin_kim/dso-cli@0.1.1` through Trusted Publishing with provenance. npm registry verification confirms `latest` is `0.1.1`, and a clean environment installed exact `0.1.1` and returned `dso --version` = `0.1.1`. Production `dso pull` remains a separate smoke test requiring an authorized API key and the distributed public trust file.
 
 1. Publish the initial approved version from the release workflow.
 2. Install the exact published version in a clean environment.
