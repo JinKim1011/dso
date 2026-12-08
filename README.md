@@ -1,6 +1,6 @@
-# Design System Oracle (DSO)
+# Design-system Semantic Origin (DSO)
 
-DSO is a database-backed workbench for authoring and publishing design-system resources. It stores token contracts, component registrations, token relationships, and Markdown templates in PostgreSQL.
+DSO is the signed source of design-system meaning: tokens, components, and their intent, published as verifiable releases and rendered as agent-first documentation.
 
 The current release flow is:
 
