@@ -113,7 +113,7 @@ describe("dso CLI", () => {
         await symlink(builtCli, binPath);
         const result = await execFileAsync(process.execPath, [binPath, "--version"]);
 
-        expect(result.stdout).toBe("0.1.0\n");
+        expect(result.stdout).toBe("0.1.1\n");
         expect(result.stderr).toBe("");
       } finally {
         await rm(directory, { recursive: true, force: true });
