@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const cliRoot = resolve(scriptDirectory, "..");
 const repositoryRoot = resolve(cliRoot, "../..");
+const packageJson = JSON.parse(
+  await readFile(resolve(cliRoot, "package.json"), "utf8"),
+);
 const releaseId = "00000000-0000-4000-8000-000000000020";
 const projectId = "00000000-0000-4000-8000-000000000010";
 const keyId = "release-key-installed-smoke";
@@ -57,8 +60,8 @@ try {
   }
 
   const version = run(dsoPath, ["--version"], { cwd: consumerRoot });
-  if (version.stdout.trim() !== "0.1.0") {
-    throw new Error(`Expected version 0.1.0, received ${version.stdout.trim()}.`);
+  if (version.stdout.trim() !== packageJson.version) {
+    throw new Error(`Expected version ${packageJson.version}, received ${version.stdout.trim()}.`);
   }
 
   const unknown = spawnSync(dsoPath, ["unknown"], {
@@ -161,7 +164,7 @@ try {
   }
 
   process.stdout.write(
-    `Installed package smoke passed: help, version 0.1.0, generate, tokens.json, and tokens.css.\n`,
+    `Installed package smoke passed: help, version ${packageJson.version}, generate, tokens.json, and tokens.css.\n`,
   );
 } finally {
   await rm(root, { recursive: true, force: true });
