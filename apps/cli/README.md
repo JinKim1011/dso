@@ -2,13 +2,19 @@
 
 The CLI downloads and verifies signed published releases, then generates verified token artifacts from local cache.
 
-## Build
+## Install
 
 ```bash
-npm run build --workspace @repo/cli
+npm install --save-dev dso-cli
 ```
 
-The executable is `apps/cli/dist/cli.js`.
+The executable is `dso`.
+
+Repository contributors can build from source:
+
+```bash
+npm run build --workspace dso-cli
+```
 
 ## Configuration
 
