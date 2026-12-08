@@ -1,4 +1,4 @@
-import { formatApiBaseUrl, parseApiUrl } from "dso-cli/config/api-url";
+import { formatApiBaseUrl, parseApiUrl } from "@repo/cli/config/api-url";
 import { describe, expect, it } from "vitest";
 
 describe("API URL policy", () => {

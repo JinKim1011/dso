@@ -1,4 +1,4 @@
-import { runPull } from "dso-cli/commands/pull";
+import { runPull } from "@repo/cli/commands/pull";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { createSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import { generateKeyPairSync } from "node:crypto";

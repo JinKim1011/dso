@@ -1,5 +1,5 @@
-import { runCli } from "dso-cli/cli";
-import { CliUsageError } from "dso-cli/errors";
+import { runCli } from "@repo/cli/cli";
+import { CliUsageError } from "@repo/cli/errors";
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -113,7 +113,7 @@ describe("dso CLI", () => {
         await symlink(builtCli, binPath);
         const result = await execFileAsync(process.execPath, [binPath, "--version"]);
 
-        expect(result.stdout).toBe("0.0.0\n");
+        expect(result.stdout).toBe("0.1.0\n");
         expect(result.stderr).toBe("");
       } finally {
         await rm(directory, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import { parseGenerateArguments } from "dso-cli/options/generate-options";
+import { parseGenerateArguments } from "@repo/cli/options/generate-options";
 import { describe, expect, it } from "vitest";
 
 const releaseId = "00000000-0000-4000-8000-000000000001";

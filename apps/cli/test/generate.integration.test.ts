@@ -1,11 +1,11 @@
-import { releaseCachePath } from "dso-cli/cache/cache-path";
-import { readVerifiedReleaseCache } from "dso-cli/cache/read-release-cache";
-import { writeVerifiedReleaseCache } from "dso-cli/cache/release-cache";
-import { runGenerate, type GenerateDependencies } from "dso-cli/commands/generate";
+import { releaseCachePath } from "@repo/cli/cache/cache-path";
+import { readVerifiedReleaseCache } from "@repo/cli/cache/read-release-cache";
+import { writeVerifiedReleaseCache } from "@repo/cli/cache/release-cache";
+import { runGenerate, type GenerateDependencies } from "@repo/cli/commands/generate";
 import {
   installGeneratedArtifacts,
   type AtomicArtifactDependencies,
-} from "dso-cli/output/atomic-artifacts";
+} from "@repo/cli/output/atomic-artifacts";
 import { generateKeyPairSync } from "node:crypto";
 import {
   mkdir,

@@ -1,4 +1,4 @@
-import { loadReleaseTrustFile } from "dso-cli/config/trust-file";
+import { loadReleaseTrustFile } from "@repo/cli/config/trust-file";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
