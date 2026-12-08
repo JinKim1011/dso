@@ -3,7 +3,7 @@ import { createTokenDisplayResolver } from "@/features/tokens/model/display/toke
 import {
   StagedContextProvider,
   useStagedContext,
-} from "@/features/tokens/state/staged-context";
+} from "@/features/tokens/state/staged-state";
 import { persistDraftModel } from "@/features/tokens/adapters/storage/staged-draft-storage";
 import { findRowById } from "@/features/tokens/model/staged/draft/staged-graph-model";
 import { validSeed } from "@repo/seed-data/valid-seed";
@@ -85,11 +85,11 @@ describe("staged draft reload", () => {
     });
 
     expect(findRowById(current.result.current.draftModel, primitiveId)).toMatchObject({
-      name: "new token",
+      name: "new-token",
       value: { kind: "single", value: "" },
     });
     expect(findRowById(current.result.current.draftModel, semanticId)).toMatchObject({
-      name: "new token",
+      name: "new-token",
       value: { kind: "modes" },
     });
     expect(current.result.current.changedRows).toEqual(
@@ -126,9 +126,7 @@ describe("staged draft reload", () => {
     { name: "deleteToken", action: "deleteToken" as const },
     { name: "discardRow", action: "discardRow" as const },
   ])("clears incoming references when $name removes a draft-only token", ({ action }) => {
-    const primitiveType = baseModel.tokenTypes.find(
-      (type) => type.kind === "primitive",
-    )!;
+    const primitiveType = baseModel.tokenTypes.find((type) => type.kind === "primitive")!;
     const semanticType = baseModel.tokenTypes.find(
       (type) =>
         type.kind === "semantic" &&

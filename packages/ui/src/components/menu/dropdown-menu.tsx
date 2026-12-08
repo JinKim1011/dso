@@ -24,6 +24,7 @@ type DropdownMenuProps = {
   items: MenuItem[];
   placement?: Placement;
   rightIcon?: IconComponent;
+  keepOpen?: boolean;
 };
 
 export function DropdownMenu({
@@ -31,11 +32,18 @@ export function DropdownMenu({
   items,
   placement = "bottom-start",
   rightIcon,
+  keepOpen = false,
 }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (keepOpen && !nextOpen) return;
+
+    setOpen(nextOpen);
+  };
 
   const disabledIndices = items.flatMap((item, index) =>
     item.type === "info" || item.disabled ? [index] : [],
@@ -47,15 +55,15 @@ export function DropdownMenu({
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: handleOpenChange,
     placement,
     strategy: "fixed",
     middleware: [offset(4), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
 
-  const click = useClick(context);
-  const dismiss = useDismiss(context);
+  const click = useClick(context, { enabled: !keepOpen });
+  const dismiss = useDismiss(context, { enabled: !keepOpen });
   const role = useRole(context, { role: "menu" });
   const navigation = useListNavigation(context, {
     listRef: itemRefs,
@@ -111,10 +119,10 @@ export function DropdownMenu({
                       : -1
                   }
                   {...getItemProps({
-                    onClick: () => {
+                    onClick: (event) => {
                       if (item.type !== "action") return;
-                      item.onSelect();
-                      if (item.closeOnSelect !== false) setOpen(false);
+                      item.onSelect(event.currentTarget);
+                      if (item.closeOnSelect !== false && !keepOpen) setOpen(false);
                     },
                   })}
                 />

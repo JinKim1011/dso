@@ -1,5 +1,5 @@
 import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
-import { StagedContextProvider } from "@/features/tokens/state/staged-context";
+import { StagedContextProvider } from "@/features/tokens/state/staged-state";
 import type { Token, TokenReference } from "@repo/contracts/type";
 import { validSeed } from "@repo/seed-data/valid-seed";
 import { createElement, type ReactNode } from "react";

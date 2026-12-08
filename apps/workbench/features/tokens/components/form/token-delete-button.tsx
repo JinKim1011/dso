@@ -1,7 +1,7 @@
 "use client";
 
 import { TokenDeletePopover } from "@/features/tokens/components/form/token-delete-popover";
-import { useStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Toaster, Tooltip } from "@repo/ui";

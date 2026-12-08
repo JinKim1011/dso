@@ -1,6 +1,7 @@
 import type {
   Component,
   DocumentTemplate,
+  Project,
   Release,
   Token,
   TokenReference,
@@ -23,6 +24,18 @@ export type AuthenticatedUser = {
 export type LoginResponse = {
   user: AuthenticatedUser;
   expiresAt: string;
+};
+
+export type CreateProjectRequest = {
+  name: string;
+};
+
+export type CreateProjectResponse = {
+  project: Project;
+};
+
+export type ProjectListEntry = Project & {
+  memberCount: number;
 };
 
 export type SessionLookupResponse = {

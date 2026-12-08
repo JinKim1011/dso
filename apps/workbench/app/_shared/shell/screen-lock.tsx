@@ -1,6 +1,6 @@
 "use client";
 
-import { useStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { TerminalLoading, Text } from "@repo/ui";
 import type { ReactNode } from "react";
 

@@ -74,6 +74,7 @@ describe("rate limiting", () => {
   it("defines the approved endpoint policies", () => {
     expect(RATE_LIMIT_POLICIES).toEqual({
       login: { limit: 10, window: "5 m" },
+      "project-create": { limit: 10, window: "1 h" },
       publish: { limit: 10, window: "10 m" },
       "api-key-create": { limit: 5, window: "1 h" },
       "api-key-revoke": { limit: 20, window: "10 m" },

@@ -16,9 +16,10 @@ const themeOptions = [
 type FooterProps = {
   email: string;
   projectRole: ProjectMemberRole;
+  projectId: string;
 };
 
-export function Footer({ email, projectRole }: FooterProps) {
+export function Footer({ email, projectRole, projectId }: FooterProps) {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -37,7 +38,11 @@ export function Footer({ email, projectRole }: FooterProps) {
       <Toaster />
       <div className="px-mini py-mini text-content-primary flex h-10 w-full items-center justify-between">
         <div className="-ml-mini">
-          <AccountMenu email={email} projectRole={projectRole} />
+          <AccountMenu
+            email={email}
+            projectRole={projectRole}
+            projectId={projectId}
+          />
         </div>
 
         {mounted ? (

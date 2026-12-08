@@ -1,6 +1,5 @@
 import { Footer } from "@/_shared/shell/footer/footer";
 import { Header } from "@/_shared/shell/header/header";
-import { ScreenLock } from "@/_shared/shell/screen-lock";
 import type { ReactNode } from "react";
 import type { ProjectMemberRole } from "@repo/contracts/validation/enum";
 import { Suspense } from "react";
@@ -25,16 +24,14 @@ export function WorkbenchShell({
   projects,
 }: WorkbenchShellProps) {
   return (
-    <ScreenLock>
-      <div className="flex h-screen flex-col">
-        <Suspense fallback={<HeaderFallback />}>
-          <Header currentProject={currentProject} projects={projects} />
-        </Suspense>
+    <div className="flex h-screen flex-col">
+      <Suspense fallback={<HeaderFallback />}>
+        <Header currentProject={currentProject} projects={projects} />
+      </Suspense>
 
-        <main className="mx-mini flex-1 overflow-hidden">{children}</main>
+      <main className="mx-mini flex-1 overflow-hidden">{children}</main>
 
-        <Footer email={email} projectRole={projectRole} />
-      </div>
-    </ScreenLock>
+      <Footer email={email} projectRole={projectRole} projectId={currentProject.id} />
+    </div>
   );
 }

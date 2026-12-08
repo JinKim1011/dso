@@ -124,6 +124,9 @@ describe("loadWorkbenchProject database pipeline", () => {
     expect(viewModel.categories.map(({ category }) => category)).toEqual([
       "color",
       "typography",
+      "spacing",
+      "radius",
+      "shadow",
       "motion",
     ]);
 
@@ -137,8 +140,8 @@ describe("loadWorkbenchProject database pipeline", () => {
       },
       preview: {
         kind: "modes",
-        light: "oklch(98.5% 0 0)",
-        dark: "oklch(14.5% 0 0)",
+        light: "oklch(14.5% 0 0)",
+        dark: "oklch(98.5% 0 0)",
       },
     });
 

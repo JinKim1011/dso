@@ -4,7 +4,12 @@ import { Redis } from "@upstash/redis";
 import { createHash } from "node:crypto";
 
 export type RateLimitPolicyName =
-  "login" | "publish" | "api-key-create" | "api-key-revoke" | "release-download";
+  | "login"
+  | "publish"
+  | "api-key-create"
+  | "api-key-revoke"
+  | "release-download"
+  | "project-create";
 
 type RateLimitPolicy = Readonly<{
   limit: number;
@@ -36,6 +41,7 @@ export const RATE_LIMIT_POLICIES: Readonly<Record<RateLimitPolicyName, RateLimit
     "api-key-create": { limit: 5, window: "1 h" },
     "api-key-revoke": { limit: 20, window: "10 m" },
     "release-download": { limit: 120, window: "1 m" },
+    "project-create": { limit: 10, window: "1 h" },
   };
 
 export function createRateLimitIdentifier(parts: readonly string[]): string {

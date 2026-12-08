@@ -1,6 +1,6 @@
 "use client";
 
-import { useStagedContext } from "@/features/tokens/state/staged-context";
+import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { ChevronLeftIcon } from "@radix-ui/react-icons";
 import { Button, Tooltip } from "@repo/ui";
 

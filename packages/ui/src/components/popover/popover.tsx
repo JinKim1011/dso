@@ -14,6 +14,7 @@ import {
   useRole,
   type Placement,
 } from "@floating-ui/react";
+import { cn } from "@repo/ui/lib/utils";
 import type { ReactNode } from "react";
 
 type PopoverProps = {
@@ -26,6 +27,7 @@ type PopoverProps = {
   modal?: boolean;
   dismissible?: boolean;
   contentClassName?: string;
+  referenceElement?: HTMLElement | null;
 };
 
 export function Popover({
@@ -38,6 +40,7 @@ export function Popover({
   modal = false,
   dismissible = true,
   contentClassName = "",
+  referenceElement = null,
 }: PopoverProps) {
   const { refs, floatingStyles, context } = useFloating({
     open,
@@ -46,6 +49,7 @@ export function Popover({
     strategy: "fixed",
     middleware: [floatingOffset(sideOffset), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
+    elements: referenceElement ? { reference: referenceElement } : undefined,
   });
 
   const click = useClick(context);
@@ -61,7 +65,7 @@ export function Popover({
   return (
     <>
       <span
-        ref={refs.setReference}
+        ref={referenceElement ? undefined : refs.setReference}
         {...getReferenceProps()}
         className="inline-flex w-fit"
       >
@@ -74,10 +78,10 @@ export function Popover({
               ref={refs.setFloating}
               style={floatingStyles}
               {...getFloatingProps()}
-              className={[
-                "rounded-mini shadow-overlay-menu bg-surface-primary z-50",
+              className={cn(
                 contentClassName,
-              ].join(" ")}
+                "rounded-mini shadow-overlay-menu bg-surface-primary z-50",
+              )}
             >
               {children}
             </div>
