@@ -34,13 +34,13 @@ jobs:
         run: npm run cli-release:verify-tag
 
       - name: Run CLI tests
-        run: npm run test --workspace dso-cli
+        run: npm run test --workspace @jin_kim/dso-cli
 
       - name: Validate package tarball
-        run: npm run pack:check --workspace dso-cli
+        run: npm run pack:check --workspace @jin_kim/dso-cli
 
       - name: Smoke test installed package
-        run: npm run smoke:installed --workspace dso-cli
+        run: npm run smoke:installed --workspace @jin_kim/dso-cli
 
       - name: Publish package with provenance
-        run: npm publish --workspace dso-cli --access public --provenance
+        run: npm publish --workspace @jin_kim/dso-cli --access public --provenance
