@@ -29,7 +29,7 @@
     "build:types": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit -p tsconfig.json",
     "pack:check": "node scripts/check-package.mjs",
-    "smoke:installed": "npm run build --workspace @repo/release-protocol && npm run build:package && node scripts/smoke-installed-package.mjs",
+    "smoke:installed": "npm run build:package && node scripts/smoke-installed-package.mjs",
     "prepack": "npm run build:package && npm run pack:check",
     "pretest": "npm run build:package",
     "test": "vitest run",
