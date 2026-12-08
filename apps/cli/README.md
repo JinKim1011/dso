@@ -41,6 +41,45 @@ The trust file is a local JSON object:
 - The response never supplies the public key used for trust.
 - During signing-key rotation, keep both the old and new key IDs in the file until all relevant cached and published releases can be reverified.
 
+## Production trust-key distribution
+
+Production signing public keys are distributed separately from the npm package and the signed release envelope:
+
+1. The release signing operator generates a key pair with `npm run signing:generate -- <release-key-id>`.
+2. The operator stores the private key only in the Workbench Production signing environment.
+3. The operator validates the public-key trust JSON before distribution.
+4. The approved operator-controlled channel distributes the trust JSON containing only public Ed25519 keys.
+5. The consumer writes that trust JSON to a local file and configures `DSO_RELEASE_TRUST_FILE` or `--trust-file`.
+
+Example trust file:
+
+```json
+{
+  "keys": {
+    "release-key-2026-01": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
+  }
+}
+```
+
+Validate a distributed trust file before installation:
+
+```bash
+npm run signing:verify-trust -- ./trust.json
+```
+
+The CLI package must not bundle private signing keys or package public trust as an implicit trust anchor. A public-key update is a consumer configuration event, not a signed-release response field.
+
+### Signing-key rotation
+
+1. Generate the new key pair and obtain a new key ID.
+2. Publish the new public key through the approved operator-controlled channel.
+3. Change Workbench Production signing configuration to the new key ID and private key.
+4. Keep the old and new public keys in each consumer trust file during the overlap period.
+5. Continue verifying all existing cached releases signed by the old key until that cache window closes.
+6. Remove the old public key only after the operator defines the cutoff and confirms no in-scope cached or published releases require it.
+
+Do not remove the old key merely because the Workbench has switched to the new key. Removing it early can make previously downloaded caches unverifiable offline.
+
 ## Pull
 
 ```bash
