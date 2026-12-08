@@ -14,6 +14,8 @@ This model covers the browser-to-Workbench path, PostgreSQL access, published-re
 - Project creators: create projects and receive `admin` membership.
 - Database administrators: hold infrastructure-level access.
 - CLI users: download authorized published releases.
+- Package maintainers: publish and maintain the npm CLI package.
+- npm or CI automation operators: manage Trusted Publishing and package provenance.
 - Attackers: attempt credential theft, unauthorized access, data modification, or unsafe local writes.
 
 ## Assets
@@ -25,6 +27,8 @@ This model covers the browser-to-Workbench path, PostgreSQL access, published-re
 - Release snapshots and signatures
 - Private signing keys and independent CLI trust keys
 - Generated local files and consumer repository content
+- Published npm package artifacts and package provenance
+- npm trusted-publisher identity and package maintainer identity
 
 DSO owns validation, signature verification, deterministic generation, and safe writes to its generated artifacts. The consumer owns repository access control, review, backup, and operational handling.
 
@@ -37,6 +41,7 @@ DSO owns validation, signature verification, deterministic generation, and safe 
 | Release download         | PostgreSQL -> API -> CLI       | Data completeness, project scope, signature integrity           |
 | Local generation         | CLI -> consumer repository     | Path traversal, overwrite, partial replacement, shell execution |
 | Credential configuration | Operator -> process -> runtime | Secret leakage, invalid trust configuration, key lifecycle      |
+| npm package distribution | npm registry -> consumer       | Package tampering, provenance, maintainer compromise, stale trust |
 
 Data received across any boundary is untrusted until it has passed the relevant validation and authorization checks.
 
@@ -199,9 +204,38 @@ Required failure behavior:
 
 Component document paths remain persisted release data, but component Markdown generation is outside the current generation boundary.
 
+### npm registry -> Consumer repository
+
+```text
+GitHub release tag
+  -> GitHub Actions
+  -> npm Trusted Publishing
+  -> signed package provenance
+  -> @jin_kim/dso-cli
+  -> consumer repository
+```
+
+Main threats:
+
+- Compromised package maintainer or CI identity
+- Modified or unexpected package contents
+- npm provenance or release-tag mismatch
+- Private signing material accidentally included in the package
+- Package installation substituting an unintended package or version
+- Missing or stale public trust configuration in the consumer
+
+Required failure behavior:
+
+- Publish only from an approved `cli-v<package-version>` tag.
+- Require package verification, tarball inspection, tests, and provenance before release.
+- Keep npm package contents limited to the executable bundle and README.
+- Never include private signing keys or repository-owned package import paths.
+- Let consumers explicitly pin and review the package version.
+- Distribute signing public keys independently of npm package contents and signed release responses.
+
 ## Secret handling
 
-Passwords, API-key secrets, database credentials, session identifiers, authorization headers, and private signing keys must not appear in source control, API responses, generated files, or routine logs.
+Passwords, API-key secrets, database credentials, session identifiers, authorization headers, npm automation credentials, and private signing keys must not appear in source control, API responses, generated files, package artifacts, or routine logs.
 
 ## Verification status
 
@@ -212,12 +246,15 @@ Verified in code or tests:
 - Atomic publish idempotency with request hashing, replayed responses, and conflict detection
 - Ed25519 signing, independent CLI trust verification, signed cache reads, and deterministic generation
 - Browser CSRF, session, SQL injection, cross-project access, API-key, and secret-redaction protections
+- Package 0.1.1 tarball and installed-package smoke coverage
+- GitHub Actions tag/version verification and npm provenance publication
 
 Verified through the controlled smoke test:
 
 - A published release and API key were created
 - `dso pull` verified the signed release and created a local cache
 - `dso generate` created `tokens.json` and `tokens.css`
+- `@jin_kim/dso-cli@0.1.1` passed tarball, provenance, and clean-installed executable verification
 
 Remaining implementation or deployment evidence:
 
