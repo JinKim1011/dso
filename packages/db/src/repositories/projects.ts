@@ -1,3 +1,4 @@
+import type { ProjectListEntry } from "@repo/contracts/operation";
 import type { Project } from "@repo/contracts/type";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
 
@@ -8,6 +9,10 @@ type ProjectRow = QueryResultRow & {
   name: string;
   slug: string;
   created_at: Date;
+};
+
+type ProjectListRow = ProjectRow & {
+  member_count: string;
 };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,6 +113,36 @@ export async function listProjectsByUserId(
     [userId],
   );
   return result.rows.map(mapProjectRow);
+}
+
+export async function listProjectEntriesByUserId(
+  database: Queryable,
+  userId: string,
+): Promise<ProjectListEntry[]> {
+  const result = await database.query<ProjectListRow>(
+    `
+      SELECT
+        p.id,
+        p.name,
+        p.slug,
+        p.created_at,
+        COUNT(pm.user_id)::text AS member_count
+      FROM projects p
+      JOIN project_members membership
+        ON membership.project_id = p.id
+        AND membership.user_id = $1
+      LEFT JOIN project_members pm
+        ON pm.project_id = p.id
+      GROUP BY p.id, p.name, p.slug, p.created_at
+      ORDER BY p.name, p.id
+    `,
+    [userId],
+  );
+
+  return result.rows.map((row) => ({
+    ...mapProjectRow(row),
+    memberCount: Number(row.member_count),
+  }));
 }
 
 export async function lockProjectForUpdate(
