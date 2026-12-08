@@ -11,6 +11,11 @@ export type CliIo = {
   stderr: Pick<NodeJS.WriteStream, "write">;
 };
 
+declare const DSO_CLI_VERSION: string;
+
+const CLI_VERSION =
+  typeof DSO_CLI_VERSION === "undefined" ? "0.0.0" : DSO_CLI_VERSION;
+
 type CliDependencies = {
   runPull: (args: readonly string[]) => Promise<string>;
   runGenerate: (args: readonly string[]) => Promise<string>;
@@ -55,7 +60,7 @@ export async function runCli(
   }
 
   if (command === "--version" || command === "-v") {
-    io.stdout.write("0.0.0\n");
+    io.stdout.write(`${CLI_VERSION}\n`);
     return 0;
   }
 
