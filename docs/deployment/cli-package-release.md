@@ -141,6 +141,8 @@ Acceptance criteria:
 
 ### 2. Add a standalone package build
 
+Implementation status: completed. The CLI now has an esbuild package entrypoint and passed an installed-tarball smoke test outside the repository. Publishing and CI publication remain separate steps.
+
 1. Add an executable bundler appropriate for the repository's Node toolchain.
 2. Bundle `src/cli.ts` and repository-owned runtime code into `dist/cli.js`.
 3. Mark Node built-ins and platform behavior correctly.
