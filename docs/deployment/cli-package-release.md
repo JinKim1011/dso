@@ -18,7 +18,7 @@ The intended production flow is:
 
 ```text
 Consumer repository
-  -> npm install dso-cli
+  -> npm install @jin_kim/dso-cli
   -> dso pull --release <release-id>
   -> Workbench authenticated signed-release API
   -> verify signed envelope and cache release locally
@@ -94,7 +94,7 @@ The following items require an explicit project decision. They are not implement
 
 | Decision | Options | Recommended initial policy |
 | --- | --- | --- |
-| Package name | Unscoped `dso`, unscoped `dso-cli`, scoped organization package | Reserve and publish under an organization-controlled npm scope; use a package name such as `@<org>/dso-cli` only after npm owner and scope are confirmed |
+| Package name | Unscoped `dso`, unscoped `dso-cli`, scoped organization package | Published with the account-owned scope `@jin_kim/dso-cli` after npm rejected `dso-cli` as too similar to existing package names |
 | Package visibility | Public or private npm package | Public for an open distribution package; private only if npm organization access is an intentional product requirement |
 | Registry | npm public registry or private registry | npm public registry for the initial consumer workflow unless credentials and access are to be restricted |
 | Initial version | `0.x`, `1.0.0`, or generated version | `1.0.0` only after the package packaging contract is stable; otherwise `0.1.0` or a documented prerelease |
@@ -111,7 +111,7 @@ The following items require an explicit project decision. They are not implement
 
 ## Decided Policy
 
-- Package name: `dso-cli`
+- Package name: `@jin_kim/dso-cli`
 - Package visibility: public npm package
 - Registry: npm public registry
 - Initial version: `0.1.0`
@@ -217,8 +217,8 @@ Implementation status: completed for workflow automation. `cli-v*` tags trigger 
 
 Before enabling automated publication:
 
-1. Authenticate the npm operator account and confirm ownership of the public `dso-cli` package name.
-2. Configure npm trusted publishing for `JinKim1011/dso`, workflow `npm-cli-release.yml`, and the npm package `dso-cli`.
+1. Authenticate the npm operator account and confirm ownership of the public `@jin_kim/dso-cli` package name.
+2. Configure npm trusted publishing for `JinKim1011/dso`, workflow `npm-cli-release.yml`, and the npm package `@jin_kim/dso-cli`.
 3. For the first ever package publication, follow npm's package-claim or initial-publication requirement before trusted-publisher automation can be configured. Do not add a persistent npm token to repository secrets unless a separately approved fallback is adopted.
 4. Use only the `cli-v<package-version>` tag format. Example: package `0.1.0` is released by tag `cli-v0.1.0`.
 
@@ -241,6 +241,8 @@ Acceptance criteria:
 The existing CI workflow currently runs type checks only. CLI tests, package build, tarball inspection, installed-package smoke tests, and npm publication are all separate additions.
 
 ### 7. Publish and smoke-test the package
+
+Publication status: `@jin_kim/dso-cli@0.1.0` is publicly available and verified. The next release is `0.1.1`, pending a `cli-v0.1.1` tag and GitHub Trusted Publishing verification. Production `dso pull` remains a separate smoke test requiring an authorized API key and the distributed public trust file.
 
 1. Publish the initial approved version from the release workflow.
 2. Install the exact published version in a clean environment.
