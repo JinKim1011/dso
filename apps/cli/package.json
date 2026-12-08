@@ -1,8 +1,25 @@
 {
-  "name": "@repo/cli",
-  "version": "0.0.0",
-  "private": true,
+  "name": "dso-cli",
+  "version": "0.1.0",
+  "description": "Download, verify, and generate design tokens from published DSO releases",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JinKim1011/dso.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://github.com/JinKim1011/dso/tree/master/apps/cli",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "exports": {
     "./*": {
       "types": "./src/*.ts",
