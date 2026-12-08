@@ -21,6 +21,13 @@ The current release flow is:
 - Create and revoke project-scoped API keys in Workbench Settings.
 - Re-verify cached releases offline and generate deterministic `tokens.json` and `tokens.css` with the CLI.
 
+## Not yet implemented
+
+- Public user sign-up
+- Token-type create and delete workflows
+- Component create and delete workflows
+- Document-template create and delete workflows
+
 ## Repository
 
 ```text
