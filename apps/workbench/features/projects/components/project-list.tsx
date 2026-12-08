@@ -2,14 +2,14 @@
 
 import { ProjectListItem } from "@/features/projects/components/project-list-item";
 import { useProjectAccessDeniedToast } from "@/features/projects/hooks/use-project-access-denied-toast";
-import type { Project } from "@repo/contracts/type";
+import type { ProjectListEntry } from "@repo/contracts/operation";
 import { Text } from "@repo/ui";
 import { useRouter } from "next/navigation";
 
 export function ProjectList({
   projects,
 }: {
-  projects: Project[];
+  projects: ProjectListEntry[];
 }) {
   const router = useRouter();
   useProjectAccessDeniedToast();
@@ -25,7 +25,7 @@ export function ProjectList({
               key={project.id}
               id={project.id}
               text={project.name}
-              subText="00"
+              memberCount={project.memberCount}
               onSelect={() =>
                 router.push(`/projects/${project.id}/tokens/color`)
               }
