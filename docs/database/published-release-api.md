@@ -139,6 +139,26 @@ All route errors use a JSON error envelope:
 
 Session and API-key paths must return the same unsigned application payload. Only the authentication and authorization step differs.
 
+## Consumer setup
+
+CLI consumers install `@jin_kim/dso-cli` and configure:
+
+- `DSO_API_URL` for the HTTPS Workbench API origin
+- `DSO_API_KEY` for a project-scoped `release:read` credential
+- `DSO_RELEASE_TRUST_FILE` for the independent Ed25519 public-key trust file
+
+The trust file is not supplied by this API. It contains public keys keyed by
+the `signature.keyId` value and is distributed separately from the signed
+release. The CLI does not accept trust through the release envelope or use a
+public key returned by the response.
+
+The consumer flow is:
+
+```text
+dso pull -> authenticated signed envelope -> independent trust verification -> cache
+dso generate -> cache re-verification -> tokens.json and tokens.css
+```
+
 ## Compatibility
 
 - Adding optional fields is backward-compatible.
