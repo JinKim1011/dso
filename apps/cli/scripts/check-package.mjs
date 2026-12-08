@@ -1,30 +1,52 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const cliRoot = resolve(scriptDirectory, "..");
 const packageJson = JSON.parse(readFileSync(resolve(cliRoot, "package.json"), "utf8"));
 
-const packResult = spawnSync(
-  "npm",
-  ["pack", "--dry-run", "--ignore-scripts", "--json"],
-  {
+const packDirectory = mkdtempSync(join(tmpdir(), "dso-cli-pack-check-"));
+let packResult;
+
+try {
+  packResult = spawnSync(
+    "npm",
+    ["pack", "--ignore-scripts", "--pack-destination", packDirectory],
+    {
+      cwd: cliRoot,
+      encoding: "utf8",
+    },
+  );
+
+  if (packResult.status !== 0) {
+    process.stderr.write(packResult.stderr || "npm pack validation failed.\n");
+    process.exit(packResult.status ?? 1);
+  }
+
+  const tarballs = readdirSync(packDirectory).filter((name) => name.endsWith(".tgz"));
+  if (tarballs.length !== 1) {
+    throw new Error(`Expected one npm tarball, found ${tarballs.length}.`);
+  }
+
+  const tarballPath = join(packDirectory, tarballs[0]);
+  const tarResult = spawnSync("tar", ["-tzf", tarballPath], {
     cwd: cliRoot,
     encoding: "utf8",
-  },
-);
+  });
 
-if (packResult.status !== 0) {
-  process.stderr.write(packResult.stderr || "npm pack validation failed.\n");
-  process.exit(packResult.status ?? 1);
-}
+  if (tarResult.status !== 0) {
+    throw new Error(tarResult.stderr || "Unable to inspect npm tarball.");
+  }
 
-const parsedPack = JSON.parse(packResult.stdout);
-const packed = Array.isArray(parsedPack) ? parsedPack[0] : parsedPack;
-const filePaths = packed.files.map((file) => file.path);
-const bundleFile = packed.files.find((file) => file.path === "dist/cli.js");
+  const filePaths = tarResult.stdout
+    .split("\n")
+    .map((path) => path.replace(/^package\//u, "").replace(/\/$/u, ""))
+    .filter(Boolean);
+
+  const bundleMode = statSync(resolve(cliRoot, "dist/cli.js")).mode;
 
 if (packageJson.name !== "@jin_kim/dso-cli") {
   throw new Error("Package name must be @jin_kim/dso-cli.");
@@ -34,7 +56,7 @@ if (packageJson.bin?.dso !== "dist/cli.js") {
   throw new Error("The dso executable must point to dist/cli.js.");
 }
 
-if (bundleFile?.mode !== 493) {
+if ((bundleMode & 0o777) !== 0o755) {
   throw new Error("dist/cli.js must be executable.");
 }
 
@@ -68,4 +90,7 @@ for (const forbidden of [
   }
 }
 
-process.stdout.write(`Validated ${packed.filename}: ${packed.entryCount} package files.\n`);
+  process.stdout.write(`Validated ${tarballs[0]}: ${filePaths.length} package files.\n`);
+} finally {
+  rmSync(packDirectory, { recursive: true, force: true });
+}

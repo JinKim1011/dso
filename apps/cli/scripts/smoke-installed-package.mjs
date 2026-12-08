@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile, readFile, access } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile, readFile, access, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,12 +36,14 @@ const root = await mkdtemp(join(tmpdir(), "dso-cli-installed-smoke-"));
 try {
   const packResult = run(
     "npm",
-    ["pack", "--ignore-scripts", "--pack-destination", root, "--json"],
+    ["pack", "--ignore-scripts", "--pack-destination", root],
     { cwd: cliRoot },
   );
-  const parsedPack = JSON.parse(packResult.stdout);
-  const packed = Array.isArray(parsedPack) ? parsedPack[0] : parsedPack;
-  const tarballPath = join(root, packed.filename);
+  const tarballs = (await readdir(root)).filter((name) => name.endsWith(".tgz"));
+  if (tarballs.length !== 1) {
+    throw new Error(`Expected one npm tarball, found ${tarballs.length}.`);
+  }
+  const tarballPath = join(root, tarballs[0]);
   const consumerRoot = join(root, "consumer");
   await mkdir(consumerRoot);
   await writeFile(join(consumerRoot, "package.json"), JSON.stringify({ private: true }));
