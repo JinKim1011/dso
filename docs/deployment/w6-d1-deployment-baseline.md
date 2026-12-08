@@ -143,9 +143,11 @@ The public key is not a deployment secret. CLI clients receive public trust from
 
 Decision:
 
-- The first deployment uses the Vercel default domain.
-- A custom domain is deferred until deployment and HTTPS behavior are verified.
+- Production uses the canonical custom domain `https://www.design-system-semantic-origin.com`.
+- The apex domain `https://design-system-semantic-origin.com` redirects to the canonical `www` host.
+- The Vercel default domain may be retained as a platform alias, redirect, or deprecated alias.
 - `DSO_WORKBENCH_ORIGIN` must exactly match the final HTTPS origin.
+- After changing domains, redeploy Production and reverify login and all cookie-based mutations.
 
 ## CSP and Production Login Status
 

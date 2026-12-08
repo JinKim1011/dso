@@ -10,7 +10,7 @@ Find relevant reads in:
 
 ## Production Deployment Observations
 
-Production URL: `https://dso-jin-personal-proj.vercel.app`
+Production URL: `https://www.design-system-semantic-origin.com`
 
 The deployed Workbench returned:
 
