@@ -24,6 +24,7 @@ type DropdownMenuProps = {
   items: MenuItem[];
   placement?: Placement;
   rightIcon?: IconComponent;
+  keepOpen?: boolean;
 };
 
 export function DropdownMenu({
@@ -31,11 +32,18 @@ export function DropdownMenu({
   items,
   placement = "bottom-start",
   rightIcon,
+  keepOpen = false,
 }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (keepOpen && !nextOpen) return;
+
+    setOpen(nextOpen);
+  };
 
   const disabledIndices = items.flatMap((item, index) =>
     item.type === "info" || item.disabled ? [index] : [],
@@ -47,7 +55,7 @@ export function DropdownMenu({
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: handleOpenChange,
     placement,
     strategy: "fixed",
     middleware: [offset(4), flip(), shift({ padding: 8 })],
