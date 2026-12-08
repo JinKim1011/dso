@@ -1,7 +1,7 @@
 import { runCli } from "@repo/cli/cli";
 import { CliUsageError } from "@repo/cli/errors";
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, symlink } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,10 @@ import { describe, expect, it, vi } from "vitest";
 
 const execFileAsync = promisify(execFile);
 const builtCli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+const packageJsonPath = fileURLToPath(new URL("../package.json", import.meta.url));
+const packageJson = JSON.parse(await readFile(packageJsonPath, "utf8")) as {
+  version: string;
+};
 
 function io() {
   return {
@@ -113,7 +117,7 @@ describe("dso CLI", () => {
         await symlink(builtCli, binPath);
         const result = await execFileAsync(process.execPath, [binPath, "--version"]);
 
-        expect(result.stdout).toBe("0.1.1\n");
+        expect(result.stdout).toBe(`${packageJson.version}\n`);
         expect(result.stderr).toBe("");
       } finally {
         await rm(directory, { recursive: true, force: true });
