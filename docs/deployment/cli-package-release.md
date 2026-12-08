@@ -175,6 +175,8 @@ Acceptance criteria:
 
 ### 4. Add install and CLI smoke tests
 
+Implementation status: completed. CI now validates an isolated tarball install and invokes help, version, unknown-command, and offline signed-envelope generation against the installed executable. Production `dso pull` remains an explicit environment smoke test rather than a package-only CI dependency.
+
 1. Build and pack the package in CI.
 2. Install the tarball in an isolated temporary directory.
 3. Verify `dso --help` and `dso --version`.
