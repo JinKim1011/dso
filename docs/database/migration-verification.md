@@ -21,6 +21,8 @@ Find relevant reads in:
 Migrations `001_create_base_schema.sql` through
 `010_add_api_key_name.sql` applied successfully to the empty database.
 
+Migration `011_add_project_audit_scope.sql` adds the `project.created`audit scope.
+
 ## Verified result
 
 - 15 public tables, including `migration_history`
