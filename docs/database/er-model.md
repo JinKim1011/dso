@@ -41,6 +41,7 @@ erDiagram
         uuid id PK
         text name
         text slug UK
+        timestamp created_at
     }
 
     USERS {
@@ -56,6 +57,7 @@ erDiagram
         text version
         text status
         timestamp published_at
+        timestamp created_at
     }
 
     RELEASE_SNAPSHOTS {
@@ -166,6 +168,7 @@ erDiagram
 - The composite primary key `(project_id, user_id, request_id)` scopes retry identity to both the project and submitting user.
 - A user has zero or many sessions and project memberships.
 - A project membership identifies the user's role for one project.
+- Project names and slugs are globally unique.
 - API-key names are project-scoped and unique after trimming and case-folding.
 - API-key names contain 1-64 ASCII letters, numbers, spaces, hyphens, or underscores.
 - API-key secrets are not stored; `key_hash` is the persisted secret representation.
@@ -177,3 +180,4 @@ erDiagram
 - `TOKEN_REFERENCES.slot` distinguishes semantic or typography reference slots.
 - A component has zero or many document templates.
 - An audit event may belong to a user and/or a project. `resource_id` is a polymorphic identifier and is not a foreign key.
+- Project creation records a `project.created` audit event for the creating user.
