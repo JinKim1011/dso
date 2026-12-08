@@ -62,8 +62,8 @@ export function DropdownMenu({
     whileElementsMounted: autoUpdate,
   });
 
-  const click = useClick(context);
-  const dismiss = useDismiss(context);
+  const click = useClick(context, { enabled: !keepOpen });
+  const dismiss = useDismiss(context, { enabled: !keepOpen });
   const role = useRole(context, { role: "menu" });
   const navigation = useListNavigation(context, {
     listRef: itemRefs,
