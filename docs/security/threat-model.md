@@ -11,6 +11,7 @@ This model covers the browser-to-Workbench path, PostgreSQL access, published-re
 - Project editors: modify project resources.
 - Project publishers: save and publish releases.
 - Project administrators: manage project API keys.
+- Project creators: create projects and receive `admin` membership.
 - Database administrators: hold infrastructure-level access.
 - CLI users: download authorized published releases.
 - Attackers: attempt credential theft, unauthorized access, data modification, or unsafe local writes.
@@ -57,6 +58,8 @@ Main threats:
 
 - CSRF
 - Broken project or role authorization
+- Unauthorized project creation or project-creation abuse
+- Cross-project direct URL access or project-switch confusion
 - Session theft or misuse
 - Malformed input
 - Script execution through browser-rendered content
@@ -66,6 +69,8 @@ Required failure behavior:
 
 - Reject unauthenticated, unauthorized, invalid-origin, malformed, or oversized requests.
 - Do not persist partial staged changes.
+- Roll back project creation, creator membership, default token types, and project audit creation together.
+- Reject duplicate project names and slugs with stable conflict responses.
 - Return stable client errors and generic unexpected errors.
 - Record an operational correlation ID without exposing credentials or internal details.
 - Require HTTPS in deployment and fail closed when security configuration is invalid.
@@ -87,6 +92,7 @@ Main threats:
 
 - SQL injection
 - Cross-project data access
+- Invalid project routes or stale project selection
 - Invalid token hierarchies or references
 - Concurrent staged-write conflicts
 - Partial updates
@@ -96,6 +102,7 @@ Main threats:
 Required failure behavior:
 
 - Reject project access before protected data is read or changed.
+- Enforce project membership on direct project URLs and project-scoped mutations.
 - Validate the complete proposed state before persistence.
 - Roll back all changes when any write or audit step fails.
 - Map constraint failures without exposing SQL or schema details.
