@@ -406,9 +406,9 @@ Exit criteria:
 
 ```bash
 npm run test --workspace @repo/generator
-npm run test --workspace @repo/cli
+npm run test --workspace @jin_kim/dso-cli
 npm run check-types --workspace @repo/generator
-npm run check-types --workspace @repo/cli
+npm run check-types --workspace @jin_kim/dso-cli
 ```
 
 ## Acceptance Criteria
