@@ -1,4 +1,4 @@
-import { loadGenerateConfiguration } from "@repo/cli/config/generate-environment";
+import { loadGenerateConfiguration } from "dso-cli/config/generate-environment";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 

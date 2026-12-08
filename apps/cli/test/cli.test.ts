@@ -1,5 +1,5 @@
-import { runCli } from "@repo/cli/cli";
-import { CliUsageError } from "@repo/cli/errors";
+import { runCli } from "dso-cli/cli";
+import { CliUsageError } from "dso-cli/errors";
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";

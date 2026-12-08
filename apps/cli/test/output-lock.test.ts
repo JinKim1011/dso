@@ -1,4 +1,4 @@
-import { acquireOutputLock, OutputLockError } from "@repo/cli/output/output-lock";
+import { acquireOutputLock, OutputLockError } from "dso-cli/output/output-lock";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

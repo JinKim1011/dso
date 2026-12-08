@@ -2,9 +2,9 @@ import {
   applyOverwritePolicy,
   NonInteractiveOverwriteError,
   OverwriteDeclinedError,
-} from "@repo/cli/output/overwrite-policy";
+} from "dso-cli/output/overwrite-policy";
 import { lstat, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { createOverwritePrompt } from "@repo/cli/output/confirm-overwrite";
+import { createOverwritePrompt } from "dso-cli/output/confirm-overwrite";
 import { tmpdir } from "node:os";
 import { PassThrough } from "node:stream";
 import { join } from "node:path";

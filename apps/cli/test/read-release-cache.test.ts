@@ -2,9 +2,9 @@ import {
   readVerifiedReleaseCache,
   ReleaseCacheReadError,
   ReleaseCacheVerificationError,
-} from "@repo/cli/cache/read-release-cache";
-import { releaseCachePath } from "@repo/cli/cache/cache-path";
-import { writeVerifiedReleaseCache } from "@repo/cli/cache/release-cache";
+} from "dso-cli/cache/read-release-cache";
+import { releaseCachePath } from "dso-cli/cache/cache-path";
+import { writeVerifiedReleaseCache } from "dso-cli/cache/release-cache";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { createSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import { MAX_RELEASE_RESPONSE_BYTES } from "@repo/release-protocol/limits";

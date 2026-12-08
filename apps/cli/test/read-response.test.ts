@@ -1,5 +1,5 @@
-import { ReleaseApiError, ReleaseApiResponseError } from "@repo/cli/api/errors";
-import { readReleaseResponse } from "@repo/cli/api/read-response";
+import { ReleaseApiError, ReleaseApiResponseError } from "dso-cli/api/errors";
+import { readReleaseResponse } from "dso-cli/api/read-response";
 import { MAX_RELEASE_RESPONSE_BYTES } from "@repo/release-protocol/limits";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { describe, expect, it } from "vitest";

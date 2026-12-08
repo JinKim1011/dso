@@ -1,5 +1,5 @@
-import { runGenerate, type GenerateDependencies } from "@repo/cli/commands/generate";
-import type { GenerateConfiguration } from "@repo/cli/config/generate-environment";
+import { runGenerate, type GenerateDependencies } from "dso-cli/commands/generate";
+import type { GenerateConfiguration } from "dso-cli/config/generate-environment";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { describe, expect, it, vi } from "vitest";
 

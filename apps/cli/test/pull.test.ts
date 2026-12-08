@@ -1,8 +1,8 @@
-import { ReleaseApiNetworkError } from "@repo/cli/api/errors";
-import { writeVerifiedReleaseCache } from "@repo/cli/cache/release-cache";
-import { runPull, type PullDependencies } from "@repo/cli/commands/pull";
-import { parsePullArguments } from "@repo/cli/options/pull-options";
-import type { CliConfiguration } from "@repo/cli/config/environment";
+import { ReleaseApiNetworkError } from "dso-cli/api/errors";
+import { writeVerifiedReleaseCache } from "dso-cli/cache/release-cache";
+import { runPull, type PullDependencies } from "dso-cli/commands/pull";
+import { parsePullArguments } from "dso-cli/options/pull-options";
+import type { CliConfiguration } from "dso-cli/config/environment";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { createSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import { generateKeyPairSync } from "node:crypto";

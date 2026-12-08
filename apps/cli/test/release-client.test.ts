@@ -2,8 +2,8 @@ import {
   ReleaseApiNetworkError,
   ReleaseApiResponseError,
   ReleaseApiTimeoutError,
-} from "@repo/cli/api/errors";
-import { fetchSignedRelease } from "@repo/cli/api/release-client";
+} from "dso-cli/api/errors";
+import { fetchSignedRelease } from "dso-cli/api/release-client";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { describe, expect, it, vi } from "vitest";
 

@@ -1,5 +1,5 @@
-import { releaseCachePath, requireReleaseId } from "@repo/cli/cache/cache-path";
-import { writeVerifiedReleaseCache } from "@repo/cli/cache/release-cache";
+import { releaseCachePath, requireReleaseId } from "dso-cli/cache/cache-path";
+import { writeVerifiedReleaseCache } from "dso-cli/cache/release-cache";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { createSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import { generateKeyPairSync } from "node:crypto";

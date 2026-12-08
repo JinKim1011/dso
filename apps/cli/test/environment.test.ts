@@ -1,5 +1,5 @@
-import { loadCliConfiguration } from "@repo/cli/config/environment";
-import { CliConfigurationError } from "@repo/cli/errors";
+import { loadCliConfiguration } from "dso-cli/config/environment";
+import { CliConfigurationError } from "dso-cli/errors";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 

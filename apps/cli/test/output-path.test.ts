@@ -1,7 +1,7 @@
 import {
   resolveOutputRoot,
   resolveOwnedArtifactPath,
-} from "@repo/cli/output/output-path";
+} from "dso-cli/output/output-path";
 import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

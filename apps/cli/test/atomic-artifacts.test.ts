@@ -1,7 +1,7 @@
 import {
   installGeneratedArtifacts,
   type AtomicArtifactDependencies,
-} from "@repo/cli/output/atomic-artifacts";
+} from "dso-cli/output/atomic-artifacts";
 import {
   chmod,
   mkdir,
