@@ -11,6 +11,8 @@ Find relevant reads in:
 
 ## ERD
 
+The implemented domain model contains 14 entities (tables). `migration_history` is migration infrastructure, not a domain entity.
+
 ```mermaid
 erDiagram
     PROJECTS ||--o{ RELEASES : owns

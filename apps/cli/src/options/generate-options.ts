@@ -1,5 +1,5 @@
-import { requireReleaseId } from "@repo/cli/cache/cache-path";
-import { CliUsageError } from "@repo/cli/errors";
+import { requireReleaseId } from "../cache/cache-path";
+import { CliUsageError } from "../errors";
 
 export type GenerateArguments = Readonly<{
   releaseId: string;

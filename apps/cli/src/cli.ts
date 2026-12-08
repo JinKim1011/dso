@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { runPull } from "@repo/cli/commands/pull";
-import { runGenerate } from "@repo/cli/commands/generate";
-import { CliUsageError } from "@repo/cli/errors";
+import { runPull } from "./commands/pull";
+import { runGenerate } from "./commands/generate";
+import { CliUsageError } from "./errors";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -10,6 +10,11 @@ export type CliIo = {
   stdout: Pick<NodeJS.WriteStream, "write">;
   stderr: Pick<NodeJS.WriteStream, "write">;
 };
+
+declare const DSO_CLI_VERSION: string;
+
+const CLI_VERSION =
+  typeof DSO_CLI_VERSION === "undefined" ? "0.0.0" : DSO_CLI_VERSION;
 
 type CliDependencies = {
   runPull: (args: readonly string[]) => Promise<string>;
@@ -55,7 +60,7 @@ export async function runCli(
   }
 
   if (command === "--version" || command === "-v") {
-    io.stdout.write("0.0.0\n");
+    io.stdout.write(`${CLI_VERSION}\n`);
     return 0;
   }
 

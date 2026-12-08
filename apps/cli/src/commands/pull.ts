@@ -1,12 +1,12 @@
-import { fetchSignedRelease } from "@repo/cli/api/release-client";
-import { releaseCachePath } from "@repo/cli/cache/cache-path";
-import { writeVerifiedReleaseCache } from "@repo/cli/cache/release-cache";
+import { fetchSignedRelease } from "../api/release-client";
+import { releaseCachePath } from "../cache/cache-path";
+import { writeVerifiedReleaseCache } from "../cache/release-cache";
 import {
   loadCliConfiguration,
   type CliConfiguration,
-} from "@repo/cli/config/environment";
-import { loadReleaseTrustFile } from "@repo/cli/config/trust-file";
-import { parsePullArguments } from "@repo/cli/options/pull-options";
+} from "../config/environment";
+import { loadReleaseTrustFile } from "../config/trust-file";
+import { parsePullArguments } from "../options/pull-options";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { parseSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import type { ReleasePublicKey } from "@repo/release-protocol/keys";

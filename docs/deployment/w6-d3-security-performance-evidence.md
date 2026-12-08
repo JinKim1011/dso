@@ -56,7 +56,7 @@ Current state:
 
 Publish idempotency is implemented for new publication requests. The client sends a UUID request ID, the server hashes the normalized request payload, and `publish_requests` atomically stores the first successful response with the release. Sequential and concurrent replay return the same result; reusing the request ID with different changes returns `409 publish-request-conflict`.
 
-Migration `009_add_publish_idempotency.sql` is verified locally and applied to Neon Production through `DIRECT_DATABASE_URL`. Neon currently reports 9 migrations, 15 public tables, 36 indexes, and the runtime role can use `publish_requests` for DML without schema `CREATE` permission.
+Migration `009_add_publish_idempotency.sql` is verified locally and applied to Neon Production through `DIRECT_DATABASE_URL`. Neon currently reports 9 migrations, 14 domain tables plus `migration_history` (15 public tables), 36 indexes, and the runtime role can use `publish_requests` for DML without schema `CREATE` permission.
 
 Recommended follow-up priority:
 

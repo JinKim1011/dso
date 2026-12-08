@@ -1,13 +1,13 @@
-import { readVerifiedReleaseCache } from "@repo/cli/cache/read-release-cache";
+import { readVerifiedReleaseCache } from "../cache/read-release-cache";
 import {
   loadGenerateConfiguration,
   type GenerateConfiguration,
-} from "@repo/cli/config/generate-environment";
-import { parseGenerateArguments } from "@repo/cli/options/generate-options";
+} from "../config/generate-environment";
+import { parseGenerateArguments } from "../options/generate-options";
 import {
   installGeneratedArtifacts,
   type GeneratedArtifactContents,
-} from "@repo/cli/output/atomic-artifacts";
+} from "../output/atomic-artifacts";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { generateTokenArtifacts } from "@repo/generator/generator";
 

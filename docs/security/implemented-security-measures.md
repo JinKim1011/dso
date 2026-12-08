@@ -150,6 +150,28 @@ Evidence:
 - [`generate-release-signing-key.ts`](../../scripts/generate-release-signing-key.ts)
 - [`verify-release-signing-environment.ts`](../../scripts/verify-release-signing-environment.ts)
 
+## npm package distribution
+
+- The consumer package is published as public `@jin_kim/dso-cli`.
+- GitHub Actions publishes approved `cli-v<package-version>` tags through npm Trusted Publishing.
+- npm provenance records the source repository, workflow, commit, and build origin.
+- Verified release `@jin_kim/dso-cli@0.1.1` is available on npm and has provenance from GitHub Actions.
+- Package publication rejects package names or versions that do not match the release script.
+- Package publication reuses the CLI test, tarball validation, and installed-package smoke test.
+- The published tarball contains only `package.json`, `README.md`, and `dist/cli.js`.
+- The standalone executable bundles repository-owned runtime code and does not require monorepo `@repo/*` packages.
+- The package is verified to exclude private signing-key markers and internal package imports.
+- npm automation credentials are not stored in the repository or GitHub Actions workflow.
+
+Evidence:
+
+- [`package.json`](../../apps/cli/package.json)
+- [`npm CLI release workflow`](../../.github/workflows/npm-cli-release.yml)
+- [`CLI release tag verifier`](../../scripts/verify-cli-release-tag.mjs)
+- [`tarball verifier`](../../apps/cli/scripts/check-package.mjs)
+- [`installed-package smoke test`](../../apps/cli/scripts/smoke-installed-package.mjs)
+- [`CLI package release plan`](../deployment/cli-package-release.md)
+
 ## CLI and local-file safety
 
 - The CLI owns only `tokens.json` and `tokens.css` under the approved output root.

@@ -1,4 +1,4 @@
-import { ReleaseApiError, ReleaseApiResponseError } from "@repo/cli/api/errors";
+import { ReleaseApiError, ReleaseApiResponseError } from "./errors";
 import type { SignedPublishedReleaseResponse } from "@repo/contracts/operation";
 import { parseSignedReleaseEnvelope } from "@repo/release-protocol/envelope";
 import { MAX_RELEASE_RESPONSE_BYTES } from "@repo/release-protocol/limits";

@@ -89,6 +89,47 @@ DSO_RELEASE_SIGNING_PRIVATE_KEY='...' \
 npm run signing:verify
 ```
 
+### 3.1 Configure a local CLI consumer
+
+Install the published CLI package in a separate consumer repository:
+
+```bash
+npm install --save-dev @jin_kim/dso-cli
+npx dso --version
+```
+
+Create a local trust file containing only the matching Ed25519 public signing key:
+
+```json
+{
+  "keys": {
+    "release-key-2026-11": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
+  }
+}
+```
+
+Create a project-scoped API key through the Workbench Settings API-key page.
+The credential is returned once in `dso_<keyIdentifier>_<secret>` format.
+Do not commit it or pass it on the command line.
+
+For local loopback development:
+
+```bash
+export DSO_API_URL='http://localhost:3000'
+export DSO_API_KEY='dso_<keyIdentifier>_<secret>'
+export DSO_RELEASE_TRUST_FILE="$PWD/.dso/trust.json"
+
+npx dso pull --release <release-id> --cache-dir "$PWD/.dso/cache"
+npx dso generate \
+  --release <release-id> \
+  --cache-dir "$PWD/.dso/cache" \
+  --output "$PWD/src/tokens" \
+  --force
+```
+
+The trust file and API key are separate trust boundaries. The CLI verifies the
+signed release against the trust file and authorizes the download with the API key.
+
 ## 4. Start the Workbench
 
 Install workspace dependencies once after a clean checkout:
