@@ -1,6 +1,6 @@
 {
-  "name": "dso-cli",
-  "version": "0.1.0",
+  "name": "@jin_kim/dso-cli",
+  "version": "0.1.1",
   "description": "Download, verify, and generate design tokens from published DSO releases",
   "license": "MIT",
   "repository": {
@@ -21,7 +21,7 @@
     "node": ">=18"
   },
   "bin": {
-    "dso": "./dist/cli.js"
+    "dso": "dist/cli.js"
   },
   "scripts": {
     "build": "npm run check-types && npm run build:package",
