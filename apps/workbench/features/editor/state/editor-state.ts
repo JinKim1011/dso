@@ -4,6 +4,7 @@ export type EditorPersistenceStatus = "idle" | "saving" | "saved" | "error";
 
 export type EditorState = {
   document: Document;
+  isHydrated: boolean;
   persistenceStatus: EditorPersistenceStatus;
   persistenceError: string | null;
 };
@@ -11,6 +12,7 @@ export type EditorState = {
 export function createEditorState(document: Document): EditorState {
   return {
     document,
+    isHydrated: false,
     persistenceStatus: "idle",
     persistenceError: null,
   };
