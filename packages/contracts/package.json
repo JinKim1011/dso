@@ -27,6 +27,10 @@
     "./validation/seed": {
       "types": "./validation/seed/index.ts",
       "default": "./validation/seed/index.ts"
+    },
+    "./source-document": {
+      "types": "./source-document.ts",
+      "default": "./source-document.ts"
     }
   },
   "scripts": {
