@@ -4,6 +4,7 @@ import {
   markEditorPersistenceError,
   markEditorPersistenceSaved,
   markEditorPersistenceSaving,
+  markEditorHydrated,
   setEditorDocument,
 } from "@/features/editor/state/editor-state";
 import { setDocumentName } from "@/features/editor/model/document";
@@ -14,10 +15,8 @@ describe("source document editor state", () => {
     const initial = createEditorState(
       createDocument("Initial"),
     );
-    const named = setEditorDocument(
-      initial,
-      setDocumentName(initial.document, "Renamed"),
-    );
+    const hydrated = markEditorHydrated(initial, initial.document);
+    const named = setEditorDocument(hydrated, setDocumentName(hydrated.document, "Renamed"));
     const saving = markEditorPersistenceSaving(named);
     const saved = markEditorPersistenceSaved(saving);
     const errored = markEditorPersistenceError(saved, "IndexedDB unavailable");
