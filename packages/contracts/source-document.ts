@@ -57,7 +57,7 @@ export type TokenReference = {
   slot: TokenReferenceSlot;
 };
 
-export type SourceDocument = {
+export type Document = {
   schemaVersion: typeof SOURCE_DOCUMENT_SCHEMA_VERSION;
   name: string;
   agentContext: AgentContext;
