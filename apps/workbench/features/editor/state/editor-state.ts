@@ -25,6 +25,17 @@ export function setEditorDocument(state: EditorState, document: Document): Edito
   };
 }
 
+export function markEditorHydrated(
+  state: EditorState,
+  document: Document,
+): EditorState {
+  return {
+    ...state,
+    document,
+    isHydrated: true,
+  };
+}
+
 export function markEditorPersistenceSaving(state: EditorState): EditorState {
   return {
     ...state,
