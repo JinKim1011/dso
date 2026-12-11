@@ -26,9 +26,11 @@ const EditorContext = createContext<EditorContextValue | undefined>(undefined);
 export function EditorProvider({
   initialDocument,
   children,
+  storage,
 }: {
   initialDocument: Document;
   children: ReactNode;
+  storage?: DocumentStorage;
 }) {
   const [state, setState] = useState(() => createEditorState(initialDocument));
 
