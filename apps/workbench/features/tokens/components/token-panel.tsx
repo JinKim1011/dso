@@ -29,6 +29,7 @@ type TokenPanelProps = {
   selectNextRow: () => void;
   handleSaveRow: (rowId: string, update: TokenValueDetailUpdate) => void;
   clearSelection: () => void;
+  onDelete: (rowId: string) => void;
 };
 
 export function TokenPanel({
@@ -45,6 +46,7 @@ export function TokenPanel({
   selectNextRow,
   handleSaveRow,
   clearSelection,
+  onDelete,
 }: TokenPanelProps) {
   const [ref, bounds] = useMeasure();
 
@@ -99,6 +101,7 @@ export function TokenPanel({
                 resolveDisplay={resolveDisplay}
                 onSave={handleSaveRow}
                 onClose={clearSelection}
+                onDelete={onDelete}
               />
             </motion.div>
           ) : null}
