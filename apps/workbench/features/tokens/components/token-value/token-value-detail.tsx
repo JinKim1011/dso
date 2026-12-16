@@ -15,6 +15,7 @@ import type {
   TypographyReferenceOptions,
 } from "@/features/tokens/model/token/token-graph";
 import { useTokenValueEditor } from "@/features/tokens/state/use-token-value-editor";
+import { countTokenReferenceImpacts } from "@/features/tokens/model/token/token-reference-impact";
 import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Text } from "@repo/ui";
 
@@ -34,6 +35,7 @@ type TokenValueDetailProps = {
   typographyOptions: TypographyReferenceOptions;
   onClose?: () => void;
   onSave: (rowId: string, next: TokenValueDetailUpdate) => void;
+  onDelete: (rowId: string) => void;
 };
 
 export function TokenValueDetail({
@@ -50,6 +52,7 @@ export function TokenValueDetail({
   typographyOptions,
   onSave,
   onClose,
+  onDelete,
 }: TokenValueDetailProps) {
   const {
     draft,
@@ -157,7 +160,12 @@ export function TokenValueDetail({
         <Text variant="label-sm" className="text-content-primary grow-2 basis-0 truncate">
           {name}
         </Text>
-        <TokenDeleteButton rowId={rowId} name={name} kind={kind} onDeleted={onClose} />
+        <TokenDeleteButton
+          rowId={rowId}
+          name={name}
+          impactCount={countTokenReferenceImpacts(draftModel, rowId, kind)}
+          onDelete={onDelete}
+        />
       </div>
       <TokenValuePreview category={category} kind={kind} value={previewValue} />
       {renderEditor()}
