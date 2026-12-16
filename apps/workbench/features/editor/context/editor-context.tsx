@@ -12,6 +12,7 @@ import {
   type EditorState,
 } from "@/features/editor/state/editor-state";
 import type { Document } from "@repo/contracts/source-document";
+import { Toaster } from "@repo/ui";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
@@ -38,6 +39,24 @@ export function EditorProvider({
   const [state, setState] = useState(() => createEditorState(initialDocument));
 
   const documentStorage = useMemo(() => storage ?? createDocumentStorage(), [storage]);
+
+  useEffect(() => {
+    if (state.persistenceStatus === "saving") {
+      Toaster.toast.loading("Saving changes…", {
+        id: "editor-persistence",
+      });
+    } else if (state.persistenceStatus === "saved") {
+      Toaster.toast.success("Changes saved in this browser.", {
+        id: "editor-persistence",
+      });
+    } else if (state.persistenceStatus === "error") {
+      Toaster.toast.error(
+        state.persistenceError ??
+          "Couldn’t save changes in this browser. Please try again.",
+        { id: "editor-persistence" },
+      );
+    }
+  }, [state.persistenceError, state.persistenceStatus]);
 
   useEffect(() => {
     let cancelled = false;
