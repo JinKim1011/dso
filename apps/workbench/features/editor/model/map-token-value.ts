@@ -32,7 +32,7 @@ function buildMeta(
     case "modes": {
       const light = findReferencedToken(index, tokenId, "light");
       const dark = findReferencedToken(index, tokenId, "dark");
-      return `${light?.name ?? "unset"}/${dark?.name ?? "unset"}`;
+      return `${light?.name ?? "unset"} / ${dark?.name ?? "unset"}`;
     }
     case "typography": {
       const fontSize = findReferencedToken(index, tokenId, "fontSize");
@@ -42,7 +42,7 @@ function buildMeta(
         fontSize?.name ?? "unset",
         fontWeight?.name ?? "unset",
         lineHeight?.name ?? "unset",
-      ].join("/");
+      ].join(" / ");
     }
     case "unresolved":
       return "unresolved";
