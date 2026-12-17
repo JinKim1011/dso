@@ -8,6 +8,7 @@ import {
   type TokenValue,
 } from "@repo/contracts/source-document";
 import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
+import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 
 export const DEFAULT_AGENT_CONTEXT: AgentContext = {
   purpose: "TBD",
@@ -158,4 +159,70 @@ export function removeTokenType(document: Document, tokenTypeId: string): Docume
         !removedTokenIds.has(reference.referencedTokenId),
     ),
   };
+}
+
+export function createToken(
+  document: Document,
+  tokenTypeId: string,
+  tokenId: string,
+): Document {
+  const tokenType = document.tokenTypes.find((item) => item.id === tokenTypeId);
+
+  if (!tokenType) return document;
+
+  return setToken(document, {
+    id: tokenId,
+    tokenTypeId,
+    name: "new-token",
+    cssVar: null,
+    order: document.tokens.filter((token) => token.tokenTypeId === tokenTypeId).length,
+    value:
+      tokenType.kind === "semantic"
+        ? { kind: "unresolved" }
+        : { kind: "single", value: "" },
+  });
+}
+
+export function updateToken(
+  document: Document,
+  rowId: string,
+  update: TokenRowUpdate,
+): Document {
+  const existing = document.tokens.find((token) => token.id === rowId);
+
+  if (!existing) return document;
+
+  let next = setToken(document, {
+    ...existing,
+    ...(update.name === undefined ? {} : { name: update.name }),
+    ...(update.value === undefined ? {} : { value: update.value }),
+  });
+
+  const referenceSlots: readonly TokenReferenceSlot[] = [
+    "value",
+    "light",
+    "dark",
+    "fontSize",
+    "fontWeight",
+    "lineHeight",
+  ];
+
+  for (const slot of referenceSlots) {
+    next = clearTokenReference(next, rowId, slot);
+  }
+
+  for (const [slot, targetId] of Object.entries(update.references ?? {}) as [
+    TokenReferenceSlot,
+    string | undefined,
+  ][]) {
+    if (targetId) {
+      next = setTokenReference(next, {
+        referencingTokenId: rowId,
+        referencedTokenId: targetId,
+        slot,
+      });
+    }
+  }
+
+  return next;
 }
