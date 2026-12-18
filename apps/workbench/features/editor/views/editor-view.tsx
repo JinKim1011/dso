@@ -10,6 +10,7 @@ import { documentToGraph } from "@/features/editor/adapters/document-to-graph";
 import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 import { TokenGraphEditor } from "@/features/tokens/views/token-graph-editor";
 import { AppShell } from "@/_shared/shell/app-shell";
+import { EditorHeader } from "@/features/editor/components/editor-header";
 import type { TokenCategory } from "@repo/contracts/validation/enum";
 import { useMemo, useState } from "react";
 
@@ -39,9 +40,13 @@ function EditorWorkspace() {
 
   return (
     <AppShell
-      documentName={state.document.name}
-      category={category}
-      onCategoryChange={setCategory}
+      header={
+        <EditorHeader
+          documentName={state.document.name}
+          category={category}
+          onCategoryChange={setCategory}
+        />
+      }
     >
       <TokenGraphEditor
         graph={graph}
