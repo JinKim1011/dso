@@ -1,8 +1,8 @@
 import {
-  SOURCE_DOCUMENT_SCHEMA_VERSION,
+  DOCUMENT_SCHEMA_VERSION,
   type AgentContext,
   type Document,
-} from "@repo/contracts/source-document";
+} from "@/domain/document/types";
 
 export function serializeDocument(document: Document): string {
   return JSON.stringify(document, null, 2);
@@ -30,7 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isSourceDocument(value: unknown): value is Document {
   if (!isRecord(value)) return false;
-  if (value.schemaVersion !== SOURCE_DOCUMENT_SCHEMA_VERSION) return false;
+  if (value.schemaVersion !== DOCUMENT_SCHEMA_VERSION) return false;
   if (typeof value.name !== "string") return false;
   if (!isAgentContext(value.agentContext)) return false;
   if (!Array.isArray(value.tokenTypes)) return false;

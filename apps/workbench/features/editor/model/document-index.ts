@@ -3,7 +3,7 @@ import type {
   Token,
   TokenReference,
   TokenType,
-} from "@repo/contracts/source-document";
+} from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
 
 export type DocumentIndex = {

@@ -1,4 +1,4 @@
-import type { Token } from "@repo/contracts/source-document";
+import type { Token } from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
 import type { DocumentIndex } from "@/features/editor/model/document-index";
 

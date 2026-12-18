@@ -1,7 +1,7 @@
 import type {
   TokenGraphViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 import { indexDocument } from "@/features/editor/model/document-index";
 import { mapTokenTypes } from "@/features/editor/model/map-token-type";
 import { buildCategories } from "@/features/editor/model/build-categories";

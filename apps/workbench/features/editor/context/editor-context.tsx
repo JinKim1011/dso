@@ -11,7 +11,7 @@ import {
   setEditorDocument,
   type EditorState,
 } from "@/features/editor/state/editor-state";
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 import { Toaster } from "@repo/ui";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";

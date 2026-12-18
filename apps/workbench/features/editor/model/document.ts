@@ -1,12 +1,12 @@
 import {
-  SOURCE_DOCUMENT_SCHEMA_VERSION,
+  DOCUMENT_SCHEMA_VERSION,
   type AgentContext,
   type Document,
   type Token,
   type TokenReference,
   type TokenType,
   type TokenValue,
-} from "@repo/contracts/source-document";
+} from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
 import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 
@@ -18,7 +18,7 @@ export const DEFAULT_AGENT_CONTEXT: AgentContext = {
 
 export function createDocument(name: string): Document {
   return {
-    schemaVersion: SOURCE_DOCUMENT_SCHEMA_VERSION,
+    schemaVersion: DOCUMENT_SCHEMA_VERSION,
     name,
     agentContext: { ...DEFAULT_AGENT_CONTEXT },
     tokenTypes: [],

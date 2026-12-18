@@ -10,7 +10,7 @@ import {
   setTokenType,
   setTokenValue,
 } from "@/features/editor/model/document";
-import type { Document, Token, TokenType } from "@repo/contracts/source-document";
+import type { Document, Token, TokenType } from "@/domain/document/types";
 import { describe, expect, it } from "vitest";
 
 const primitiveType: TokenType = {

@@ -1,7 +1,7 @@
 import type { DocumentIndex } from "@/features/editor/model/document-index";
 import { mapTokenValue } from "@/features/editor/model/map-token-value";
 import type { TokenTypeViewModel } from "@/features/tokens/model/token/token-graph";
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 
 export function mapTokenTypes(
   document: Document,

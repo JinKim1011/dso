@@ -3,7 +3,7 @@ import {
   serializeDocument,
 } from "@/features/editor/adapters/document-json";
 import type { DocumentStorage } from "@/features/editor/adapters/document-storage";
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 
 export const ACTIVE_DOCUMENT_KEY = "active";
 export const DATABASE_NAME = "dso-editor";

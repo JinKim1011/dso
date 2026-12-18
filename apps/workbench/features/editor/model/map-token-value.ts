@@ -5,7 +5,7 @@ import {
   resolvePrimitiveValue,
 } from "@/features/editor/model/document-references";
 import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
-import type { Token, TokenType, TokenValue } from "@repo/contracts/source-document";
+import type { Token, TokenType, TokenValue } from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
 
 const slotsByValueKind: Record<TokenValue["kind"], readonly TokenReferenceSlot[]> = {

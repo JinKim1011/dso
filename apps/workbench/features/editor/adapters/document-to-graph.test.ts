@@ -1,6 +1,6 @@
 import { documentToGraph } from "@/features/editor/adapters/document-to-graph";
 import { createDocument, setToken, setTokenReference, setTokenType } from "@/features/editor/model/document";
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 import { describe, expect, it } from "vitest";
 
 describe("documentToGraph", () => {

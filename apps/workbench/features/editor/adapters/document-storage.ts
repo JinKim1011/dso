@@ -1,4 +1,4 @@
-import type { Document } from "@repo/contracts/source-document";
+import type { Document } from "@/domain/document/types";
 
 export type DocumentStorage = {
   load: () => Promise<Document | null>;
