@@ -2,7 +2,7 @@ import type {
   TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 
 export type TokenRowViewModel = {
   id: string;

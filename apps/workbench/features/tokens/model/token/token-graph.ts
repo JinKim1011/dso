@@ -1,5 +1,9 @@
-import type { TokenReferenceSlot, TokenValue } from "@repo/contracts/type";
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type {
+  TokenCategory,
+  TokenKind,
+  TokenReferenceSlot,
+} from "@/domain/document/enums";
+import type { TokenValue } from "@/domain/document/types";
 
 export type CategoryViewModel = {
   id: string;

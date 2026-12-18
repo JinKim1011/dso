@@ -6,7 +6,7 @@ import {
 } from "@/features/editor/model/document-references";
 import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenType, TokenValue } from "@/domain/document/types";
-import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
+import type { TokenReferenceSlot } from "@/domain/document/enums";
 
 const slotsByValueKind: Record<TokenValue["kind"], readonly TokenReferenceSlot[]> = {
   single: ["value"],

@@ -2,7 +2,7 @@ import type {
   CategoryViewModel,
   TokenTypeViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 
 export const CATEGORY_ORDER = [
   "color",

@@ -32,7 +32,7 @@ import {
   type NodeTypes,
   type ReactFlowInstance,
 } from "@xyflow/react";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import { useCallback, useMemo, useState } from "react";
 
 type TokenGraphEditorProps = {

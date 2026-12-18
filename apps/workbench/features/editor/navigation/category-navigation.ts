@@ -6,7 +6,7 @@ import {
   TextIcon,
   TransformIcon,
 } from "@radix-ui/react-icons";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import type React from "react";
 
 export type CategoryNavigationItem = {

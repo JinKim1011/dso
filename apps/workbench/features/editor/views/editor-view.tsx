@@ -11,7 +11,7 @@ import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 import { TokenGraphEditor } from "@/features/tokens/views/token-graph-editor";
 import { AppShell } from "@/_shared/shell/app-shell";
 import { EditorHeader } from "@/features/editor/components/editor-header";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import { useMemo, useState } from "react";
 
 function EditorWorkspace() {

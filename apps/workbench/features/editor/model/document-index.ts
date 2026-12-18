@@ -4,7 +4,7 @@ import type {
   TokenReference,
   TokenType,
 } from "@/domain/document/types";
-import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
+import type { TokenReferenceSlot } from "@/domain/document/enums";
 
 export type DocumentIndex = {
   tokenById: ReadonlyMap<string, Token>;

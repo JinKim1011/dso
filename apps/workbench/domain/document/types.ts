@@ -2,7 +2,7 @@ import type {
   TokenCategory,
   TokenKind,
   TokenReferenceSlot,
-} from "@repo/contracts/validation/enum";
+} from "@/domain/document/enums";
 
 export const DOCUMENT_SCHEMA_VERSION = 1 as const;
 

@@ -1,6 +1,6 @@
 import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
 import type { StagedTokenChange } from "@repo/contracts/operation";
-import type { TokenKind, TokenReferenceSlot } from "@repo/contracts/validation/enum";
+import type { TokenKind, TokenReferenceSlot } from "@/domain/document/enums";
 
 export type StagedChangeOperation = "create" | "update" | "delete";
 

@@ -3,7 +3,7 @@ import type {
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
 import { TokenReferenceSlot } from "@repo/contracts/type";
-import { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
 export type SlotContext = {

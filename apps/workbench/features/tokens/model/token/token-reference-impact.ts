@@ -1,5 +1,5 @@
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
-import type { TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenKind } from "@/domain/document/enums";
 
 export function countTokenReferenceImpacts(
   graph: TokenGraphViewModel,

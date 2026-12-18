@@ -2,7 +2,7 @@ import type {
   TokenGraphViewModel,
   TokenTypeViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 
 export type TokenTypeForestNode = {

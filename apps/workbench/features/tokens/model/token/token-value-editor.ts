@@ -6,7 +6,7 @@ import type {
 } from "@/features/tokens/model/token/token-graph";
 import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
 export type TokenEditorDraft =

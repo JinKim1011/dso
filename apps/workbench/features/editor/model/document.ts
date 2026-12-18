@@ -7,7 +7,7 @@ import {
   type TokenType,
   type TokenValue,
 } from "@/domain/document/types";
-import type { TokenReferenceSlot } from "@repo/contracts/validation/enum";
+import type { TokenReferenceSlot } from "@/domain/document/enums";
 import type { TokenRowUpdate } from "@/features/tokens/model/token/token-row";
 
 export const DEFAULT_AGENT_CONTEXT: AgentContext = {

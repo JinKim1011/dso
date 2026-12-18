@@ -16,7 +16,7 @@ import type {
 } from "@/features/tokens/model/token/token-graph";
 import { useTokenValueEditor } from "@/features/tokens/state/use-token-value-editor";
 import { countTokenReferenceImpacts } from "@/features/tokens/model/token/token-reference-impact";
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { Button, Text } from "@repo/ui";
 
 type TokenValueDetailProps = {

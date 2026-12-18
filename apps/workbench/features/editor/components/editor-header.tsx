@@ -1,7 +1,7 @@
 "use client";
 
 import { EDITOR_CATEGORY_ITEMS } from "@/features/editor/navigation/category-navigation";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 import { Button, Text, Tooltip } from "@repo/ui";
 import Link from "next/link";
 

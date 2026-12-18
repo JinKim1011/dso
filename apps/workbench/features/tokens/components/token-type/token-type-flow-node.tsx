@@ -3,7 +3,7 @@
 import { TokenTypeSourceHandle } from "@/features/tokens/components/react-flow/token-type-source-handle";
 import { TokenTypeNode } from "@/features/tokens/components/token-type/token-type-node";
 import type { TokenGraphViewModel } from "@/features/tokens/model/token/token-graph";
-import type { TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenKind } from "@/domain/document/enums";
 import { Handle, Node, Position, type NodeProps } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 
