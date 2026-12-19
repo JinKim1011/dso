@@ -5,7 +5,7 @@ import type {
   TokenType,
 } from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@/domain/document/enums";
-import { DocumentValidationError } from "@/domain/document/errors";
+import { DocumentValidationError } from "@/domain/document/validation/errors";
 
 export type DocumentIndex = {
   tokenById: ReadonlyMap<string, Token>;

@@ -1,7 +1,7 @@
 import type { DocumentIndex } from "@/domain/document/index";
 import type { Token } from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@/domain/document/enums";
-import { DocumentValidationError } from "@/domain/document/errors";
+import { DocumentValidationError } from "@/domain/document/validation/errors";
 
 export function findReferencedToken(
   index: DocumentIndex,
