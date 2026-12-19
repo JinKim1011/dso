@@ -1,9 +1,9 @@
-import type { DocumentIndex } from "@/features/editor/model/document-index";
+import type { DocumentIndex } from "@/domain/document/index";
 import {
   findReferencedToken,
   getTokenReferenceMap,
   resolvePrimitiveValue,
-} from "@/features/editor/model/document-references";
+} from "@/domain/document/reference-resolution";
 import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenType, TokenValue } from "@/domain/document/types";
 import type { TokenReferenceSlot } from "@/domain/document/enums";

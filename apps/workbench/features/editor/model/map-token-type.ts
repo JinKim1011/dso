@@ -1,4 +1,4 @@
-import type { DocumentIndex } from "@/features/editor/model/document-index";
+import type { DocumentIndex } from "@/domain/document/index";
 import { mapTokenValue } from "@/features/editor/model/map-token-value";
 import type { TokenTypeViewModel } from "@/features/tokens/model/token/token-graph";
 import type { Document } from "@/domain/document/types";
