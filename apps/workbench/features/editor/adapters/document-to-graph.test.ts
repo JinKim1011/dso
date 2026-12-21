@@ -17,7 +17,6 @@ describe("documentToGraph", () => {
       id: "neutral",
       tokenTypeId: "primitive-color",
       name: "neutral-100",
-      cssVar: "--base-neutral-100",
       order: 0,
       value: { kind: "single", value: "#fff" },
     });
@@ -34,7 +33,6 @@ describe("documentToGraph", () => {
     expect(graph.tokenTypes[0]?.values[0]).toMatchObject({
       id: "neutral",
       name: "neutral-100",
-      cssVar: "--base-neutral-100",
       meta: "#fff",
       preview: { kind: "single", value: "#fff" },
     });
@@ -60,7 +58,6 @@ describe("documentToGraph", () => {
       id: "light",
       tokenTypeId: "primitive-color",
       name: "light",
-      cssVar: "--base-light",
       order: 0,
       value: { kind: "single", value: "#fff" },
     });
@@ -68,7 +65,6 @@ describe("documentToGraph", () => {
       id: "dark",
       tokenTypeId: "primitive-color",
       name: "dark",
-      cssVar: "--base-dark",
       order: 1,
       value: { kind: "single", value: "#000" },
     });
@@ -76,7 +72,6 @@ describe("documentToGraph", () => {
       id: "surface",
       tokenTypeId: "semantic-color",
       name: "surface",
-      cssVar: "--color-surface",
       order: 0,
       value: { kind: "modes" },
     });
