@@ -3,6 +3,7 @@ import type {
   TokenKind,
 } from "@/domain/document/enums";
 import type { DocumentIndex } from "@/domain/document/index";
+import type { AgentContext } from "@/domain/document/types";
 
 export const EXPORT_SCHEMA_VERSION = 2 as const;
 
@@ -38,6 +39,8 @@ export type ExportNestedToken = {
   id: string;
   name: string;
   cssVar: string | null;
+  description?: string;
+  order: number;
   value: ResolvedTokenValue;
 };
 
@@ -46,6 +49,7 @@ export type ExportTokenType = {
   parentTypeId: string | null;
   name: string;
   kind: TokenKind;
+  description?: string;
   tokens: ExportNestedToken[];
   tokenTypes: ExportTokenType[];
 };
@@ -57,6 +61,8 @@ export type ExportCategory = {
 
 export type ExportPayload = {
   schemaVersion: typeof EXPORT_SCHEMA_VERSION;
+  name: string;
+  agentContext: AgentContext;
   categories: ExportCategory[];
 };
 
@@ -65,6 +71,8 @@ export type ResolvedToken = {
   tokenTypeId: string;
   name: string;
   cssVar: string | null;
+  description?: string;
+  order: number;
   category: TokenCategory;
   kind: TokenKind;
   type: string;
@@ -72,6 +80,8 @@ export type ResolvedToken = {
 };
 
 export type ResolvedDocument = Readonly<{
+  name: string;
+  agentContext: AgentContext;
   index: DocumentIndex;
   tokens: readonly ResolvedToken[];
   cssVarByTokenId: ReadonlyMap<string, string>;
