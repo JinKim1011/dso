@@ -14,7 +14,9 @@ export type DocumentValidationErrorCode =
   | "unsupported-reference-slot"
   | "primitive-reference-source"
   | "incompatible-reference-target"
-  | "invalid-primitive-value";
+  | "invalid-primitive-value"
+  | "invalid-css-var"
+  | "duplicate-css-var";
 
 export class DocumentValidationError extends Error {
   readonly code: DocumentValidationErrorCode;
