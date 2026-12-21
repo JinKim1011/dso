@@ -59,6 +59,8 @@ describe("generateArtifacts", () => {
     const first = generateArtifacts(document);
 
     expect(first.tokensJson).toContain('"schemaVersion": 2');
+    expect(first.tokensJson).toContain('"name": "Test"');
+    expect(first.tokensJson).toContain('"purpose": "Purpose"');
     expect(first.tokensJson).toContain('"light": "var(--base-neutral-900)"');
     expect(first.tokensCss).toContain("--base-neutral-900: #111;");
     expect(first.tokensCss).toContain(
