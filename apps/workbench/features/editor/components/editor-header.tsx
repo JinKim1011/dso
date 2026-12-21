@@ -1,9 +1,10 @@
 "use client";
 
-import { EDITOR_CATEGORY_ITEMS } from "@/features/editor/navigation/category-navigation";
 import type { TokenCategory } from "@/domain/document/enums";
+import { EDITOR_CATEGORY_ITEMS } from "@/features/editor/navigation/category-navigation";
+import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button, Text, Tooltip } from "@repo/ui";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type EditorHeaderProps = {
   documentName: string;
@@ -16,9 +17,18 @@ export function EditorHeader({
   category,
   onCategoryChange,
 }: EditorHeaderProps) {
+  const router = useRouter();
+  const leftwrapperClasses = "flex-1 p-mini inline-flex items-center justify-start";
+
   return (
     <header className="px-mini py-mini flex h-14 items-center justify-between">
-      <div className="gap-mini flex min-w-44 items-center">
+      <div className={leftwrapperClasses}>
+        <Text variant="label-sm" as="span">
+          DS0
+        </Text>
+        <Text variant="label-xxs" as="span" className="text-content-tertiary/30 ml-mini">
+          |
+        </Text>
         <Text variant="label-sm" as="span" className="truncate">
           {documentName}
         </Text>
@@ -76,13 +86,16 @@ export function EditorHeader({
             disabled
           />
         </Tooltip>
-        <Link
-          href="/export"
-          className="text-content-tertiary hover:text-content-primary px-microPlus py-microPlus text-control-xxs"
+        <Button
+          size="sm"
+          label="EXPORT"
+          variant="void"
+          rightIcon={ChevronRightIcon}
+          onClick={() => router.push("/export")}
+          overrideBgClass="bg-transparent hover:bg-transparent active:bg-transparent"
+          overrideTextColorClass="text-content-primary hover:text-content-accent active:text-content-accentStrong"
           aria-label="Open export"
-        >
-          EXPORT
-        </Link>
+        />
       </div>
     </header>
   );
