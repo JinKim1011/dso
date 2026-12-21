@@ -8,6 +8,7 @@ export type TokenRowViewModel = {
   id: string;
   name: string;
   cssVar?: string;
+  description?: string;
   meta?: string;
   preview?: TokenValueViewModel["preview"];
   category: TokenCategory;
@@ -17,5 +18,8 @@ export type TokenRowViewModel = {
 };
 
 export type TokenRowUpdate = Partial<
-  Pick<TokenValueViewModel, "name" | "cssVar" | "meta" | "value" | "references">
+  Pick<
+    TokenValueViewModel,
+    "name" | "description" | "cssVar" | "meta" | "value" | "references"
+  >
 >;
