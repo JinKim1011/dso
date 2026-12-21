@@ -174,7 +174,6 @@ export function createToken(
     id: tokenId,
     tokenTypeId,
     name: "new-token",
-    cssVar: null,
     order: document.tokens.filter((token) => token.tokenTypeId === tokenTypeId).length,
     value:
       tokenType.kind === "semantic"
