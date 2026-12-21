@@ -56,7 +56,7 @@ export type TypographyReferenceOptions = {
 
 export type TokenValueDetailUpdate = {
   name: string;
-  description: string;
+  description?: string;
   meta?: string;
   value?: TokenValue;
   preview?: TokenValuePreview;
