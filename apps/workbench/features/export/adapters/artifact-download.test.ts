@@ -20,14 +20,13 @@ describe("artifact download adapter", () => {
     expect(createTimestampSuffix(date)).toBe("2026-12-21T19-36-36-631Z");
   });
 
-  it("builds source, JSON, and CSS filenames", () => {
+  it("builds JSON and CSS filenames", () => {
     expect(
       buildExportFileNames(
         "Acme Design System",
         new Date("2026-12-21T19:36:36.631Z"),
       ),
     ).toEqual({
-      sourceJson: "acme-design-system-2026-12-21T19-36-36-631Z.source.json",
       tokensJson: "acme-design-system-2026-12-21T19-36-36-631Z.tokens.json",
       tokensCss: "acme-design-system-2026-12-21T19-36-36-631Z.tokens.css",
     });
