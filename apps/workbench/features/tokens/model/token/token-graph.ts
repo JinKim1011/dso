@@ -14,6 +14,7 @@ export type CategoryViewModel = {
 export type TokenValueViewModel = {
   id: string;
   name: string;
+  description?: string;
   cssVar?: string;
   value: TokenValue;
   meta?: string;
@@ -55,6 +56,7 @@ export type TypographyReferenceOptions = {
 
 export type TokenValueDetailUpdate = {
   name: string;
+  description: string;
   meta?: string;
   value?: TokenValue;
   preview?: TokenValuePreview;
