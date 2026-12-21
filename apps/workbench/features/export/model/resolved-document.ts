@@ -96,6 +96,8 @@ export function resolveDocument(document: Document): ResolvedDocument {
       tokenTypeId: token.tokenTypeId,
       name: token.name,
       cssVar: cssVarByTokenId.get(token.id) ?? null,
+      description: token.description,
+      order: token.order,
       category: tokenType.category,
       kind: tokenType.kind,
       type: tokenType.name,
@@ -104,6 +106,8 @@ export function resolveDocument(document: Document): ResolvedDocument {
   });
 
   return {
+    name: document.name,
+    agentContext: document.agentContext,
     index,
     tokens,
     cssVarByTokenId,
