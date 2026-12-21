@@ -73,6 +73,8 @@ export function buildExportPayload(
       id: token.id,
       name: token.name,
       cssVar: token.cssVar,
+      ...(token.description === undefined ? {} : { description: token.description }),
+      order: token.order,
       value: normalizeValue(token.value),
     };
   }
@@ -86,6 +88,9 @@ export function buildExportPayload(
       parentTypeId: tokenType.parentTypeId,
       name: tokenType.name,
       kind: tokenType.kind,
+      ...(tokenType.description === undefined
+        ? {}
+        : { description: tokenType.description }),
       tokens: [...(tokensByTypeId.get(tokenType.id) ?? [])]
         .sort(compareIds)
         .map(buildNestedToken),
@@ -113,6 +118,8 @@ export function buildExportPayload(
 
   return {
     schemaVersion: EXPORT_SCHEMA_VERSION,
+    name: resolved.name,
+    agentContext: resolved.agentContext,
     categories,
   };
 }
