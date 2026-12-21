@@ -48,7 +48,6 @@ export type Token = {
   id: string;
   tokenTypeId: string;
   name: string;
-  cssVar: string | null;
   description?: string;
   order: number;
   value: TokenValue;
