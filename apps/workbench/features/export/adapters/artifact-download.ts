@@ -9,7 +9,6 @@ export type DownloadArtifactInput = {
 };
 
 export type ExportFileNames = {
-  sourceJson: string;
   tokensJson: string;
   tokensCss: string;
 };
@@ -36,7 +35,6 @@ export function buildExportFileNames(
   const timestamp = createTimestampSuffix(date);
 
   return {
-    sourceJson: `${baseName}-${timestamp}.source.json`,
     tokensJson: `${baseName}-${timestamp}.tokens.json`,
     tokensCss: `${baseName}-${timestamp}.tokens.css`,
   };
