@@ -2,7 +2,7 @@
 
 import { useTheme, type ThemeMode } from "@/_shared/theme/use-theme";
 import { LaptopIcon, MoonIcon, SunIcon } from "@radix-ui/react-icons";
-import { SegmentedControl, Text, Toaster } from "@repo/ui";
+import { Button, SegmentedControl, Toaster } from "@repo/ui";
 import { useEffect, useState } from "react";
 
 const themeOptions = [
@@ -27,9 +27,30 @@ export function Footer() {
     <>
       <Toaster />
       <footer className="px-mini py-mini text-content-primary flex h-10 w-full items-center justify-between">
-        <Text variant="label-xs" as="span" className="text-content-tertiary">
-          AGENT CONTEXT
-        </Text>
+        <nav className="gap-micro flex items-center" aria-label="External links">
+          <Button
+            size="sm"
+            label="GITHUB"
+            variant="void"
+            onClick={() =>
+              window.open(
+                "https://github.com/JinKim1011/dso",
+                "_blank",
+                "noopener,noreferrer",
+              )
+            }
+            aria-label="GitHub"
+          />
+          <Button
+            size="sm"
+            label="ABOUT"
+            variant="void"
+            onClick={() =>
+              window.open("https://jin-su.kim/", "_blank", "noopener,noreferrer")
+            }
+            aria-label="About"
+          />
+        </nav>
 
         {mounted ? (
           <SegmentedControl
