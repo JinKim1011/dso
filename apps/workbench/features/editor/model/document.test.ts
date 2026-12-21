@@ -33,7 +33,6 @@ const primitiveToken: Token = {
   id: "token-neutral",
   tokenTypeId: primitiveType.id,
   name: "neutral-100",
-  cssVar: "--base-neutral-100",
   order: 0,
   value: { kind: "single", value: "oklch(92% 0 0)" },
 };
@@ -42,7 +41,6 @@ const semanticToken: Token = {
   id: "token-surface",
   tokenTypeId: semanticType.id,
   name: "surface",
-  cssVar: "--color-surface",
   order: 0,
   value: { kind: "single", value: "" },
 };
