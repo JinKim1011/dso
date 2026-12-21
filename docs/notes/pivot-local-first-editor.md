@@ -13,7 +13,7 @@ Implemented or planned product behavior:
 - Open the editor without login or account creation
 - Create and edit token types, tokens, descriptions, and direct references
 - Persist the active source document in IndexedDB
-- Export canonical source JSON
+- Export canonical machine-readable JSON
 - Export generated CSS
 - Use local React state and static browser routes
 
@@ -102,7 +102,7 @@ The root source document contains an editable `agentContext` object:
 Agent context is:
 
 - Stored in the active browser document
-- Included in exported source JSON
+- Included in exported generated JSON
 - Editable before export
 - Separate from CSS and UI-only state
 
@@ -110,14 +110,16 @@ Agent context is:
 
 The browser editor has a dedicated `/export` route.
 
-Source JSON and generated CSS have separate responsibilities:
+Generated JSON and generated CSS have separate responsibilities:
 
-- Source JSON preserves hierarchy, intent, direct references, ordering, and agent context.
+- Generated JSON preserves consumer-visible hierarchy, intent, resolved values, ordering, and agent context.
 - CSS resolves references and renders browser-ready custom properties.
+
+The browser's internal source document is not exported in the first phase. It remains an IndexedDB-only editing state.
 
 The export route should show:
 
-- Canonical source JSON
+- Canonical generated JSON
 - Generated CSS
 - Resolved and unresolved reference state
 - Agent context
@@ -142,10 +144,10 @@ The browser foundation is implemented on the `feat/browser-only-foundation` bran
 
 - **Phase 0: Complete.** The server baseline is archived, and the pivot branch and feature branch are recorded.
 - **Phase 1: In progress.** Browser source types, parsing, mutations, and graph mapping exist. The source-document-only generator boundary is not complete.
-- **Phase 2: In progress.** `/` renders a browser editor backed by `EditorProvider`, and token mutations update browser source state. Agent context and token-description UI are not complete.
+- **Phase 2: In progress.** `/` renders a browser editor backed by `EditorProvider`, and token mutations update browser source state. Agent context editing is available on `/export`; token-type description UI remains separate from token description UI.
 - **Phase 3: Implemented.** IndexedDB loads, saves, clears, and reports persistence failures. Reload and persistence behavior are covered by tests.
 - **Phase 4: Not started.** Login, projects, authentication, database-backed shells, API routes, and staged publishing remain in the repository.
-- **Phase 5: Partial.** `/export` exists with source JSON preview and placeholder CSS preview. Downloads, filename setup, resolved/unresolved status, and staged removal are not complete.
+- **Phase 5: Partial.** `/export` exists with generated JSON/CSS previews and two-artifact download support. Agent-context setup and resolved/unresolved status are in progress, and staged removal is not complete.
 - **Phase 6: Not started.** Starter templates are not implemented.
 - **Phase 7: Not started.** The Workbench is not yet a static browser-only build.
 - **Phase 8: Not started.** Final documentation and cleanup are pending.
@@ -173,7 +175,7 @@ Exit criteria:
 
 Implement the export setup and preview:
 
-- Canonical source JSON
+- Canonical generated JSON
 - Generated CSS
 - Reference resolution state
 - Unresolved semantic slots
