@@ -108,6 +108,7 @@ export function TokenGraphEditor({
           id: value.id,
           name: value.name,
           cssVar: value.cssVar,
+          description: value.description,
           meta: value.meta,
           preview: value.preview,
           category: tokenType.category,
