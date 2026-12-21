@@ -105,6 +105,7 @@ export function mapTokenValue(
   return {
     id: token.id,
     name: token.name,
+    ...(token.description === undefined ? {} : { description: token.description }),
     value: token.value,
     ...(meta === undefined ? {} : { meta }),
     ...(preview === undefined ? {} : { preview }),
