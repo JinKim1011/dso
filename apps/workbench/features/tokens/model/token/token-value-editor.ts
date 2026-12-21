@@ -10,16 +10,18 @@ import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { containsCssVariable } from "@repo/contracts/validation/token-value";
 
 export type TokenEditorDraft =
-  | { kind: "single"; name: string; value: string }
+  | { kind: "single"; name: string; description: string; value: string }
   | {
       kind: "single-reference";
       name: string;
+      description: string;
       valueReferencedTokenId?: string;
     }
-  | { kind: "modes"; name: string; lightId?: string; darkId?: string }
+  | { kind: "modes"; name: string; description: string; lightId?: string; darkId?: string }
   | {
       kind: "typography";
       name: string;
+      description: string;
       fontSizeId?: string;
       fontWeightId?: string;
       lineHeightId?: string;
@@ -30,6 +32,7 @@ export function createTokenEditorDraft(
   value: TokenValueViewModel,
   category: TokenCategory,
   kind: TokenKind,
+  description = "",
 ): TokenEditorDraft {
   const tokenValue = value.value;
 
@@ -39,11 +42,12 @@ export function createTokenEditorDraft(
         return {
           kind: "single-reference",
           name,
+          description,
           valueReferencedTokenId: value.references?.value,
         };
       }
 
-      return { kind: "single", name, value: tokenValue.value };
+      return { kind: "single", name, description, value: tokenValue.value };
     }
 
     case "modes": {
@@ -54,6 +58,7 @@ export function createTokenEditorDraft(
       return {
         kind: "modes",
         name,
+        description,
         lightId: value.references?.light,
         darkId: value.references?.dark,
       };
@@ -63,13 +68,14 @@ export function createTokenEditorDraft(
       return {
         kind: "typography",
         name,
+        description,
         fontSizeId: value.references?.fontSize,
         fontWeightId: value.references?.fontWeight,
         lineHeightId: value.references?.lineHeight,
       };
 
     case "unresolved":
-      return { kind: "single", name, value: "" };
+      return { kind: "single", name, description, value: "" };
   }
 }
 
@@ -81,6 +87,7 @@ export function buildTokenEditorUpdate(
     case "single":
       return {
         name: draft.name,
+        description: draft.description,
         value: { kind: "single", value: draft.value },
         meta: draft.value,
         preview:
@@ -90,6 +97,7 @@ export function buildTokenEditorUpdate(
     case "single-reference":
       return {
         name: draft.name,
+        description: draft.description,
         value: { kind: "unresolved" },
         references: { value: draft.valueReferencedTokenId },
       };
@@ -97,6 +105,7 @@ export function buildTokenEditorUpdate(
     case "modes":
       return {
         name: draft.name,
+        description: draft.description,
         value: { kind: "modes" },
         references: { light: draft.lightId, dark: draft.darkId },
       };
@@ -104,6 +113,7 @@ export function buildTokenEditorUpdate(
     case "typography":
       return {
         name: draft.name,
+        description: draft.description,
         value: { kind: "typography" },
         references: {
           fontSize: draft.fontSizeId,
