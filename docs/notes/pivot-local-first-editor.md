@@ -2,7 +2,7 @@
 
 This document tracks the pivot from DSO's server-backed Workbench to a browser-only, local-first design-token editor.
 
-The browser source document is the canonical editable and portable design-system artifact. Exported JSON is the machine-readable source of meaning, while generated CSS is the runtime representation of the same token graph.
+The browser source document is the canonical editable design-system artifact held locally. Exported JSON is the machine-readable consumer document, while generated CSS is the runtime representation of the same token graph.
 
 ## Product scope
 
@@ -34,7 +34,7 @@ The MVP does not include:
 
 ## Browser source model
 
-The source model belongs in [source-document.ts](../../packages/contracts/source-document.ts).
+The source model belongs in [document/types.ts](../../apps/workbench/domain/document/types.ts).
 
 It contains:
 
@@ -142,12 +142,12 @@ Browser export must not accept project, release, signing, or server snapshot typ
 
 The browser foundation is implemented on the `feat/browser-only-foundation` branch.
 
-- **Phase 0: Complete.** The server baseline is archived, and the pivot branch and feature branch are recorded.
-- **Phase 1: In progress.** Browser source types, parsing, mutations, and graph mapping exist. The source-document-only generator boundary is not complete.
-- **Phase 2: In progress.** `/` renders a browser editor backed by `EditorProvider`, and token mutations update browser source state. Agent context editing is available on `/export`; token-type description UI remains separate from token description UI.
+- **Phase 0: Complete.** The server baseline is archived on `archive/server-baseline`, and pivot work is on `pivot/local-first-editor` and `feat/browser-only-foundation`.
+- **Phase 1: Complete for the browser foundation.** Browser source types, parsing, mutations, graph mapping, reference resolution, and generated JSON/CSS logic exist. They are still coupled to Workbench-local export modules until server package removal is completed.
+- **Phase 2: Implemented.** `/` renders a browser editor backed by `EditorProvider`, and token and reference mutations update browser source state. Agent context editing is available on `/export`. Token descriptions are editable in the shared token detail forms. Token-type description editing remains separate and not implemented.
 - **Phase 3: Implemented.** IndexedDB loads, saves, clears, and reports persistence failures. Reload and persistence behavior are covered by tests.
-- **Phase 4: Not started.** Login, projects, authentication, database-backed shells, API routes, and staged publishing remain in the repository.
-- **Phase 5: Partial.** `/export` exists with generated JSON/CSS previews and two-artifact download support. Agent-context setup and resolved/unresolved status are in progress, and staged removal is not complete.
+- **Phase 4: Not started.** Login, projects, authentication, database-backed shells, API routes, server packages, and staged publishing remain in the repository. The browser root and `/export` routes already operate locally, but server surfaces have not been removed.
+- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Filename setup, resolved/unresolved status, CSS block validation, and staged-route removal still need completion.
 - **Phase 6: Not started.** Starter templates are not implemented.
 - **Phase 7: Not started.** The Workbench is not yet a static browser-only build.
 - **Phase 8: Not started.** Final documentation and cleanup are pending.
