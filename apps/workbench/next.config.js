@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@repo/ui", "@repo/contracts", "@repo/release-protocol"],
+  transpilePackages: ["@repo/ui", "@repo/contracts"],
   async headers() {
     const csp = [
       "default-src 'self'",
