@@ -13,7 +13,7 @@ import {
   getTokenEditorState,
   type TokenEditorDraft,
 } from "@/features/tokens/model/token/token-value-editor";
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { Toaster } from "@repo/ui";
 import { useEffect, useMemo, useState } from "react";
 
@@ -30,6 +30,7 @@ type UseTokenValueEditorProps = {
   typographyOptions: TypographyReferenceOptions;
   resolveDisplay: TokenDisplayResolver;
   onSave: (rowId: string, update: TokenValueDetailUpdate) => void;
+  description?: string;
 };
 
 export function useTokenValueEditor({
@@ -45,10 +46,11 @@ export function useTokenValueEditor({
   typographyOptions,
   resolveDisplay,
   onSave,
+  description,
 }: UseTokenValueEditorProps) {
   const initialDraft = useMemo(
-    () => createTokenEditorDraft(name, value, category, kind),
-    [name, value, category, kind],
+    () => createTokenEditorDraft(name, value, category, kind, description),
+    [name, value, category, kind, description],
   );
 
   const [draft, setDraft] = useState<TokenEditorDraft>(initialDraft);

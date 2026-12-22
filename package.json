@@ -17,6 +17,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^26.6.6",
+    "fake-indexeddb": "^6.2.9",
     "glob": "^13.0.6",
     "prettier": "^3.9.10",
     "prettier-plugin-sql": "^0.20.0",

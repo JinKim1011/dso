@@ -44,7 +44,7 @@ type TokensViewProps = {
 };
 
 export function TokensView({ category }: TokensViewProps) {
-  const { draftModel, updateRow, addToken, isApplying, outcomeUnknown } =
+  const { draftModel, updateRow, addToken, deleteToken, isApplying, outcomeUnknown } =
     useStagedContext();
 
   const resolveDisplay = useMemo(
@@ -258,6 +258,10 @@ export function TokensView({ category }: TokensViewProps) {
           clearSelection();
         }}
         clearSelection={clearSelection}
+        onDelete={(rowId) => {
+          deleteToken(rowId);
+          clearSelection();
+        }}
       />
     </div>
   );

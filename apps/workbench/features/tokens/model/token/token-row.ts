@@ -2,12 +2,13 @@ import type {
   TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 
 export type TokenRowViewModel = {
   id: string;
   name: string;
   cssVar?: string;
+  description?: string;
   meta?: string;
   preview?: TokenValueViewModel["preview"];
   category: TokenCategory;
@@ -17,5 +18,8 @@ export type TokenRowViewModel = {
 };
 
 export type TokenRowUpdate = Partial<
-  Pick<TokenValueViewModel, "name" | "cssVar" | "meta" | "value" | "references">
+  Pick<
+    TokenValueViewModel,
+    "name" | "description" | "cssVar" | "meta" | "value" | "references"
+  >
 >;

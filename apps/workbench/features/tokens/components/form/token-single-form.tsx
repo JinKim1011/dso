@@ -1,7 +1,9 @@
 import { TokenFieldInput } from "@/features/tokens/components/field/token-field-input";
+import { TokenFieldTextarea } from "@/features/tokens/components/field/token-field-textarea";
 
 export type TokenSingleDraft = {
   name: string;
+  description?: string;
   value: string;
 };
 
@@ -26,6 +28,13 @@ export function TokenSingleForm({ draft, onChange }: TokenSingleFormProps) {
         placeholder="Enter value"
         value={draft.value}
         onChange={(value) => onChange({ ...draft, value })}
+      />
+      <TokenFieldTextarea
+        id="token-description"
+        label="Description"
+        placeholder="Enter usgage (optional)"
+        value={draft.description ?? ""}
+        onChange={(description) => onChange({ ...draft, description })}
       />
     </div>
   );

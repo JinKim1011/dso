@@ -1,27 +1,25 @@
 # Local-first editor pivot
 
-This document defines the planned pivot from DSO's server-based Workbench to a browser-only, local-first design-token editor.
+This document tracks the pivot from DSO's server-backed Workbench to a browser-only, local-first design-token editor.
 
-The exported JSON is the machine-readable source of design-system meaning, not only a backup or persistence format. Agents use it to understand hierarchy, intent, relationships, and the context for choosing tokens. Exported CSS is the practical runtime representation of that same token graph. JSON and CSS must describe a consistent design system rather than diverging into separate sources.
+The browser source document is the canonical editable design-system artifact held locally. Exported JSON is the machine-readable consumer document, while generated CSS is the runtime representation of the same token graph.
 
-## 1. Product scope
+## Product scope
 
-The MVP is a single-user design-token editor that runs entirely in the browser.
+The local-first MVP is a single-user editor that runs entirely in the browser.
 
-Users can:
+Implemented or planned product behavior:
 
 - Open the editor without login or account creation
-- Start a design-token document
-- Edit token types and tokens
-- Edit intent descriptions
-- Edit direct reference slots
-- Persist the current document locally
-- Export the complete source document as JSON
+- Create and edit token types, tokens, descriptions, and direct references
+- Persist the active source document in IndexedDB
+- Export canonical machine-readable JSON
 - Export generated CSS
+- Use local React state and static browser routes
 
 The MVP does not include:
 
-- User accounts or sessions
+- Accounts or sessions
 - Project roles or permissions
 - PostgreSQL or database migrations
 - HTTP APIs
@@ -31,70 +29,65 @@ The MVP does not include:
 - The CLI
 - JSON import
 - Components or document templates
+- Multiple named local documents
+- Cloud synchronization
 
-The single active-document model is the initial persistence scope. Multiple named local documents, import reconciliation, and cloud synchronization are outside the MVP.
+## Browser source model
 
-## 2. Browser source JSON schema
+The source model belongs in [document/types.ts](../../apps/workbench/domain/document/types.ts).
 
-The browser source JSON is the portable, agent-readable source of design-tokens meaning. It contains the complete editable design-token document and is intended for consumers that need to reason about token usage, not only read final CSS values.
+It contains:
 
-Its primary audiences are developers implementing components and layouts, AI agents selecting tokens for the right context, tooling that validates or renders design-system artifacts, and the local editor as a durable backup.
-
-Hierarchy, direct references, and descriptions have distinct roles:
-
-- Hierarchy identifies the token category and narrows likely usage through token-type depth
-- Direct references preserve relationships between primitive and semantic tokens
-- Descriptions explain usage intent that hierarchy alone cannot reliably infer
-- CSS variable names connect machine-readable meaning to runtime custom properties
-
-The source schema includes:
-
-- `schemaVersion`: format version
-- `name`: user-facing document name
+- `schemaVersion`
+- Document name
+- Agent context
 - Token types and hierarchy
 - Primitive and semantic tokens
 - Direct reference slots
 - Mode and typography slots
-- Optional token-type descriptions
-- Optional token descriptions
-- Deterministic UUID-like IDs
-- Ordering metadata
+- Optional token and token-type descriptions
+- Deterministic IDs
+- Token ordering
 - CSS variable names
 
-Components and document templates are deprecated and are not included.
+The source model excludes server, project, release, account, role, API-key, signing, staged-publishing, UI-only, component, and template fields.
 
-Server, release, account, role, API-key, signing, and staged-publishing fields are excluded.
+The hierarchy, direct references, descriptions, and CSS variable names have separate roles:
 
-### Hierarchy
+- Hierarchy defines category and token-type relationships.
+- References preserve direct primitive-to-semantic relationships.
+- Descriptions explain intent that hierarchy alone cannot express.
+- CSS variable names connect source meaning to runtime custom properties.
+- UI-only state stays outside source JSON.
 
-Hierarchy follows the existing token graph model:
+## Browser architecture
 
-- A token type has an optional `parentTypeId`
-- A root token type has `parentTypeId: null`
-- Parent and child token types remain in the same category
-- Token types and tokens have deterministic IDs
-- The human-readable hierarchy is derived from category, token-type name, and token name
-- Array position or an explicit `order` field preserves ordering
-
-Hierarchical names are presentation metadata, not stable relationships. Renaming a token or token type must not break references.
-
-### Intent
-
-`TokenType` and `Token` records may include an optional `description`.
-
-Descriptions are omitted when empty. They provide detailed intent that hierarchy alone cannot infer.
-
-The hierarchy itself remains agent-readable context:
+The browser editor uses a single active `Document` as source state.
 
 ```text
-category -> token type hierarchy -> token
+App layout
+  -> EditorProvider
+    -> IndexedDB
+    -> /editor content
+    -> /export content
 ```
 
-Intent belongs in the source JSON because it is context for agent decisions. CSS cannot preserve token descriptions or hierarchy as part of runtime declarations.
+Relevant implementation areas:
 
-### Agent context
+- [editor-context.tsx](../../apps/workbench/features/editor/context/editor-context.tsx) owns active document and persistence status.
+- [document.ts](../../apps/workbench/features/editor/model/document.ts) owns immutable source-document mutations.
+- [indexeddb-storage.ts](../../apps/workbench/features/editor/adapters/indexeddb-storage.ts) owns browser persistence.
+- [document-json.ts](../../apps/workbench/features/editor/adapters/document-json.ts) owns source JSON parsing and serialization.
+- [document-to-graph.ts](../../apps/workbench/features/editor/adapters/document-to-graph.ts) converts source documents into token graph view models.
+- [token-graph-editor.tsx](../../apps/workbench/features/tokens/views/token-graph-editor.tsx) owns React Flow presentation and editing callbacks.
+- [editor-view.tsx](../../apps/workbench/features/editor/views/editor-view.tsx) composes the editor workspace.
+- [export-view.tsx](../../apps/workbench/features/export/views/export-view.tsx) owns the export route view.
 
-The root of the source JSON contains an editable `agentContext` field:
+The browser app must not require server snapshots, project roles, releases, users, sessions, API routes, or database repositories.
+
+## Agent context
+
+The root source document contains an editable `agentContext` object:
 
 ```json
 {
@@ -106,479 +99,112 @@ The root of the source JSON contains an editable `agentContext` field:
 }
 ```
 
-`agentContext` is:
+Agent context is:
 
-- Stored in the browser-local document
-- Included in exported JSON
-- Editable in export setup
-- Agent-facing context rather than CSS or UI state
-- Separate from token-level descriptions and hierarchy
+- Stored in the active browser document
+- Included in exported generated JSON
+- Editable before export
+- Separate from CSS and UI-only state
 
-The `purpose`, `usage`, and `constraints` fields help agents understand how to consume the exported design-system document. They do not replace hierarchy or token descriptions.
+## Export
 
-CSS does not contain `agentContext`. A separate agent guide may become a generated or documentation-level artifact later, but it is not required for the first MVP.
+The browser editor has a dedicated `/export` route.
 
-### CSS variables
+Generated JSON and generated CSS have separate responsibilities:
 
-CSS variable names remain in source JSON:
+- Generated JSON preserves consumer-visible hierarchy, intent, resolved values, ordering, and agent context.
+- CSS resolves references and renders browser-ready custom properties.
 
-- Primitive tokens store their CSS variable name
-- Semantic tokens store their CSS variable name
-- Typography tokens normally keep `cssVar: null`
+The browser's internal source document is not exported in the first phase. It remains an IndexedDB-only editing state.
 
-CSS variable names are read-only in the Workbench UI. They are preserved in export and validated or derived by the generator.
+The export route should show:
 
-### IDs
+- Canonical generated JSON
+- Generated CSS
+- Resolved and unresolved reference state
+- Agent context
+- Export setup and status
 
-IDs are deterministic UUID-like values:
+Export filenames use the document name and timestamp.
 
-- Token and token-type IDs remain stable across edits and exports
-- IDs are the relationship keys used by references
-- Creating a token or token type assigns a new ID
-- Renaming or changing CSS variables does not change IDs
-- Canonical export must not replace existing IDs
+CSS export must reject unresolved semantic references. Primitive values must remain primitive CSS values and must not contain `var()` functions.
 
-### References
+The generator remains the owner of:
 
-References remain direct relationships rather than resolved CSS values:
-
-- A single semantic reference uses the `value` slot
-- Mode semantics use `light` and `dark`
-- Typography semantics use `fontSize`, `fontWeight`, and `lineHeight`
-- Primitive tokens do not contain references
-- Semantic references resolve only to primitive tokens
-
-### Draft JSON shape
-
-```json
-{
-  "schemaVersion": 1,
-  "name": "Acme Design System",
-  "tokenTypes": [
-    {
-      "id": "2f0e7c8e-...",
-      "parentTypeId": null,
-      "category": "color",
-      "name": "Primitive",
-      "kind": "primitive",
-      "description": "Foundation colors with no semantic meaning.",
-      "order": 0
-    }
-  ],
-  "tokens": [
-    {
-      "id": "4e3c...",
-      "tokenTypeId": "2f0e7c8e-...",
-      "name": "neutral-100",
-      "cssVar": "--base-neutral-100",
-      "description": "A neutral surface used for low-emphasis backgrounds.",
-      "order": 0,
-      "value": {
-        "kind": "single",
-        "value": "oklch(92.2% 0 0)"
-      },
-      "references": {}
-    }
-  ]
-}
-```
-
-The shape is provisional until implementation and tests define the final validation contract.
-
-### UI-only state
-
-UI-only state is not part of the source JSON.
-
-Examples include the selected token or type, expanded graph nodes, graph zoom and pan, sidebar size, filters, and current view.
-
-UI-only state may be stored separately in browser storage when needed. It is not design-system meaning and must not affect canonical export.
-
-## 3. IndexedDB persistence
-
-The working document is persisted locally in IndexedDB.
-
-Persistence requirements:
-
-- The document survives page reloads
-- Edits are saved durably
-- The browser can recover the active document after a browser restart
-- Persistence does not require network access or environment secrets
-- UI-only state is optional and must not affect source JSON
-
-The persistence adapter is a browser concern. Pure token contracts, validation, hierarchy logic, reference resolution, and generator logic remain reusable.
-
-Storage failure behavior and multi-document behavior are not decided as part of the MVP initial scope.
-
-## 4. Source JSON and CSS artifacts
-
-The portable JSON and generated CSS have separate but matched responsibilities:
-
-- `*.json` is the hierarchical, agent-readable source of meaning
-- `*.css` is the practical runtime representation of the same token graph
-
-The source JSON preserves direct relationships and intent. It does not contain resolved CSS aliases or release metadata.
-
-The CSS artifact resolves direct references and renders browser-ready CSS. It must use names and relationships that correspond to the exported JSON. It is not imported back into the editor.
-
-Consumer agents should use both artifacts together:
-
-1. Read JSON to understand hierarchy and token intent.
-2. Choose a token based on category, hierarchy, description, and references.
-3. Use the matching CSS custom property or typography class at implementation level.
-4. Use the JSON relationship graph to explain why a selected token is appropriate.
-
-CSS export is therefore not an independent redesign of the design system. It is a deterministic rendering of the source JSON.
-
-### Export operation
-
-Export is one user action that downloads both artifacts:
-
-- The JSON filename uses the document name plus a timestamp suffix
-- The CSS filename uses the document name plus a timestamp suffix
-- Both downloads are initiated by the same export action
-
-Before export, the user can review export setup:
-
-- Document name
-- Filename and timestamp suffix
-- Agent context fields
-- The resolved/unresolved export state
-
-Agent context is prefilled with practical defaults when a document is created or selected. The user may edit it before export.
-
-Separate export buttons, ZIP packaging, and folder-picker support are outside the MVP.
-
-Browser filenames include the two following extensions:
-
-```text
-<document-name>-<timestamp>.json
-<document-name>-<timestamp>.css
-```
-
-Timestamp formatting and filename sanitization are implementation details to verify before implementation.
-
-### Canonical JSON
-
-Exported JSON is pretty-printed for human readability:
-
-- Stable key order
-- Stable array order
-- Indentation and trailing newline
-- UTF-8 encoding
-
-Pretty-printed JSON uses indentation and line breaks. Compact JSON omits that formatting.
-
-The canonical format does not include UI-only state or release metadata.
-
-Re-exporting the same local document without edits produces the same canonical JSON bytes.
-
-### Source export completeness
-
-Source JSON export preserves the complete document structure:
-
-- Empty categories remain
-- Empty token types remain
-- Unresolved mode, single, or typography slots remain
-
-Source export must not remove unassigned information merely because it cannot affect CSS.
-
-### CSS export behavior
-
-CSS export rejects the document when semantic slots are unresolved.
-
-Unresolved source fields remain in source JSON but are not silently omitted from CSS.
-
-Generated CSS uses primitive CSS custom-property aliases:
-
-- Semantic references render as `var(--primitive-css-var)`
-- Primitive tokens keep their validated primitive CSS values
-- Primitive values must not contain CSS `var()` functions
-- Existing primitive and reference-domain validation remains in effect
-
-The CSS artifact also includes Tailwind-compatible theme output:
-
-- Existing `:root`, dark-mode, and typography CSS blocks remain
-- `@theme inline` mappings expose resolved custom properties for Tailwind utility generation
-- Mapping names are derived from valid exported CSS variable names
-- Conflicting or invalid utility mappings are rejected rather than overwritten
-
-CSS export does not mutate source JSON.
-
-JSON and CSS are matched export artifacts:
-
-- Every generated CSS custom property corresponds to an exported token
-- Every CSS alias corresponds to an existing direct reference in JSON
-- Typography classes correspond to exported typography tokens
-- Mode declarations correspond to exported light/dark references
-- Generated CSS does not introduce tokens absent from JSON
-- Source JSON preserves the relationships represented by CSS
-
-### Generator API boundary
-
-The pure generator package remains the reusable owner of:
-
-- Token graph validation
+- Graph validation
 - Reference resolution
 - Deterministic JSON/CSS rendering
 - CSS and reference safety checks
 
-The browser app adds a source-document adapter that converts browser JSON state into the generator's internal model.
+Browser export must not accept project, release, signing, or server snapshot types.
 
-Browser generation must not accept project, release, signing, or server snapshot types.
+## Current implementation status
 
-## 5. Export page
+The browser foundation is implemented on the `feat/browser-only-foundation` branch.
 
-The local-first MVP adds a dedicated `/export` route. `/export` owns export setup and preview for the active browser document.
-
-The export page shows:
-
-- The generated JSON structure
-- The generated CSS
-- Token and reference resolution state
-- Any unresolved semantic slots that block CSS export
-
-The `/staged` route and its release-oriented staged model are removed rather than repurposed. Local token edits are the source of truth immediately, and export is the only delivery-like action.
-
-Staged bulk apply, staged single apply, staged discard, pending publication recovery, and release request IDs are not carried into `/export`.
-
-Undo behavior is not included in the export page:
-
-- `/export` is not a commit or approval workflow
-- No base/draft split is required
-- Undo is a normal editor concern, not a staged artifact
-- Export preview has no apply or discard operation
-
-## 6. Import behavior
-
-JSON import is outside the MVP.
-
-The MVP provides export only:
-
-- Downloaded JSON is a source backup
-- Downloaded CSS is a generated artifact
-- Exported JSON is not reopened through an import flow
-- Starter templates are not created by importing JSON
-
-Import reconciliation, validation, migration, duplicate IDs, and conflict policies are deferred until the browser editor has an implementation-ready local-document model.
-
-## 7. Starter templates
-
-Starter templates are a planned browser-local feature.
-
-Templates are source-JSON documents in the same format as future exports. They are shipped as static JSON files and are copied into the new local document rather than reused as mutable global state.
-
-This section is intentionally unresolved until template count, token taxonomy, and template editing behavior are decided.
-
-## 8. Static deployment
-
-The MVP is shipped as a static site with no environment secrets.
-
-The implementation must remove:
-
-- Server layouts that load database or session state
-- Authentication routes
-- Release and API-key routes
-- Database and migration dependencies
-- Signing configuration
-- CLI integration
-- Server-side rate limiting and release trust configuration
-
-The static app may use Next.js static export or an equivalent browser-hosted framework, but the browser application must have no server runtime dependency.
-
-## 9. Server implementation removal
-
-The server implementation is archived on a separate branch before removal from the pivot branch.
-
-The archived server implementation may include history for:
-
-- PostgreSQL and migrations
-- Authentication and sessions
-- Project roles
-- API keys
-- Release APIs
-- Signing and trust
-- The CLI
-
-The following code should remain in or be adapted for the local-first implementation:
-
-- Token contracts and validation
-- Token reference resolution
-- Generator rendering
-- Canonical export logic
-- Shared UI
-
-The first implementation pass should remove server-dependent code without weakening pure generator and validation coverage.
+- **Phase 0: Complete.** The server baseline is archived on `archive/server-baseline`, and pivot work is on `pivot/local-first-editor` and `feat/browser-only-foundation`.
+- **Phase 1: Complete for the browser foundation.** Browser source types, parsing, mutations, graph mapping, reference resolution, and generated JSON/CSS logic exist. They are still coupled to Workbench-local export modules until server package removal is completed.
+- **Phase 2: Implemented.** `/` renders a browser editor backed by `EditorProvider`, and token and reference mutations update browser source state. Agent context editing is available on `/export`. Token descriptions are editable in the shared token detail forms. Token-type description editing remains separate and not implemented.
+- **Phase 3: Implemented.** IndexedDB loads, saves, clears, and reports persistence failures. Reload and persistence behavior are covered by tests.
+- **Phase 4: Not started.** Login, projects, authentication, database-backed shells, API routes, server packages, and staged publishing remain in the repository. The browser root and `/export` routes already operate locally, but server surfaces have not been removed.
+- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Filename setup, resolved/unresolved status, CSS block validation, and staged-route removal still need completion.
+- **Phase 6: Not started.** Starter templates are not implemented.
+- **Phase 7: Not started.** The Workbench is not yet a static browser-only build.
+- **Phase 8: Not started.** Final documentation and cleanup are pending.
 
 ## Implementation phases
 
-The pivot should proceed through reversible phases. The server implementation is not removed until the browser editor has a verified source-document model, persistence, editing, preview, and export.
+### Phase 4: Remove server routes and shell state
 
-### Phase 0: Archive the server baseline
+Before removing server code:
 
-Create a named archive branch containing the current server implementation before pivot work removes or replaces server code.
-
-The branch must remain available for:
-
-- Historical reference
-- Reusable application and database behavior
-- Security and release-protocol evidence
-- Recovery if the browser-only implementation changes scope
-
-No pivot implementation is started from an uncommitted or unverified server baseline.
+1. Replace root and project routes with browser-local routes.
+2. Remove authentication guards and session providers.
+3. Replace project context with document context.
+4. Remove project and settings navigation.
+5. Remove API route calls.
+6. Remove database imports from the normal Workbench path.
 
 Exit criteria:
 
-- The server baseline is committed and protected on the archive branch
-- The pivot branch is created from a known commit
-- The Workbench, generator, contracts, and tests have a recorded baseline
+- Opening the app does not require authentication or database configuration.
+- The normal editor path makes no server calls.
+- No project or role concepts remain in the browser editor.
 
-### Phase 1: Protect the pure core
+### Phase 5: Complete export
 
-Separate browser-facing work from server-only dependencies without changing product behavior.
+Implement the export setup and preview:
 
-Establish or preserve:
-
-- Token contracts and validation
-- Token hierarchy validation
-- Token reference compatibility
-- Primitive value validation
-- Reference resolution
-- Deterministic JSON/CSS rendering
-- Shared UI components
-
-Add source-document types and parser/adapter boundaries that do not depend on projects, releases, users, or sessions.
-
-Exit criteria:
-
-- Pure generator and contract tests pass
-- The browser source model can be converted into the generator's internal model
-- Server snapshot and release types are absent from browser-facing APIs
-
-### Phase 2: Introduce browser source state
-
-Create a browser source-document state that owns the complete active design-system document.
-
-It includes:
-
-- Document name
-- Schema version
-- Agent context
-- Token types and hierarchy
-- Tokens and direct references
-- Ordering metadata
-- CSS variable names
-- Intent descriptions
-
-Replace project and database loading only at the entry point of the browser editor. Preserve existing token editors and models where practical.
-
-Exit criteria:
-
-- The Workbench can render a source document without a database
-- Editing token values updates the browser source state
-- Agent context and descriptions are editable
-- Pure validation and reference resolution operate on browser source state
-
-### Phase 3: Add IndexedDB persistence
-
-Persist the active browser source document in IndexedDB.
-
-The persistence adapter should:
-
-- Load the active document after page reload
-- Save edits durably
-- Recover the active document after browser restart
-- Keep UI-only state separate from source JSON
-- Fail visibly without reporting successful persistence
-
-Avoid migrating server staged-draft storage until the browser source model is stable.
-
-Exit criteria:
-
-- A page reload restores the active document
-- A browser restart restores the active document
-- Editing and persistence can be tested independently
-- Source JSON export is independent of IndexedDB storage
-
-### Phase 4: Replace server routes and shell state
-
-Remove login, project selection, account, role, API-key, and settings surfaces incrementally.
-
-Recommended order:
-
-1. Replace root and project routes with a browser-local document route
-2. Remove authentication guards and session providers
-3. Replace project context with document context
-4. Remove project and settings navigation
-5. Remove API route calls
-6. Remove database imports from the Workbench
-
-Keep the shared token editor and UI package available throughout this phase.
-
-Exit criteria:
-
-- Opening the app does not require database or authentication configuration
-- There are no server calls on the normal editing path
-- The app can build with server packages excluded
-- No project or role concepts remain in the browser editor
-
-### Phase 5: Add export page and remove staged publishing
-
-Add a dedicated `/export` page for export setup and read-only preview.
-
-The export page should show:
-
-- Canonical source JSON
+- Canonical generated JSON
 - Generated CSS
-- Token and reference resolution state
-- Agent context
+- Reference resolution state
 - Unresolved semantic slots
-
-Remove release-oriented staged actions:
-
-- Bulk apply
-- Single-row apply
-- Staged discard
-- Pending publish recovery
-- Release request IDs
-- Publish validation tied to staged database changes
-
-Remove `/staged` from the browser shell and route structure. Do not route `/staged` to `/export`, because they represent different resources and workflows.
-
-Add export setup:
-
-- Document name
-- Timestamped filenames
+- Document name and timestamped filenames
 - Editable agent context
-- Export status
+- JSON/CSS download status
+
+Remove `/staged` and all staged-publishing UI and request behavior from the browser route structure.
 
 Exit criteria:
 
-- Preview has no publish, apply, or discard controls
-- Source JSON and CSS are generated from the same browser document
-- CSS export rejects unresolved semantic references
-- Both exports use document-name and timestamp filename suffixes
+- Preview has no publish, apply, or discard controls.
+- JSON and CSS come from the same active document.
+- CSS export rejects unresolved semantic references.
+- Both downloads use document-name and timestamp filename suffixes.
 
 ### Phase 6: Add starter templates
 
-Add starter templates only after the browser source-document schema is stable.
+Add static source-JSON templates only after the source schema is stable.
 
-Templates are static JSON files in the source format. Selecting a template creates a new browser-local document rather than modifying a shared template.
-
-Template scope is decided separately and is not a dependency for the core editor.
-
-Exit criteria:
-
-- Templates are valid source JSON
-- Selecting a template creates a new persisted document
-- Template and exported JSON use the same format
+Selecting a template creates a new persisted document. It must not mutate or share template state.
 
 ### Phase 7: Static build and server removal
 
-Convert the Workbench to a static build and remove server-only packages only after browser behavior is covered by tests.
+Convert the Workbench to a static build and remove server-only packages only after browser behavior is tested.
 
 Remove or archive:
 
-- Database package usage
+- Database usage
 - Authentication and session code
 - API routes
 - Release signing
@@ -587,19 +213,16 @@ Remove or archive:
 - CLI workspace
 - Server-only environment configuration
 
-Keep or adapt pure contracts and generator coverage.
-
 Exit criteria:
 
-- The static build runs with no environment secrets
-- Normal edit, persistence, preview, and export work offline
-- No server endpoints are required
-- The archived branch preserves current server history
-- Package scripts and documentation no longer require PostgreSQL
+- The static build has no environment secrets.
+- Editor, persistence, preview, and export work offline.
+- Normal browser behavior requires no server endpoint.
+- Server history remains on the archive branch.
 
-### Phase 8: Documentation and final cleanup
+### Phase 8: Final documentation and cleanup
 
-Update product documentation after implementation behavior is verified.
+Update product documentation after browser-only behavior is verified.
 
 This includes:
 
@@ -609,11 +232,10 @@ This includes:
 - Root product purpose
 - Deployment instructions
 - Threat model state
-- Package and repository structure
+- Repository structure
 
-Exit criteria:
+## Server archive
 
-- Documentation describes implemented browser-only behavior
-- Server setup is presented only through the archive branch
-- No implemented section is described as planned
-- Verification commands cover browser persistence and export
+The server implementation is preserved on the `archive/server-baseline` branch.
+
+It remains available for historical reference and for reusable validation, generator, and security evidence.

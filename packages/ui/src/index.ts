@@ -39,6 +39,7 @@ export type {
 export { Combobox } from "./components/combobox/Combobox";
 export { Input } from "./components/input/Input";
 export { InputBase } from "./components/input/InputBase";
+export { Textarea } from "./components/input/textarea";
 
 // card
 export { Card } from "./components/Card/Card";

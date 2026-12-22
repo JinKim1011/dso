@@ -2,9 +2,10 @@
   "extends": "@repo/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./app/*"],
+      "@/domain/*": ["./domain/*"],
       "@/features/*": ["./features/*"],
-      "@/server/*": ["./src/server/*"]
+      "@/server/*": ["./src/server/*"],
+      "@/*": ["./app/*"]
     },
     "plugins": [
       {

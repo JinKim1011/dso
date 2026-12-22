@@ -37,7 +37,7 @@ export function TokenDeletePopover({
 
       onOpenChange(false);
 
-      Toaster.toast.success(`"${tokenName}" is staged for deletion.`);
+      Toaster.toast.success(`"${tokenName}" was deleted.`);
     } catch {
       Toaster.toast.error(`Could not delete "${tokenName}".`);
     } finally {

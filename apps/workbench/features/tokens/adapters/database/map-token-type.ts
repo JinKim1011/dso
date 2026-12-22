@@ -5,7 +5,7 @@ import type {
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
 import type { Token, TokenType } from "@repo/contracts/type";
-import { isCategory, type TokenCategory } from "@repo/contracts/validation/enum";
+import { isCategory, type TokenCategory } from "@/domain/document/enums";
 
 export function mapTokenType(
   tokenType: TokenType,
