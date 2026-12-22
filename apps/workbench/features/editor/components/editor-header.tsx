@@ -71,7 +71,7 @@ export function EditorHeader({
       </nav>
 
       <div className={rightWrapperClasses}>
-        <div className="flex">
+        <div className="flex w-fit">
           <Tooltip content="Undo" placement="bottom">
             <Button
               size="sm"
@@ -95,7 +95,7 @@ export function EditorHeader({
             />
           </Tooltip>
         </div>
-        <Text variant="label-xxs" as="span" className="text-content-tertiary/30 mx-mini">
+        <Text variant="label-xxs" className="text-content-tertiary/30 px-mini">
           |
         </Text>
         <Tooltip content="JSON & CSS" placement="bottom-end">
