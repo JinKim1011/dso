@@ -194,7 +194,7 @@ export function updateToken(
   let next = setToken(document, {
     ...existing,
     ...(update.name === undefined ? {} : { name: update.name }),
-    ...(update.description === undefined ? {} : { description: update.description }),
+    ...("description" in update ? { description: update.description || undefined } : {}),
     ...(update.value === undefined ? {} : { value: update.value }),
   });
 
