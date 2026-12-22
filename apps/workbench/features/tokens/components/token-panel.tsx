@@ -4,8 +4,8 @@ import { FlowControls } from "@/features/tokens/components/react-flow/flow-contr
 import { TokenValueDetail } from "@/features/tokens/components/token-value/token-value-detail";
 import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
-  TokenReferenceOption,
   TokenGraphViewModel,
+  TokenReferenceOption,
   TokenValueDetailUpdate,
   TypographyReferenceOptions,
 } from "@/features/tokens/model/token/token-graph";
@@ -88,6 +88,7 @@ export function TokenPanel({
               <TokenValueDetail
                 rowId={selectedRow.id}
                 name={selectedRow.name ?? ""}
+                description={selectedRow.description}
                 cssVar={selectedRow.cssVar}
                 meta={selectedRow.meta}
                 category={selectedRow.category}
