@@ -1,13 +1,39 @@
-import { buildTokenGraphViewModel } from "@/features/tokens/adapters/database/build-token-graph-view-model";
+import { documentToGraph } from "@/features/editor/adapters/document-to-graph";
+import {
+  createDocument,
+  setToken,
+  setTokenType,
+} from "@/features/editor/model/document";
 import { validateTokenNameChange } from "@/features/tokens/model/token/token-name-validation";
-import { validSeed } from "@repo/seed-data/valid-seed";
 import { describe, expect, it } from "vitest";
 
-const model = buildTokenGraphViewModel(
-  validSeed.tokenTypes,
-  validSeed.tokens,
-  validSeed.tokenReferences,
+const document = setToken(
+  setToken(
+    setTokenType(createDocument("Radius"), {
+      id: "radius-modal",
+      parentTypeId: null,
+      category: "radius",
+      name: "modal",
+      kind: "semantic",
+    }),
+    {
+      id: "radius-modal-small",
+      tokenTypeId: "radius-modal",
+      name: "small",
+      order: 0,
+      value: { kind: "unresolved" },
+    },
+  ),
+  {
+    id: "radius-modal-large",
+    tokenTypeId: "radius-modal",
+    name: "large",
+    order: 1,
+    value: { kind: "unresolved" },
+  },
 );
+
+const model = documentToGraph(document);
 
 function rowByName(typeName: string, name: string) {
   const type = model.tokenTypes.find(
@@ -19,7 +45,7 @@ function rowByName(typeName: string, name: string) {
 }
 
 describe("validateTokenNameChange", () => {
-  it("allows an unchanged legacy name", () => {
+  it("allows an unchanged name", () => {
     const { type, row } = rowByName("modal", "small");
 
     expect(
