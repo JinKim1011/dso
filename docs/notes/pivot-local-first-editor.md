@@ -146,10 +146,10 @@ The browser foundation is implemented on the `feat/browser-only-foundation` bran
 - **Phase 1: Complete for the browser foundation.** Browser source types, parsing, mutations, graph mapping, reference resolution, and generated JSON/CSS logic exist. They are still coupled to Workbench-local export modules until server package removal is completed.
 - **Phase 2: Implemented.** `/` renders a browser editor backed by `EditorProvider`, and token and reference mutations update browser source state. Agent context editing is available on `/export`. Token descriptions are editable in the shared token detail forms. Token-type description editing remains separate and not implemented.
 - **Phase 3: Implemented.** IndexedDB loads, saves, clears, and reports persistence failures. Reload and persistence behavior are covered by tests.
-- **Phase 4: Not started.** Login, projects, authentication, database-backed shells, API routes, server packages, and staged publishing remain in the repository. The browser root and `/export` routes already operate locally, but server surfaces have not been removed.
-- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Filename setup, resolved/unresolved status, CSS block validation, and staged-route removal still need completion.
+- **Phase 4: Implemented.** Login, projects, authentication, database-backed shells, API routes, server packages, staged publishing, CLI, migrations, and server-only Workbench dependencies have been removed. `/` and `/export` are the remaining product routes.
+- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Filename setup, resolved/unresolved status, and CSS block validation still need completion.
 - **Phase 6: Not started.** Starter templates are not implemented.
-- **Phase 7: Not started.** The Workbench is not yet a static browser-only build.
+- **Phase 7: Implemented for the Workbench.** Next is configured for static export, server routes are absent, and the production build generates only `/`, `/export`, and static assets.
 - **Phase 8: Not started.** Final documentation and cleanup are pending.
 
 ## Implementation phases
