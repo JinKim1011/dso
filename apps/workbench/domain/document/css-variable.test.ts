@@ -3,8 +3,8 @@ import { indexDocument } from "@/domain/document/index";
 import {
   deriveDocumentCssVariables,
   deriveTokenCssVariable,
-  validateDerivedCssVariables,
 } from "@/domain/document/css-variable";
+import { validateDerivedCssVariables } from "@/domain/document/validation/css-variable";
 import type { Document } from "@/domain/document/types";
 
 function fixture(): Document {
