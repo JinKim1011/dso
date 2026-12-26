@@ -1,4 +1,5 @@
 import { documentToGraph } from "@/features/editor/adapters/document-to-graph";
+import { indexDocument } from "@/domain/document/index";
 import {
   createDocument,
   setToken,
@@ -34,6 +35,7 @@ const document = setToken(
 );
 
 const model = documentToGraph(document);
+const index = indexDocument(document);
 
 function rowByName(typeName: string, name: string) {
   const type = model.tokenTypes.find(
@@ -50,10 +52,8 @@ describe("validateTokenNameChange", () => {
 
     expect(
       validateTokenNameChange({
-        draftModel: model,
+        index,
         row,
-        tokenTypeId: type.id,
-        originalName: row.name,
         nextName: row.name,
       }),
     ).toBeNull();
@@ -64,10 +64,8 @@ describe("validateTokenNameChange", () => {
 
     expect(
       validateTokenNameChange({
-        draftModel: model,
+        index,
         row,
-        tokenTypeId: type.id,
-        originalName: row.name,
         nextName: "very Small",
       }),
     ).toBe("Use lowercase letters, numbers, and single hyphens.");
@@ -78,10 +76,8 @@ describe("validateTokenNameChange", () => {
 
     expect(
       validateTokenNameChange({
-        draftModel: model,
+        index,
         row,
-        tokenTypeId: type.id,
-        originalName: row.name,
         nextName: "compact",
       }),
     ).toBeNull();
@@ -92,10 +88,8 @@ describe("validateTokenNameChange", () => {
 
     expect(
       validateTokenNameChange({
-        draftModel: model,
+        index,
         row,
-        tokenTypeId: type.id,
-        originalName: row.name,
         nextName: "large",
       }),
     ).toBe("That name is already used. Try another name.");
