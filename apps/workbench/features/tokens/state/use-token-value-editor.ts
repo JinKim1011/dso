@@ -16,6 +16,8 @@ import {
 import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { Toaster } from "@repo/ui";
 import { useEffect, useMemo, useState } from "react";
+import { useEditor } from "@/features/editor/context/editor-context";
+import { indexDocument } from "@/domain/document/index";
 
 type UseTokenValueEditorProps = {
   rowId: string;
@@ -48,6 +50,11 @@ export function useTokenValueEditor({
   onSave,
   description,
 }: UseTokenValueEditorProps) {
+  const { state: editorState } = useEditor();
+  const index = useMemo(
+    () => indexDocument(editorState.document),
+    [editorState.document],
+  );
   const initialDraft = useMemo(
     () => createTokenEditorDraft(name, value, category, kind, description),
     [name, value, category, kind, description],
@@ -77,10 +84,8 @@ export function useTokenValueEditor({
     if (state.missingReference || state.invalidPrimitiveValue) return;
     const update = buildTokenEditorUpdate(category, draft);
     const nameError = validateTokenNameChange({
-      draftModel,
+      index,
       row: value,
-      tokenTypeId,
-      originalName: name,
       nextName: update.name,
     });
 
