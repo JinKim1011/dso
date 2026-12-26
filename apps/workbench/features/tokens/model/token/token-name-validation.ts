@@ -14,13 +14,11 @@ type ValidateTokenNameChangeInput = {
   tokenTypeId: string;
   originalName: string;
   nextName: string;
-  projectId?: string;
 };
 
-function tokenTypesFromModel(model: TokenGraphViewModel, projectId: string): TokenType[] {
+function tokenTypesFromModel(model: TokenGraphViewModel): TokenType[] {
   return model.tokenTypes.map((type) => ({
     id: type.id,
-    projectId,
     parentTypeId: type.parentTypeId,
     category: type.category,
     name: type.type,
@@ -37,7 +35,6 @@ function tokensFromModel(
   return model.tokenTypes.flatMap((type) =>
     type.values.map((row) => ({
       id: row.id,
-      projectId,
       tokenTypeId: type.id,
       name: row.id === rowId ? nextName : row.name,
       cssVar: row.cssVar ?? null,
@@ -52,7 +49,6 @@ export function validateTokenNameChange({
   tokenTypeId,
   originalName,
   nextName,
-  projectId = "00000000-0000-4000-8000-000000000000",
 }: ValidateTokenNameChangeInput): string | null {
   if (nextName === originalName) return null;
 
