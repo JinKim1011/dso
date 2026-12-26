@@ -4,7 +4,6 @@
     "paths": {
       "@/domain/*": ["./domain/*"],
       "@/features/*": ["./features/*"],
-      "@/server/*": ["./src/server/*"],
       "@/*": ["./app/*"]
     },
     "plugins": [
