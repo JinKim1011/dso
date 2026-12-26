@@ -68,7 +68,7 @@ The browser editor uses a single active `Document` as source state.
 App layout
   -> EditorProvider
     -> IndexedDB
-    -> /editor content
+    -> / content
     -> /export content
 ```
 
@@ -82,6 +82,9 @@ Relevant implementation areas:
 - [token-graph-editor.tsx](../../apps/workbench/features/tokens/views/token-graph-editor.tsx) owns React Flow presentation and editing callbacks.
 - [editor-view.tsx](../../apps/workbench/features/editor/views/editor-view.tsx) composes the editor workspace.
 - [export-view.tsx](../../apps/workbench/features/export/views/export-view.tsx) owns the export route view.
+- [domain/document/validation](../../apps/workbench/domain/document/validation) owns browser document validation.
+- [domain/document/css-variable.ts](../../apps/workbench/domain/document/css-variable.ts) derives CSS variables.
+- [domain/document/reference-resolution.ts](../../apps/workbench/domain/document/reference-resolution.ts) resolves primitive references.
 
 The browser app must not require server snapshots, project roles, releases, users, sessions, API routes, or database repositories.
 
@@ -129,41 +132,32 @@ Export filenames use the document name and timestamp.
 
 CSS export must reject unresolved semantic references. Primitive values must remain primitive CSS values and must not contain `var()` functions.
 
-The generator remains the owner of:
-
-- Graph validation
-- Reference resolution
-- Deterministic JSON/CSS rendering
-- CSS and reference safety checks
-
-Browser export must not accept project, release, signing, or server snapshot types.
+The browser export feature owns graph resolution and artifact rendering. There is no separate contracts or generator package in the local-first implementation.
 
 ## Current implementation status
 
-The browser foundation is implemented on the `feat/browser-only-foundation` branch.
-
-- **Phase 0: Complete.** The server baseline is archived on `archive/server-baseline`, and pivot work is on `pivot/local-first-editor` and `feat/browser-only-foundation`.
-- **Phase 1: Complete for the browser foundation.** Browser source types, parsing, mutations, graph mapping, reference resolution, and generated JSON/CSS logic exist. They are still coupled to Workbench-local export modules until server package removal is completed.
-- **Phase 2: Implemented.** `/` renders a browser editor backed by `EditorProvider`, and token and reference mutations update browser source state. Agent context editing is available on `/export`. Token descriptions are editable in the shared token detail forms. Token-type description editing remains separate and not implemented.
+- **Phase 0: Complete.** The server baseline is archived on `archive/server-baseline`; pivot work is integrated on `pivot/local-first-editor`.
+- **Phase 1: Complete.** Browser source types, parsing, mutations, graph mapping, validation, reference resolution, and generated JSON/CSS logic exist in the Workbench domain/export layers.
+- **Phase 2: Implemented.** `/` renders a browser editor backed by `EditorProvider`, and token/reference mutations update browser source state. Agent context editing is available on `/export`. Token descriptions are editable in token forms.
 - **Phase 3: Implemented.** IndexedDB loads, saves, clears, and reports persistence failures. Reload and persistence behavior are covered by tests.
-- **Phase 4: Implemented.** Login, projects, authentication, database-backed shells, API routes, server packages, staged publishing, CLI, migrations, and server-only Workbench dependencies have been removed. `/` and `/export` are the remaining product routes.
-- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Filename setup, resolved/unresolved status, and CSS block validation still need completion.
+- **Phase 4: Implemented.** Login, projects, authentication, database-backed shells, API routes, server packages, staged publishing, CLI, migrations, and server-only Workbench dependencies have been removed. `/` and `/export` remain.
+- **Phase 5: Implemented for core export.** `/export` supports generated JSON/CSS previews, agent-context setup, document naming, and two-artifact download. Resolved/unresolved status and export validation remain in completion.
 - **Phase 6: Not started.** Starter templates are not implemented.
-- **Phase 7: Implemented for the Workbench.** Next is configured for static export, server routes are absent, and the production build generates only `/`, `/export`, and static assets.
+- **Phase 7: Implemented for the Workbench.** Next is configured for static export, server routes are absent, and the production build generates only `/`, `/export`, and static assets. Contracts, generator, application, DB, release-protocol, and seed-data packages have been removed.
 - **Phase 8: Not started.** Final documentation and cleanup are pending.
 
 ## Implementation phases
 
 ### Phase 4: Remove server routes and shell state
 
-Before removing server code:
+Completed:
 
-1. Replace root and project routes with browser-local routes.
-2. Remove authentication guards and session providers.
-3. Replace project context with document context.
-4. Remove project and settings navigation.
-5. Remove API route calls.
-6. Remove database imports from the normal Workbench path.
+1. Root and project routes were replaced by browser-local routes.
+2. Authentication guards and session providers were removed.
+3. Project context was replaced by browser document state.
+4. Project, settings, account, and server shell surfaces were removed.
+5. API route calls were removed.
+6. Database, signing, and server imports were removed from the Workbench.
 
 Exit criteria:
 
@@ -173,7 +167,7 @@ Exit criteria:
 
 ### Phase 5: Complete export
 
-Implement the export setup and preview:
+Remaining export work:
 
 - Canonical generated JSON
 - Generated CSS
@@ -182,8 +176,6 @@ Implement the export setup and preview:
 - Document name and timestamped filenames
 - Editable agent context
 - JSON/CSS download status
-
-Remove `/staged` and all staged-publishing UI and request behavior from the browser route structure.
 
 Exit criteria:
 
@@ -200,7 +192,7 @@ Selecting a template creates a new persisted document. It must not mutate or sha
 
 ### Phase 7: Static build and server removal
 
-Convert the Workbench to a static build and remove server-only packages only after browser behavior is tested.
+Complete the static build and server cleanup.
 
 Remove or archive:
 
@@ -212,13 +204,21 @@ Remove or archive:
 - Server rate limiting
 - CLI workspace
 - Server-only environment configuration
+- Contracts, generator, application, database, release-protocol, and seed-data packages
 
 Exit criteria:
 
 - The static build has no environment secrets.
 - Editor, persistence, preview, and export work offline.
 - Normal browser behavior requires no server endpoint.
+- Only browser-owned domain, export, UI, and configuration packages remain.
 - Server history remains on the archive branch.
+
+The remaining package set is:
+
+- `ui`: shared presentation components
+- `eslint-config`: shared lint configuration
+- `typescript-config`: shared compiler configuration
 
 ### Phase 8: Final documentation and cleanup
 
@@ -227,15 +227,14 @@ Update product documentation after browser-only behavior is verified.
 This includes:
 
 - README
-- Workbench setup
 - Pivot scope
 - Root product purpose
-- Deployment instructions
-- Threat model state
 - Repository structure
+- Package ownership
+- Remaining implementation phases
 
 ## Server archive
 
 The server implementation is preserved on the `archive/server-baseline` branch.
 
-It remains available for historical reference and for reusable validation, generator, and security evidence.
+It remains available for historical reference. It is not part of the browser-only implementation.
