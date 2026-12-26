@@ -1,65 +1,55 @@
 import type {
-  TokenGraphViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import type { Token, TokenType } from "@repo/contracts/type";
+import type { DocumentIndex } from "@/domain/document/index";
 import {
-  findTokenCssVariableConflicts,
-  validateTokenName,
-} from "@repo/contracts/validation/token-naming";
+  validateTokenNameChange as validateDomainTokenNameChange,
+} from "@/domain/document/validation/token-name";
+import type { DocumentValidationErrorCode } from "@/domain/document/validation/errors";
 
 type ValidateTokenNameChangeInput = {
-  draftModel: TokenGraphViewModel;
+  index: DocumentIndex;
   row: TokenValueViewModel;
   nextName: string;
 };
 
-function tokenTypesFromModel(model: TokenGraphViewModel): TokenType[] {
-  return model.tokenTypes.map((type) => ({
-    id: type.id,
-    parentTypeId: type.parentTypeId,
-    category: type.category,
-    name: type.type,
-    kind: type.kind,
-  }));
-}
-
-function tokensFromModel(
-  model: TokenGraphViewModel,
-  projectId: string,
-  rowId: string,
-  nextName: string,
-): Token[] {
-  return model.tokenTypes.flatMap((type) =>
-    type.values.map((row) => ({
-      id: row.id,
-      tokenTypeId: type.id,
-      name: row.id === rowId ? nextName : row.name,
-      cssVar: row.cssVar ?? null,
-      value: row.value,
-    })),
-  );
-}
-
 export function validateTokenNameChange({
-  draftModel,
+  index,
   row,
   nextName,
 }: ValidateTokenNameChangeInput): string | null {
-  if (nextName === originalName) return null;
+  try {
+    validateDomainTokenNameChange(index, row.id, nextName);
+    return null;
+  } catch (error) {
+    if (
+      typeof error !== "object" ||
+      error === null ||
+      !("code" in error) ||
+      !("message" in error)
+    ) {
+      throw error;
+    }
 
-  const formatError = validateTokenName(nextName);
-  if (formatError) return formatError;
+    const code = error.code as DocumentValidationErrorCode;
+    const message = String(error.message);
 
-  const tokenTypes = tokenTypesFromModel(draftModel, projectId);
-  const tokenTypesById = new Map(tokenTypes.map((type) => [type.id, type]));
-  const tokenType = tokenTypesById.get(tokenTypeId);
-  if (!tokenType) return "The token type could not be found.";
+    if (code === "invalid-token-name") {
+      return message;
+    }
 
-  const tokens = tokensFromModel(draftModel, projectId, row.id, nextName);
-  const conflicts = findTokenCssVariableConflicts(tokens, tokenTypesById);
-  const conflict = [...conflicts].find(([, tokenIds]) => tokenIds.includes(row.id));
-  if (!conflict) return null;
+    if (code === "duplicate-css-var") {
+      return "That name is already used. Try another name.";
+    }
 
-  return "That name is already used. Try another name.";
+    if (code === "missing-token") {
+      return "The token could not be found.";
+    }
+
+    if (code === "missing-token-type") {
+      return "The token type could not be found.";
+    }
+
+    throw error;
+  }
 }
