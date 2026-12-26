@@ -11,8 +11,6 @@ import {
 type ValidateTokenNameChangeInput = {
   draftModel: TokenGraphViewModel;
   row: TokenValueViewModel;
-  tokenTypeId: string;
-  originalName: string;
   nextName: string;
 };
 
@@ -46,8 +44,6 @@ function tokensFromModel(
 export function validateTokenNameChange({
   draftModel,
   row,
-  tokenTypeId,
-  originalName,
   nextName,
 }: ValidateTokenNameChangeInput): string | null {
   if (nextName === originalName) return null;
