@@ -3,7 +3,7 @@ import type {
   TokenReferenceOption,
   TypographyReferenceOptions,
 } from "@/features/tokens/model/token/token-graph";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 export function buildTypographyOptions(
   draftModel: TokenGraphViewModel,

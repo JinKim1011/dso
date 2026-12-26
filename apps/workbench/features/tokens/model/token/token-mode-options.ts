@@ -3,7 +3,7 @@ import type {
   TokenReferenceOption,
 } from "@/features/tokens/model/token/token-graph";
 import type { TokenCategory } from "@/domain/document/enums";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 type ModeCategory = Extract<TokenCategory, "color" | "shadow">;
 
