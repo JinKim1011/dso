@@ -1,9 +1,9 @@
+import type { TokenCategory } from "@/domain/document/enums";
+import { TOKEN_TYPE_HIERARCHY_DEPTH } from "@/domain/document/validation/hierarchy";
 import type {
   TokenGraphViewModel,
   TokenTypeViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import type { TokenCategory } from "@/domain/document/enums";
-import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
 
 export type TokenTypeForestNode = {
   id: string;
@@ -35,10 +35,7 @@ export type TokenTypeForestResult =
   | { ok: true; forests: TokenTypeForest[] }
   | { ok: false; errors: TokenTypeForestError[] };
 
-function compareTokenTypes(
-  left: TokenTypeViewModel,
-  right: TokenTypeViewModel,
-): number {
+function compareTokenTypes(left: TokenTypeViewModel, right: TokenTypeViewModel): number {
   return (
     left.type.localeCompare(right.type) ||
     left.kind.localeCompare(right.kind) ||
@@ -106,8 +103,7 @@ function validateForest(
 
     if (visiting.has(tokenTypeId)) {
       const cycleStart = path.indexOf(tokenTypeId);
-      const cycleIds =
-        cycleStart >= 0 ? path.slice(cycleStart) : [tokenTypeId];
+      const cycleIds = cycleStart >= 0 ? path.slice(cycleStart) : [tokenTypeId];
 
       for (const cycleId of cycleIds) {
         errors.push({
@@ -124,10 +120,7 @@ function validateForest(
     visiting.add(tokenTypeId);
     path.push(tokenTypeId);
 
-    if (
-      tokenType.parentTypeId !== null &&
-      tokenType.parentTypeId !== tokenTypeId
-    ) {
+    if (tokenType.parentTypeId !== null && tokenType.parentTypeId !== tokenTypeId) {
       findCycle(tokenType.parentTypeId, path);
     }
 
@@ -155,19 +148,16 @@ function validateForest(
 
     if (
       tokenType.parentTypeId === tokenType.id ||
-      (tokenType.parentTypeId !== null &&
-        !tokenTypesById.has(tokenType.parentTypeId))
+      (tokenType.parentTypeId !== null && !tokenTypesById.has(tokenType.parentTypeId))
     ) {
       return -1;
     }
 
     const depth =
-      tokenType.parentTypeId === null
-        ? 0
-        : getDepth(tokenType.parentTypeId) + 1;
+      tokenType.parentTypeId === null ? 0 : getDepth(tokenType.parentTypeId) + 1;
     depths.set(tokenTypeId, depth);
 
-    if (depth > CONTRACT_LIMITS.tokenTypeHierarchyDepth) {
+    if (depth > TOKEN_TYPE_HIERARCHY_DEPTH) {
       errors.push({
         code: "depth-limit",
         tokenTypeId,
@@ -185,9 +175,7 @@ function validateForest(
   return errors;
 }
 
-export function buildTokenTypeForest(
-  model: TokenGraphViewModel,
-): TokenTypeForestResult {
+export function buildTokenTypeForest(model: TokenGraphViewModel): TokenTypeForestResult {
   const validationErrors = validateForest(model.tokenTypes);
   if (validationErrors.length > 0) {
     return { ok: false, errors: validationErrors };
@@ -233,8 +221,7 @@ export function buildTokenTypeForest(
     const roots = categoryTypes
       .filter(
         (tokenType) =>
-          tokenType.parentTypeId === null &&
-          tokenTypesById.has(tokenType.id),
+          tokenType.parentTypeId === null && tokenTypesById.has(tokenType.id),
       )
       .map((root) => buildNode(root, 0));
 
