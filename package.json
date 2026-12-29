@@ -6,13 +6,7 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types",
-    "db:migrate": "tsx scripts/migrate-database.ts",
-    "db:seed": "tsx scripts/seed-database.ts",
-    "signing:generate": "tsx --tsconfig scripts/tsconfig.json scripts/generate-release-signing-key.ts",
-    "signing:verify": "tsx --tsconfig scripts/tsconfig.json scripts/verify-release-signing-environment.ts",
-    "signing:verify-trust": "tsx --tsconfig scripts/tsconfig.json scripts/verify-release-trust-file.ts",
-    "cli-release:verify-tag": "node scripts/verify-cli-release-tag.mjs"
+    "check-types": "turbo run check-types"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",

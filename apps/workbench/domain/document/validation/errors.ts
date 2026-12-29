@@ -15,6 +15,7 @@ export type DocumentValidationErrorCode =
   | "primitive-reference-source"
   | "incompatible-reference-target"
   | "invalid-primitive-value"
+  | "invalid-token-name"
   | "invalid-css-var"
   | "duplicate-css-var";
 

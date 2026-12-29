@@ -8,7 +8,6 @@ export default defineConfig({
     alias: [
       { find: "@/domain", replacement: path.resolve(__dirname, "./domain") },
       { find: "@/features", replacement: path.resolve(__dirname, "./features") },
-      { find: "@/server", replacement: path.resolve(__dirname, "./src/server") },
       { find: "@", replacement: path.resolve(__dirname, "./app") },
     ],
   },
@@ -20,8 +19,6 @@ export default defineConfig({
 
     environment: "jsdom",
     fileParallelism: false,
-
-    setupFiles: ["./test/setup.ts"],
 
     passWithNoTests: true,
   },

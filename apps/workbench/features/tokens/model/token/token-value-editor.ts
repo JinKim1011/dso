@@ -7,7 +7,7 @@ import type {
 import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
 import type { TokenCategory, TokenKind } from "@/domain/document/enums";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 export type TokenEditorDraft =
   | { kind: "single"; name: string; description?: string; value: string }

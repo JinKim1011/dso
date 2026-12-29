@@ -2,9 +2,9 @@ import type {
   TokenTypeViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import { TokenReferenceSlot } from "@repo/contracts/type";
 import type { TokenCategory } from "@/domain/document/enums";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import type { TokenReferenceSlot } from "@/domain/document/enums";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 export type SlotContext = {
   row: TokenValueViewModel;
