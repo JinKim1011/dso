@@ -10,8 +10,6 @@ DSO is a browser-only design-token editor. It captures design-system meaning, ex
 - Export generated JSON and CSS
 - Run entirely in the browser without accounts or backend services
 
-The MVP does not include server releases, authentication, teams, roles, API keys, a CLI, JSON import, or component/document-template authoring.
-
 ## Repository
 
 ```text
