@@ -1,5 +1,6 @@
 "use client";
 
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { TokenDeleteButton } from "@/features/tokens/components/form/token-delete-button";
 import { TokenModesForm } from "@/features/tokens/components/form/token-modes-form";
 import { TokenSingleForm } from "@/features/tokens/components/form/token-single-form";
@@ -14,13 +15,14 @@ import type {
   TokenValueViewModel,
   TypographyReferenceOptions,
 } from "@/features/tokens/model/token/token-graph";
+import { countTokenReferenceImpacts } from "@/features/tokens/model/token/token-reference-impact";
 import { useTokenValueEditor } from "@/features/tokens/state/use-token-value-editor";
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
 import { Button, Text } from "@repo/ui";
 
 type TokenValueDetailProps = {
   rowId: string;
   name: string;
+  description?: string;
   cssVar?: string;
   meta?: string;
   category: TokenCategory;
@@ -34,11 +36,13 @@ type TokenValueDetailProps = {
   typographyOptions: TypographyReferenceOptions;
   onClose?: () => void;
   onSave: (rowId: string, next: TokenValueDetailUpdate) => void;
+  onDelete: (rowId: string) => void;
 };
 
 export function TokenValueDetail({
   rowId,
   name,
+  description,
   category,
   kind,
   tokenTypeId,
@@ -50,6 +54,7 @@ export function TokenValueDetail({
   typographyOptions,
   onSave,
   onClose,
+  onDelete,
 }: TokenValueDetailProps) {
   const {
     draft,
@@ -73,6 +78,7 @@ export function TokenValueDetail({
     resolveDisplay,
     typographyOptions,
     onSave,
+    description,
   });
 
   const renderEditor = () => {
@@ -83,6 +89,7 @@ export function TokenValueDetail({
         <TokenTypographyForm
           draft={{
             name: draft.name,
+            description: draft.description,
             fontSizeReferencedTokenId: draft.fontSizeId,
             fontWeightReferencedTokenId: draft.fontWeightId,
             lineHeightReferencedTokenId: draft.lineHeightId,
@@ -92,6 +99,7 @@ export function TokenValueDetail({
             setDraft({
               kind: "typography",
               name: next.name,
+              description: draft.description,
               fontSizeId: next.fontSizeReferencedTokenId,
               fontWeightId: next.fontWeightReferencedTokenId,
               lineHeightId: next.lineHeightReferencedTokenId,
@@ -106,6 +114,7 @@ export function TokenValueDetail({
         <TokenModesForm
           draft={{
             name: draft.name,
+            description: draft.description,
             lightReferencedTokenId: draft.lightId,
             darkReferencedTokenId: draft.darkId,
           }}
@@ -114,6 +123,7 @@ export function TokenValueDetail({
             setDraft({
               kind: "modes",
               name: next.name,
+              description: draft.description,
               lightId: next.lightReferencedTokenId,
               darkId: next.darkReferencedTokenId,
             })
@@ -127,6 +137,7 @@ export function TokenValueDetail({
         <TokenSingleReferenceForm
           draft={{
             name: draft.name,
+            description: draft.description,
             valueReferencedTokenId: draft.valueReferencedTokenId,
           }}
           options={singleReferenceOptions}
@@ -134,6 +145,7 @@ export function TokenValueDetail({
             setDraft({
               kind: "single-reference",
               name: next.name,
+              description: draft.description,
               valueReferencedTokenId: next.valueReferencedTokenId,
             })
           }
@@ -146,7 +158,9 @@ export function TokenValueDetail({
     return (
       <TokenSingleForm
         draft={draft}
-        onChange={(next) => setDraft({ ...next, kind: "single" })}
+        onChange={(next) =>
+          setDraft({ ...next, kind: "single", description: draft.description })
+        }
       />
     );
   };
@@ -157,7 +171,12 @@ export function TokenValueDetail({
         <Text variant="label-sm" className="text-content-primary grow-2 basis-0 truncate">
           {name}
         </Text>
-        <TokenDeleteButton rowId={rowId} name={name} kind={kind} onDeleted={onClose} />
+        <TokenDeleteButton
+          rowId={rowId}
+          name={name}
+          impactCount={countTokenReferenceImpacts(draftModel, rowId, kind)}
+          onDelete={onDelete}
+        />
       </div>
       <TokenValuePreview category={category} kind={kind} value={previewValue} />
       {renderEditor()}

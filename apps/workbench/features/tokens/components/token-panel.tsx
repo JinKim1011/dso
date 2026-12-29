@@ -4,8 +4,8 @@ import { FlowControls } from "@/features/tokens/components/react-flow/flow-contr
 import { TokenValueDetail } from "@/features/tokens/components/token-value/token-value-detail";
 import type { TokenDisplayResolver } from "@/features/tokens/model/display/token-display";
 import type {
-  TokenReferenceOption,
   TokenGraphViewModel,
+  TokenReferenceOption,
   TokenValueDetailUpdate,
   TypographyReferenceOptions,
 } from "@/features/tokens/model/token/token-graph";
@@ -29,6 +29,7 @@ type TokenPanelProps = {
   selectNextRow: () => void;
   handleSaveRow: (rowId: string, update: TokenValueDetailUpdate) => void;
   clearSelection: () => void;
+  onDelete: (rowId: string) => void;
 };
 
 export function TokenPanel({
@@ -45,6 +46,7 @@ export function TokenPanel({
   selectNextRow,
   handleSaveRow,
   clearSelection,
+  onDelete,
 }: TokenPanelProps) {
   const [ref, bounds] = useMeasure();
 
@@ -86,6 +88,7 @@ export function TokenPanel({
               <TokenValueDetail
                 rowId={selectedRow.id}
                 name={selectedRow.name ?? ""}
+                description={selectedRow.description}
                 cssVar={selectedRow.cssVar}
                 meta={selectedRow.meta}
                 category={selectedRow.category}
@@ -99,6 +102,7 @@ export function TokenPanel({
                 resolveDisplay={resolveDisplay}
                 onSave={handleSaveRow}
                 onClose={clearSelection}
+                onDelete={onDelete}
               />
             </motion.div>
           ) : null}

@@ -1,5 +1,5 @@
 import type { TokenValueViewModel } from "@/features/tokens/model/token/token-graph";
-import { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 import { Text } from "@repo/ui";
 
 type TokenValuePreviewProps = {

@@ -10,7 +10,7 @@ import type {
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
 import { isSemanticSingleReference } from "@/features/tokens/model/token/single-reference";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 type ResolverRows = {
   draftRows: SlotContext["draftRows"];

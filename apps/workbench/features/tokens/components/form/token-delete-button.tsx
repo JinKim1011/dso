@@ -1,63 +1,25 @@
 "use client";
 
 import { TokenDeletePopover } from "@/features/tokens/components/form/token-delete-popover";
-import { useStagedContext } from "@/features/tokens/state/staged-state";
 import { TrashIcon } from "@radix-ui/react-icons";
-import { TokenKind } from "@repo/contracts/validation/enum";
-import { Button, Toaster, Tooltip } from "@repo/ui";
-import { useMemo, useState } from "react";
+import { Button, Tooltip } from "@repo/ui";
+import { useState } from "react";
 
 type TokenDeleteButtonProps = {
   rowId: string;
   name: string;
-  kind: TokenKind;
-  onDeleted?: () => void | Promise<void>;
+  impactCount?: number;
+  onDelete: (rowId: string) => void;
 };
 
 export function TokenDeleteButton({
   rowId,
   name,
-  kind,
-  onDeleted,
+  impactCount = 0,
+  onDelete,
 }: TokenDeleteButtonProps) {
-  const { draftModel, deleteToken, isApplying, outcomeUnknown } = useStagedContext();
   const [open, setOpen] = useState(false);
-
   const label = `Delete token: ${name}`;
-
-  const impactCount = useMemo(
-    () =>
-      draftModel.tokenTypes.reduce(
-        (count, tokenType) =>
-          count +
-          tokenType.values.reduce(
-            (total, row) =>
-              total +
-              Object.values(row.references ?? {}).filter((targetId) => targetId === rowId)
-                .length,
-            0,
-          ),
-        0,
-      ),
-    [draftModel, rowId],
-  );
-  const shouldShowDeletePopover = kind === "primitive" && impactCount > 0;
-
-  const handleDeleted = async () => {
-    deleteToken(rowId);
-
-    await onDeleted?.();
-  };
-
-  const handleDelete = async () => {
-    try {
-      await handleDeleted();
-
-      Toaster.toast.success(`"${name}" is deleted.`);
-    } catch {
-      Toaster.toast.error(`Could not deletion "${name}".`);
-    }
-  };
 
   const trigger = (
     <Tooltip content="DELETE TOKEN">
@@ -68,25 +30,22 @@ export function TokenDeleteButton({
         label={label}
         aria-label={label}
         leftIcon={TrashIcon}
-        disabled={isApplying || outcomeUnknown}
         overrideTextColorClass="text-content-secondary hover:text-content-error active:text-content-error"
-        onClick={!shouldShowDeletePopover ? handleDelete : undefined}
+        onClick={impactCount > 0 ? () => setOpen(true) : () => onDelete(rowId)}
       />
     </Tooltip>
   );
 
-  if (!shouldShowDeletePopover) {
-    return trigger;
-  }
+  if (impactCount === 0) return trigger;
 
   return (
     <TokenDeletePopover
       open={open}
       onOpenChange={setOpen}
-      onDelete={handleDeleted}
+      onDelete={() => onDelete(rowId)}
+      trigger={trigger}
       tokenName={name}
       impactCount={impactCount}
-      trigger={trigger}
     />
   );
 }

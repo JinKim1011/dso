@@ -1,4 +1,4 @@
-import type { TokenCategory, TokenKind } from "@repo/contracts/validation/enum";
+import type { TokenCategory, TokenKind } from "@/domain/document/enums";
 
 export type SingleReferenceCategory = Extract<
   TokenCategory,

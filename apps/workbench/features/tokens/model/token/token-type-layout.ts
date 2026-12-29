@@ -2,7 +2,7 @@ import type {
   TokenTypeForest,
   TokenTypeForestNode,
 } from "@/features/tokens/model/token/token-type-hierarchy";
-import type { TokenCategory } from "@repo/contracts/validation/enum";
+import type { TokenCategory } from "@/domain/document/enums";
 
 export type RenderedNodeSize = {
   width: number;

@@ -61,7 +61,11 @@ export function Tooltip({
 
   return (
     <>
-      <span ref={refs.setReference} {...getReferenceProps()}>
+      <span
+        ref={refs.setReference}
+        {...getReferenceProps()}
+        className="inline-flex h-fit w-fit items-center"
+      >
         {children}
       </span>
       {open && (

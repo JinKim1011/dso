@@ -4,8 +4,10 @@ import type {
   TokenTypeViewModel,
   TokenValueViewModel,
 } from "@/features/tokens/model/token/token-graph";
-import { buildTokenTypeForest } from "@/features/tokens/model/token/token-type-hierarchy";
-import { CONTRACT_LIMITS } from "@repo/contracts/validation/limit";
+import {
+  buildTokenTypeForest,
+} from "@/features/tokens/model/token/token-type-hierarchy";
+import { TOKEN_TYPE_HIERARCHY_DEPTH } from "@/domain/document/validation/hierarchy";
 import { describe, expect, it } from "vitest";
 
 function tokenType(
@@ -201,7 +203,7 @@ describe("buildTokenTypeForest", () => {
 
   it("rejects hierarchy depth beyond the contract limit", () => {
     const tokenTypes = Array.from(
-      { length: CONTRACT_LIMITS.tokenTypeHierarchyDepth + 2 },
+      { length: TOKEN_TYPE_HIERARCHY_DEPTH + 2 },
       (_, index) =>
         tokenType(`type-${index}`, index === 0 ? null : `type-${index - 1}`),
     );
@@ -213,7 +215,7 @@ describe("buildTokenTypeForest", () => {
     expect(result.errors).toContainEqual(
       expect.objectContaining({
         code: "depth-limit",
-        tokenTypeId: `type-${CONTRACT_LIMITS.tokenTypeHierarchyDepth + 1}`,
+        tokenTypeId: `type-${TOKEN_TYPE_HIERARCHY_DEPTH + 1}`,
       }),
     );
   });

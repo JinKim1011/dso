@@ -2,8 +2,8 @@ import type {
   TokenGraphViewModel,
   TokenReferenceOption,
 } from "@/features/tokens/model/token/token-graph";
-import { TokenCategory } from "@repo/contracts/validation/enum";
-import { containsCssVariable } from "@repo/contracts/validation/token-value";
+import type { TokenCategory } from "@/domain/document/enums";
+import { containsCssVariable } from "@/domain/document/validation/primitive-value";
 
 type ModeCategory = Extract<TokenCategory, "color" | "shadow">;
 

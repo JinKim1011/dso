@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { EditorView } from "@/features/editor/views/editor-view";
 
 export default function RootPage() {
-  redirect("/projects");
+  return <EditorView />;
 }
